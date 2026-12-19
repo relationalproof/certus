@@ -1,5 +1,5 @@
 from RattleGenerated.Prelude use
-    Bool, List, None, Option, Some, cond, eqb, false, ltb, true, ℕ, ◌&&◌, ◌+◌, ◌-◌
+    Bool, List, None, Option, Some, cond, eqb, false, ltb, true, ℕ, ◌&&◌, ◌||◌, ◌+◌, ◌-◌
 from native.List use get_elem?, set, length
 
 abbrev pub Token : Type 0
@@ -34,3 +34,9 @@ dispatch ns frozen e requested i b = cond (eqb e 0) (false, b)
         None ↦ (false, b)
       | Some t ↦ click ns e t b
       ])
+
+abbrev pub outside : ℕ → ℕ → ℕ → Bool
+outside first last parent = ltb parent first || ltb last parent
+
+abbrev pub allocate : ℕ → Option ℕ
+allocate last = cond (ltb last 1048576) (Some (last + 1)) None

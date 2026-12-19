@@ -129,7 +129,7 @@ Every slot represents an allocated, actionable node. An increment at the `u64` l
 
 ## Action engine proofs
 
-All six functions in the [action engine](engine/src/lib.rt) are `total`. Their contracts specify return values and mutable state using the [AnTT specification](engine/specs/Lib.antt). The [composition proofs](engine/proofs/Lib.antt) check the following properties.
+All eight functions in the [action engine](engine/src/lib.rt) are `total`. Their contracts specify return values and mutable state using the [AnTT specification](engine/specs/Lib.antt). The [composition proofs](engine/proofs/Lib.antt) check the following properties.
 
 | Theorem | Guarantee |
 | --- | --- |
@@ -139,6 +139,8 @@ All six functions in the [action engine](engine/src/lib.rt) are `total`. Their c
 | `monotone`, `no_revival` | Once a successful replacement invalidates a reference, no finite sequence of replacement attempts can revive it. |
 | `independent`, `renewed` | Replacing another slot leaves the reference intact. A new snapshot invalidates the previous epoch. |
 | `after_document_edit` | When the current epoch exceeds the reference epoch, any pair of new node and snapshot tables rejects the old click and preserves the budget. |
+| `fresh_handle` | A successful allocation exceeds the supplied handle counter and never exceeds 1,048,576. |
+| `reject_cycle` | The parent check rejects every position inside the supplied inclusive subtree range. |
 
 `./check.sh` builds whole-program O3 executables, compares them with the Rattle verdicts, and runs boundary tests and 32 randomized traces of 4,096 steps each. An independent [Python model](tests/model.py) tracks which slots changed after each snapshot and checks every decision and final state. [Mutation tests](tests/mutations.py) remove individual checks or updates in temporary packages. The verifier must reject each broken return contract. Cases include epoch and generation checks, budget consumption, reading the frozen copy, and incrementing generations.
 

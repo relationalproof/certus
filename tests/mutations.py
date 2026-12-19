@@ -14,6 +14,8 @@ MUTANTS = {
         ("all_allowed", "if !address(ip)", "if address(ip)", "goal "),
     ],
     "engine": [
+        ("outside", "parent < first || parent > last", "parent <= first || parent > last", "goal returns"),
+        ("allocate", "Some(last + 1)", "Some(last)", "goal returns"),
         ("click", "nodes[slot] != generation || ", "", "goal returns"),
         ("click", "snapshot != epoch || ", "", "goal returns"),
         ("click", "*budget -= 1;", "*budget -= 0;", "goal returns"),

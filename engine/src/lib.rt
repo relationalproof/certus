@@ -55,3 +55,17 @@ pub fn dispatch(nodes: &[u64], frozen: &[u64], epoch: u64, requested: u64, slot:
     let Some(token) = issue(frozen, requested, slot) else { return false; };
     click(nodes, epoch, token, budget)
 }
+
+// Preorder subtree bounds are inclusive, with one-based IDs.
+pub fn outside(first: usize, last: usize, parent: usize) -> bool
+    ensures { result ≡ specs.outside first last parent }
+{
+    parent < first || parent > last
+}
+
+// Never recycle script handles during the lifetime of a document.
+pub fn allocate(last: usize) -> Option<usize>
+    ensures { result ≡ specs.allocate last }
+{
+    if last >= 1048576 { None } else { Some(last + 1) }
+}

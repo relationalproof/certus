@@ -3,7 +3,7 @@ from Rattle.core.specs.Lemmas.Unsafe.Elements use has_some, at_bound, at_set_sam
 from native.List use get_elem?, get_elem?-eq-none, length
 from RattleGenerated.Prelude use
     List, Some, [], ◌∷◌, false, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌, inl, inr
-from Rattle.engine.specs use issue, replace, click, Token, dispatch, snapshot
+from Rattle.engine.specs use issue, replace, click, Token, dispatch, snapshot, outside, allocate
 
 pub ruleset default_tactic = (auto, get_elem?-eq-none)
 
@@ -84,3 +84,12 @@ available ns old frozen e next i b captured valid positive =
 pub after_document_edit : (live frozen : List ℕ) (old current slot budget : ℕ) →
     old < current → dispatch live frozen current old slot budget ≡ (false, budget)
 after_document_edit live frozen old current slot budget advanced = grind
+
+-- A proposed parent in the moving subtree cannot pass the range check.
+pub reject_cycle : (first last parent : ℕ) →
+    first ≤ parent → parent ≤ last → outside first last parent ≡ false
+reject_cycle first last parent lower upper = grind
+
+pub fresh_handle : (last id : ℕ) → allocate last ≡ Some id →
+    (last < id) × (id ≤ 1048576)
+fresh_handle last id allocated = grind
