@@ -42,8 +42,17 @@ fn tag_scan(bytes: &[u8]) -> (usize, u8)
     let mut q = 0u8;
     let mut i = 0usize;
     for &b in bytes {
-        if q <= 2 && b == b'>' { return (i, q); }
-        q = transition(q, b);
+        // Most bytes in a tag belong to a quoted value or an attribute name.
+        // Keep the common paths local to the scan loop.
+        if q > 2 {
+            if b == q { q = 0; }
+        } else if b == b'>' {
+            return (i, q);
+        } else if q == 0 {
+            if b == b'=' { q = 1; }
+        } else {
+            q = transition(q, b);
+        }
         i += 1;
     }
     (i, q)
@@ -311,6 +320,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
     let mut after_head = false;
     // Avoid walking the ancestor chain on every block start in deep documents.
     let mut paragraph = 0usize;
+    let mut anchor = 0usize;
     let mut i = 0usize;
     let mut raw: &[u8] = b"";
     while i < s.len() {
@@ -318,6 +328,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         i = end;
         if kind == SKIP { continue; }
         let name = &s[lo..hi];
+        if anchor > parent { anchor = 0; }
         if paragraph > parent { paragraph = 0; }
         if kind == CLOSE {
             if name.eq_ignore_ascii_case(b"head") && parent > 0
@@ -358,7 +369,11 @@ pub fn parse(s: &[u8]) -> Vec<Node>
             || name.eq_ignore_ascii_case(b"thead") || name.eq_ignore_ascii_case(b"tfoot")) {
             parent = table_parent(s, &nodes, parent, true);
         }
-        if kind == OPEN { parent = peer_parent(s, &nodes, parent, name); }
+        // Only li/td/th and a can have an implicit peer here. Track the
+        // outermost possible anchor so inner table cells cannot hide it.
+        if kind == OPEN && (name.len() == 2 || (anchor != 0 && name.len() == 1)) {
+            parent = peer_parent(s, &nodes, parent, name);
+        }
         let added = append(&mut nodes, (parent, kind == TEXT, lo, hi, false), s.len());
         prove! { added ≡ true };
         if kind == OPEN && name.eq_ignore_ascii_case(b"template") {
@@ -366,6 +381,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         } else if added && kind == OPEN && !is_void(name) {
             parent = nodes.len();
             if name.eq_ignore_ascii_case(b"p") { paragraph = parent; }
+            if anchor == 0 && name.eq_ignore_ascii_case(b"a") { anchor = parent; }
             if is_raw(name) { raw = name; }
         }
     }

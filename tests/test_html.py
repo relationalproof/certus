@@ -82,6 +82,9 @@ class HTML(unittest.TestCase):
         self.assertEqual(run(page, "query-all", "main > a"), b"2\n4\n")
         self.assertEqual(run(page, "text", "a"), b"First\n")
         self.assertEqual(run(page, "matches-attr", "a", "href"), b"/a\n/b\n")
+        nested = b"<a><table><tr><td><a>in cell</a></table><a>next"
+        self.assertEqual(run(nested, "query-all", "a a"), b"6\n")
+        self.assertEqual(run(nested, "query-all", "td > a"), b"6\n")
 
     def test_cell_boundaries(self):
         page = b"<table><tr><th>1<td><i>2<td><table><tr><td>3</table></table>"

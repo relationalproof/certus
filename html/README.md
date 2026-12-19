@@ -45,7 +45,7 @@ These structural guarantees leave HTML5 conformance open. The parser preserves r
 
 Block starts can close paragraphs, and an unmatched bare `</p>` creates an empty paragraph. The tree builder closes prior list items, anchors, and table cells when another peer opens within scope. It can insert `tbody`, close a previous row, skip template contents, keep trailing metadata in `head`, and handle content after `</body>` or `</html>`. It lacks general HTML5 element inference, complete error recovery, namespaces, character encoding conversion, and separate template document fragments. A quote opens an attribute value only after `=` and optional whitespace. A trailing slash in an unquoted value stays part of that value. Other `/>` endings are treated as self-closing. Repeated unmatched end tags can force quadratic ancestor traversal. The CLI reads the entire input without memory or time quotas.
 
-[Tests](../tests/test_html.py) cover 8,192 nested levels, 32 documents generated from independent trees, 64 mixed arbitrary-byte inputs, malformed markup, and action references. Five HTML [mutation tests](../tests/mutations.py) break parent, span, quote transition, tag boundary, and cursor progress rules.
+[Tests](../tests/test_html.py) cover 8,192 nested levels, 32 documents generated from independent trees, 64 mixed arbitrary-byte inputs, malformed markup, and action references. Six HTML [mutation tests](../tests/mutations.py) break parent, span, quote transition, quote closure, tag boundary, and cursor progress rules.
 
 ## Real-page benchmarks
 

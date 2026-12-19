@@ -30,7 +30,8 @@ MUTANTS = {
         ("append", "node.0 > nodes.len() || ", "", "goal "),
         ("append", " || node.3 > size", "", "goal "),
         ("transition", "if q == 1 && (b", "if q == 2 && (b", "goal returns"),
-        ("tag_scan", "q <= 2 && b == b'>'", "b == b'>'", "goal "),
+        ("tag_scan", "else if b == b'>'", "else if b == b'<'", "goal "),
+        ("tag_scan", "if b == q { q = 0; }", "if b != q { q = 0; }", "goal "),
         ("next", "(TEXT, start, stop, stop)", "(TEXT, start, stop, start)", "goal "),
     ],
 }
