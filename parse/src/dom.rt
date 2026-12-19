@@ -33,7 +33,7 @@ pub fn text(s: &[u8], nodes: &[html::Node], id: usize) -> Vec<u8> {
         if is_text && lo < hi && hi <= s.len() {
             if parent > 0 && parent <= nodes.len() && html::tag(s, nodes[parent-1]).eq_ignore_ascii_case(b"script") {
                 out.extend_from_slice(&s[lo..hi]);
-            } else { out.extend_from_slice(&query::decode(&s[lo..hi])); }
+            } else { out.extend_from_slice(&query::decode_text(&s[lo..hi])); }
         }
     }
     out

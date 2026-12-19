@@ -66,9 +66,9 @@ pub fn attr<'a>(s: &'a [u8], node: html::Node, key: &[u8]) -> Option<&'a [u8]> {
 }
 
 // Each width has its own sorted bucket. Values can contain two Unicode scalars.
-fn named(name: &[u8], out: &mut Vec<u8>) -> bool {
+fn named(name: &[u8], legacy: bool, out: &mut Vec<u8>) -> bool {
     if name.len() > 31 { return false; }
-    let table = entities::bucket(name.len());
+    let table = if legacy { entities::legacy(name.len()) } else { entities::bucket(name.len()) };
     let width = name.len() + 6;
     let mut low = 0usize;
     let mut high = table.len() / width;
@@ -148,7 +148,7 @@ fn numeric(s: &[u8]) -> Option<(char, usize)>
 }
 
 // Unknown references are preserved. Each recognized reference is decoded once.
-pub fn decode(s: &[u8]) -> Vec<u8> {
+fn decode_refs(s: &[u8], attribute: bool) -> Vec<u8> {
     let mut out = Vec::new();
     let mut i = 0usize;
     while i < s.len() {
@@ -160,7 +160,7 @@ pub fn decode(s: &[u8]) -> Vec<u8> {
                 continue;
             }
             let mut j = i + 1;
-            while j < s.len() && j - i < 32 && s[j] != b';' && s[j] != b'&' { j += 1; }
+            while j < s.len() && j - i < 32 && s[j].is_ascii_alphanumeric() { j += 1; }
             if j < s.len() && s[j] == b';' {
                 let key = &s[i+1..j];
                 if key == b"amp" {
@@ -168,16 +168,40 @@ pub fn decode(s: &[u8]) -> Vec<u8> {
                     i = j + 1;
                     continue;
                 }
-                if named(key, &mut out) {
+                if named(key, false, &mut out) {
                     i = j + 1;
                     continue;
                 }
+            }
+            // Search longest first. In attributes an alphanumeric byte or '='
+            // after a legacy name keeps the entire reference literal.
+            let mut matched = false;
+            let mut k = j.min(i.saturating_add(7));
+            while k > i + 2 && k <= s.len() {
+                if attribute && k < s.len() && (s[k].is_ascii_alphanumeric() || s[k] == b'=') { break; }
+                if named(&s[i+1..k], true, &mut out) {
+                    matched = true;
+                    break;
+                }
+                k -= 1;
+            }
+            if matched && k > i && k <= s.len() {
+                i = k;
+                continue;
             }
         }
         out.push(s[i]);
         i += 1;
     }
     out
+}
+
+pub fn decode(s: &[u8]) -> Vec<u8> {
+    decode_refs(s, true)
+}
+
+pub fn decode_text(s: &[u8]) -> Vec<u8> {
+    decode_refs(s, false)
 }
 
 // A selector is a series of tests and relationship operators.

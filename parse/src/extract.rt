@@ -30,9 +30,8 @@ fn line(out: &mut Vec<u8>) {
     if !out.is_empty() && out.last() != Some(&b'\n') { out.push(b'\n'); }
 }
 
-fn write_text(out: &mut Vec<u8>, raw: &[u8], markdown: bool) {
-    let bytes = query::decode(raw);
-    for &b in bytes.as_slice() {
+fn write_text(out: &mut Vec<u8>, bytes: &[u8], markdown: bool) {
+    for &b in bytes {
         if b.is_ascii_whitespace() {
             if !out.is_empty() && out.last() != Some(&b' ') && out.last() != Some(&b'\n') {
                 out.push(b' ');
@@ -69,7 +68,7 @@ fn marker(out: &mut Vec<u8>, s: &[u8], node: html::Node, open: bool, markdown: b
         write_text(out, b" ", false);
     }
     if open && name.eq_ignore_ascii_case(b"img") {
-        if let Some(alt) = query::attr(s, node, b"alt") { write_text(out, alt, markdown); }
+        if let Some(alt) = query::attr(s, node, b"alt") { write_text(out, &query::decode(alt), markdown); }
     }
     if !markdown { return; }
     if open && heading(name) > 0 {
@@ -143,7 +142,7 @@ pub fn render_many(s: &[u8], nodes: &[html::Node], roots: &[usize], markdown: bo
         }
         let active = roots.is_empty() || selected || inherited;
         if text {
-            if !blocked && active && lo < hi && hi <= s.len() { write_text(&mut out, &s[lo..hi], markdown); }
+            if !blocked && active && lo < hi && hi <= s.len() { write_text(&mut out, &query::decode_text(&s[lo..hi]), markdown); }
         } else {
             let skip = blocked || hidden(s, node, html::tag(s, node));
             let start = out.len();

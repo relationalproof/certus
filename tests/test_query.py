@@ -43,6 +43,21 @@ class Query(unittest.TestCase):
         expected = '|'.join(html5[key] for key in keys) + '\n'
         self.assertEqual(run(page.encode(), "attr", "1", "title"), expected.encode())
 
+    def test_all_legacy_named_references(self):
+        keys = sorted(key for key in html5 if not key.endswith(";"))
+        self.assertEqual(len(keys), 106)
+        text = "|".join("&" + key for key in keys)
+        expected = ("|".join(html5[key] for key in keys) + "\n").encode()
+        self.assertEqual(run(text.encode(), "text"), expected)
+        self.assertEqual(run(f'<p title="{text}">'.encode(), "attr", "1", "title"), expected)
+
+    def test_legacy_reference_context_and_longest_match(self):
+        page = b'<p title="&notin &amp=1 &copy!">&notin; &notin &amp=1 &copy!</p>'
+        self.assertEqual(run(page, "text"), "∉ ¬in &=1 ©!\n".encode())
+        self.assertEqual(run(page, "attr", "1", "title"), "&notin &amp=1 ©!\n".encode())
+        self.assertEqual(run(b'<img alt="&copy2026 &copy">', "text"), "&copy2026 ©\n".encode())
+        self.assertEqual(run(b"<p>&copy2026 &amp;copy &trade</p>", "text"), "©2026 &copy &trade\n".encode())
+
     def test_named_references_are_case_sensitive_and_decoded_once(self):
         page = (b'<p id="x&trade;">&NotEqualTilde; &mdash; &rsquo; &equiv; &middot; '
                 b'&reg; &amp;trade; &TRADE; &TrAdE; &trade &amp;&lt;</p>')
