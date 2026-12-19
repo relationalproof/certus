@@ -7,21 +7,21 @@ const {program} = require('./run.cjs');
 const {listPlan} = require('./list.cjs');
 const {verify} = require('./scale.cjs');
 
-async function trial(framework, size, mode) {
+async function trial(framework, size, mode, plan = listPlan(framework, size)) {
   const {html, steps} = program(framework, 'event');
   const {evaluate, close} = await certusPage(html, '--' + mode);
   try {
     for (const step of steps) {
       if (step.name.startsWith('load ')) await evaluate(step.source);
     }
-    const plan = listPlan(framework, size);
     // Keep the original view and renderer. Insert one phase boundary after h().
+    let setup = plan.setup;
     if (mode === 'profile') {
       const marker = 'if (root) ReactDOM.flushSync';
       assert.equal(plan.setup.split(marker).length, 2);
-      plan.setup = plan.setup.replace(marker, '__stages.viewReady(); ' + marker);
+      setup = setup.replace(marker, '__stages.viewReady(); ' + marker);
     }
-    await evaluate(plan.setup);
+    await evaluate(setup);
     const samples = {};
     for (const op of plan.operations) {
       samples[op.name] = await evaluate(op.source);
@@ -32,7 +32,6 @@ async function trial(framework, size, mode) {
     await close();
   }
 }
-
 
 const sizes = [128, 512, 1024];
 function schedule(round) {

@@ -27,3 +27,14 @@ for (const f of frameworks) {
     if (f === 'react') assert.equal(profile.insert.methods.appendChild, 64);
   });
 }
+
+test('opposite React rotations keep all keys but append different numbers of children', async () => {
+  const {plan} = require('./rotation.cjs');
+  for (const direction of ['front', 'back']) {
+    const list = plan(64, direction);
+    const {insert} = await trial('react', 64, 'profile', list);
+    assert.equal(insert.methods.appendChild, direction === 'front' ? 63 : 1);
+    assert.equal(insert.writes, insert.methods.appendChild);
+    assert.equal(insert.methods.createElement, undefined);
+  }
+});
