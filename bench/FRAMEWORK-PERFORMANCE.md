@@ -1,6 +1,6 @@
 # Offline framework performance
 
-See the [later append benchmark](APPEND.md) for paired Certus builds and independent framework trials up to 1,024 rows.
+See the [later append benchmark](APPEND.md) for paired Certus builds and independent framework trials up to 1,024 rows. The [batch protocol replay](MUTATIONS.md) completed the full range.
 
 ## Replay after DOM caching and batching
 
@@ -10,7 +10,7 @@ Certus completed every list size through **64 rows** in all 63 Certus sessions o
 
 ### What changed in Certus
 
-The worker caches element names, attribute reads, parent links, child lists, and connectivity. A [construction batch](../js/README.md#dom-caching-and-construction-batches) combines up to eight steps into a single request to the bridge and a single frame to Rattle. The 128-request limit still applies. A batch can now perform more work per request, so counts measure traffic across the bridge. The number of underlying DOM operations can be higher.
+The worker caches element names, attribute reads, parent links, child lists, and connectivity. In this replay, a construction batch combined up to eight steps into a single request to the bridge and a single frame to Rattle. The 128-request limit still applies. A batch can now perform more work per request, so counts measure traffic across the bridge. The number of underlying DOM operations can be higher.
 
 The table compares the [first run](frameworks/perf.json) with the [replay](frameworks/perf-replay.json). Times are **Certus medians in milliseconds**. The request columns come from separate untimed runs.
 

@@ -1,5 +1,7 @@
 # DOM append performance and list scaling
 
+See the [subsequent batch protocol benchmark](MUTATIONS.md) for completed edits at all five sizes.
+
 Building an adjacent 1,024-row list directly in the Rattle arena took **0.156 ms** at the median, down from **33.061 ms**. The ratio of medians was 212.20× for this specific operation. End-to-end framework mounts showed smaller changes. The same request limit still stopped both Certus builds on larger lists.
 
 [Full results and p95](frameworks/scale-results.md) · [Arena samples](append-results.json) · [Framework samples](frameworks/scale.json) · [Request trace](frameworks/scale-calls.json)
@@ -54,11 +56,11 @@ For each of 64, 128, 256, 512, and 1,024 rows, the [driver](frameworks/scale.cjs
 
 One warm-up round preceded 21 measured rounds. Within each round the driver rotated sizes and frameworks, alternated the two Certus builds for each workload, and ran Chromium after each pair. The common Node.js driver measured evaluation round trips. Browser startup, bundle loading, application setup, and validation fall outside the timers. This benchmark starts directly with the list. The [earlier performance benchmark](FRAMEWORK-PERFORMANCE.md) ran a counter and smaller lists on the same page first, so use the paired results here to compare builds.
 
-The 128-request limit applies to each evaluation. One construction batch can contain up to eight steps. A failed mount resets QuickJS and stops updates for that page. Every larger size gets its own independent attempt. Failed operations receive no duration. Other runtime errors or incorrect observations stop the benchmark. A separate [untimed trace](frameworks/scale-calls.cjs) counts requests, including the first rejected request.
+The 128-request limit applies to each evaluation. In these two builds a construction batch could contain up to eight steps. A failed mount resets QuickJS and stops updates for that page. Every larger size gets its own independent attempt. Failed operations receive no duration. Other runtime errors or incorrect observations stop the benchmark. A separate [untimed trace](frameworks/scale-calls.cjs) counts requests, including the first rejected request.
 
 ## Reproduce
 
-Follow the [Rattle setup](../README.md#quick-start) and [framework setup](FRAMEWORKS.md#reproduce-the-comparison) first. Use a separate checkout for the baseline alongside the same Rattle checkout. Run from the root of the optimized checkout. Choose a logical CPU available to the current process.
+Use the original worker and bridge for both builds. The newer batch protocol requires a newer host. Run `git worktree add --detach ../certus-append-original 45c9333`, then `cd ../certus-append-original`. Follow the [Rattle setup](../README.md#quick-start) and [framework setup](FRAMEWORKS.md#reproduce-the-comparison) first. Use a separate checkout for the baseline alongside the same Rattle checkout. Run from the root of the optimized checkout. Choose a logical CPU available to the current process.
 
 ```sh
 git worktree add --detach ../certus-append-base 9600510
