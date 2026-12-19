@@ -157,7 +157,7 @@ class JavaScript(unittest.TestCase):
             ("function f(){return f()} f()", "stack overflow"),
             ("Promise.resolve().then(() => { throw Error() })", "unhandled Promise rejection"),
             ("'X'.repeat(65537)", "64 KiB"),
-            ("for(let i=0; i<129; i++) document.querySelector('a')", "call limit"),
+            ("for(let i=0; i<129; i++) document.querySelector('#missing'+i)", "call limit"),
             ("const a = {}; a.self=a; a", "circular|cycle"),
         ]:
             code = "document.querySelector('a').textContent='lost'; " + source

@@ -50,7 +50,7 @@ test('V8 rejects Promise results and resets after the host request limit', async
   try {
     await assert.rejects(evaluate('Promise.resolve(1)'), /unsupported Promise result.*reset/);
     await assert.rejects(evaluate(`document.querySelector('main').textContent='changed';
-      for(let i=0;i<129;i++) document.querySelector('main')`), /DOM call limit exceeded.*reset/);
+      for(let i=0;i<129;i++) document.querySelector('#missing'+i)`), /DOM call limit exceeded.*reset/);
     assert.equal(await evaluate("document.querySelector('main').textContent"), 'ok');
   } finally {
     await close();

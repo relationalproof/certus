@@ -245,7 +245,7 @@ class DomCache(unittest.TestCase):
             same(box.childNodes) && same(document.querySelectorAll('main > i'))"""))
         self.assertEqual(result['writes'], 74)
         self.assertTrue(result['value'])
-        self.assertEqual(self.calls, {'append-many': 3, 'lookup': 1})
+        self.assertEqual(self.calls, {'append-many': 3, 'lookup-text': 1})
 
     def test_mix_cached_moves_and_detached_appends_in_one_request(self):
         self.js("""const box=document.createElement('div'), [a,b,c,d]=
@@ -339,3 +339,61 @@ class DomCache(unittest.TestCase):
                   throw Error('wrong sibling');
             }
             true"""))
+
+    def test_repeated_selectors_misses_and_result_arrays_are_private(self):
+        self.session.run(load('<main><p id="a">A</p><p>B</p></main>'))
+        self.assertEqual(self.js("""const rows=()=>document.querySelectorAll('p');
+            const first=rows()[0], before=rows(); before.reverse(); before.pop();
+            [rows().map(n=>n.textContent), document.querySelector('p')===first,
+             document.getElementById('missing'), document.querySelector('#missing')]"""),
+                         [['A', 'B'], True, None, None])
+        self.assertEqual(self.calls, {'lookup-text': 1, 'lookup': 1})
+        self.calls.clear()
+        self.assertTrue(self.js("rows()[0]===first && rows()[1].textContent==='B'"))
+        self.assertEqual(self.calls, {})
+        self.assertTrue(self.js("""first.id='missing';
+            const found=document.getElementById('missing')===first;
+            first.removeAttribute('id'); found && !document.getElementById('missing')"""))
+        self.assertEqual(self.calls['lookup'], 2)
+
+    def test_text_batch_refreshes_after_leaf_edits_and_ancestor_retirement(self):
+        self.session.run(load('<main><p>A</p><p>B</p></main>'))
+        self.js("""const rows=()=>document.querySelectorAll('p'), [a,b]=rows();
+            const main=document.querySelector('main'); main.textContent""")
+        self.calls.clear()
+        self.assertEqual(self.js("""b.firstChild.data='雪';
+            [rows().map(n=>n.textContent),main.textContent]"""), [['A', '雪'], 'A雪'])
+        self.assertEqual((self.calls['lookup-text'], self.calls['text']), (1, 1))
+        with self.assertRaisesRegex(client.CertusError, 'detached'):
+            self.js("main.textContent='done'; if(rows().length) throw Error('stale'); b.textContent")
+        self.assertEqual(self.js("document.querySelector('main').textContent"), 'A雪')
+
+    def test_selector_and_text_reads_follow_pending_moves_and_replacement(self):
+        self.session.run(load('<main><p>A</p><p>B</p></main>'))
+        self.assertTrue(self.js("""const main=document.querySelector('main'), rows=()=>document.querySelectorAll('p');
+            const [a,b]=rows(), check=s=>main.textContent===s && rows().map(n=>n.textContent).join('')===s;
+            main.childNodes; check('AB')"""))
+        self.assertTrue(self.js("""main.appendChild(a); const moved=check('BA');
+            main.insertBefore(a,b); const inserted=check('AB');
+            b.remove(); const removed=check('A');
+            a.replaceWith(b); moved && inserted && removed && check('B')"""))
+        self.assertTrue(self.js("""const c=document.createElement('p'); c.textContent='C';
+            main.appendChild(c); check('BC')"""))
+
+    def test_cached_reads_preserve_snapshot_and_writes_still_invalidate_it(self):
+        snapshot = self.session.run({'action': 'snapshot'})
+        link_id = self.session.run(dict(action="query", selector="a"))["ids"][0]
+        result = self.session.run(evaluate("""const links=()=>document.querySelectorAll('a');
+            const link=links()[0]; for(let i=0;i<200;i++) links()[0].textContent; true"""))
+        self.assertEqual((result['writes'], result['epoch'], result['budget']), (0, snapshot['epoch'], 32))
+        self.assertEqual(self.calls, {'lookup-text': 1, 'text': 1})
+        self.js("link.setAttribute('href','/new'); links()[0].getAttribute('href')")
+        with self.assertRaisesRegex(client.CertusError, 'stale-snapshot|snapshot-required'):
+            self.session.run(dict(action='click', epoch=snapshot['epoch'], id=link_id))
+        self.assertEqual(self.session.run({'action': 'snapshot'})['budget'], 32)
+
+    def test_large_values_and_wide_lists_are_read_on_demand(self):
+        self.session.run(load('<p>' + 'x' * 1025 + '</p>' + '<p>B</p>' * 32))
+        self.assertEqual(self.js("""const rows=()=>document.querySelectorAll('p');
+            [rows().length,rows()[0].textContent.length,rows()[0].textContent.length]"""), [33, 1025, 1025])
+        self.assertEqual(self.calls, {'lookup-text': 3, 'text': 2})

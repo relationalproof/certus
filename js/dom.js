@@ -62,6 +62,7 @@
     return true;
   }
   function append(parent, child) {
+    invalidateReads();
     const separate = parents.get(child) === null && parents.get(parent) === null &&
       child !== parent && !texts.has(parent);
     const ref = handles.get(child);
@@ -95,6 +96,15 @@
 
   // Only this worker can edit the page during its lifetime. A failed turn
   // discards the heap, and navigation starts a new one.
+  const selectors = new Map(), textValues = new Map();
+  function invalidateReads() {
+    if (selectors.size) selectors.clear();
+    if (textValues.size) textValues.clear();
+  }
+  function rememberText(node, value) {
+    if (value.length <= 1024 && textValues.size < 64) textValues.set(node, value);
+    return value;
+  }
   let metadata = new WeakMap();
   function properties(node) {
     if (!metadata.has(node)) metadata.set(node, new Map());
@@ -115,6 +125,7 @@
     return node;
   }
   function resetTree() {
+    invalidateReads();
     parents = new WeakMap();
     childLists = new WeakMap();
     connected = new WeakMap();
@@ -159,6 +170,9 @@
     if (oldParent !== parent) connected = new WeakMap();
   }
   function replacedContent(node, value) {
+    // The supported selectors depend on elements and attributes only.
+    // Keep hits when an edit is known to replace just text nodes.
+    textValues.clear();
     if (texts.has(node)) return;
     const old = childLists.get(node);
     if (old === null || (old && old.every(child => texts.has(child)))) {
@@ -375,12 +389,14 @@
       if (reference === null) return this.appendChild(child);
       if (!handles.has(child) || !handles.has(reference)) throw new TypeError("expected nodes");
       call("insert", this, child, reference);
+      invalidateReads();
       moved(child, this, reference);
       return child;
     }
     removeChild(child) {
       if (!handles.has(child)) throw new TypeError("expected a node");
       call("remove", this, child);
+      invalidateReads();
       moved(child, null);
       return child;
     }
@@ -395,7 +411,10 @@
       return connected.get(this);
     }
     get parentElement() { return parentOf(this); }
-    get textContent() { return call("text", this); }
+    get textContent() {
+      if (textValues.has(this)) return textValues.get(this);
+      return rememberText(this, call("text", this));
+    }
     set textContent(value) {
       const text = String(value ?? "");
       // Initial nonempty content on an unparented, empty element is exactly
@@ -495,12 +514,14 @@
     setAttribute(name, value) {
       const key = String(name).toLowerCase();
       call("set-attr", this, key, String(value));
+      selectors.clear();
       metadata.get(this)?.delete(key);
     }
     hasAttribute(name) { return this.getAttribute(name) !== null; }
     removeAttribute(name) {
       const key = String(name).toLowerCase();
       call("remove-attr", this, key);
+      selectors.clear();
       metadata.get(this)?.delete(key);
     }
     get id() { return this.getAttribute("id") ?? ""; }
@@ -546,10 +567,23 @@
     if (!elements.has(id)) elements.set(id, text ? new Text(factory, id) : new HTMLElement(factory, id));
     return elements.get(id);
   }
-  function find(css) {
+  function find(css, all = false) {
     const selector = String(css);
     flush();
-    return request(["lookup", selector]).map(id => element(id));
+    const hit = selectors.get(selector);
+    // A text-only edit can leave the selector valid but its short values
+    // stale. Refresh a previously batched group on the next full read.
+    let ids = hit?.ids;
+    if (!hit || (all && hit.batched && !textValues.has(element(ids[0])))) {
+      const [matches, values] = all ? request(["lookup-text", selector]) : [request(["lookup", selector]), []];
+      ids = matches;
+      if (selector.length <= 256 && ids.length <= 32 && (hit || selectors.size < 32)) {
+        selectors.set(selector, {ids, batched: values.length > 0});
+      }
+      for (let i = 0; i < values.length; i++) rememberText(element(ids[i]), values[i]);
+    }
+    // Never expose the cached array. Resolve stable handles to existing wrappers.
+    return ids.map(id => element(id));
   }
   const document = Object.assign(new EventTarget(), {
     nodeType: 9, nodeName: "#document", defaultView: globalThis,
@@ -566,7 +600,7 @@
       return node;
     },
     querySelector(css) { return find(css)[0] ?? null; },
-    querySelectorAll(css) { return find(css); },
+    querySelectorAll(css) { return find(css, true); },
     getElementById(id) {
       if (!/^[\w-]+$/.test(String(id))) throw new TypeError("unsupported id");
       return find("#" + id)[0] ?? null;
