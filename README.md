@@ -92,6 +92,8 @@ The [append benchmark](bench/APPEND.md) measured 1,024 adjacent rows built direc
 
 With [batched DOM edits](bench/MUTATIONS.md), Preact, Vue, and React each mounted **1,024 rows**, moved and inserted a row, then removed a row. Certus completed **315 of 315** trials across five sizes within 128 bridge requests per evaluation. Chromium had lower median times for all three operations at 1,024 rows.
 
+The [paired subtree benchmark](bench/REORDER.md) measured the effect of moving consecutive subtrees together in Rattle. At 1,024 rows, median React mount time fell from 36.755 to **20.334 ms**. The median time to move one row and insert another fell from 48.552 to **37.236 ms**. Chromium took 5.427 and 5.918 ms, respectively. Preact and Vue did not use the new paths.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

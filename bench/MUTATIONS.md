@@ -33,7 +33,7 @@ A separate [untimed run](frameworks/scale-calls.cjs) counted bridge requests at 
 | Vue | 43 | 3 | 1 |
 | React | 78 | 36 | 3 |
 
-Preact and Vue each used 42 construction requests and one append to mount. React used 41 construction requests and 32 grouped appends among its 78 mount requests. Its move and insertion also used 32 grouped appends. The [host](../parse/src/session.rt) still resolves handles and relocates each child individually. Profiling those moves would help determine how much of the remaining time they account for. The trace counts requests and does not measure time inside the host.
+Preact and Vue each used 42 construction requests and one append to mount. React used 41 construction requests and 32 grouped appends among its 78 mount requests. Its move and insertion also used 32 grouped appends. At this revision the [host](https://github.com/relationalproof/certus/blob/ffa8dce/parse/src/session.rt) resolved handles and relocated each child individually. The [subsequent paired benchmark](REORDER.md) isolates those moves and compares two host implementations. The trace counts requests and does not measure time inside the host.
 
 ## Method
 
