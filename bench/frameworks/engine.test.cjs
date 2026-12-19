@@ -79,3 +79,18 @@ test('paired workers preserve writes, request counts, and retained keys through 
     }
   }
 });
+
+test('CPU probes can start after normal evaluation and resume on a new worker', async () => {
+  const {evaluate, close} = await page('<main></main>', 'quickjs');
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await evaluate("const box = document.querySelector('main')");
+      const sample = await evaluate({measure: "box.textContent='ok'; void 0", memory: false});
+      assert.ok(sample.cpu > 0 && sample.ns > 0);
+      assert.equal(sample.writes, 1);
+      await assert.rejects(evaluate("throw Error('reset')"), /context reset/);
+    }
+  } finally {
+    await close();
+  }
+});

@@ -51,13 +51,17 @@ def measure(session, request):
     context = session.runtime
     cold = context.proc is None
     command = {"action": "evaluate", "source": request["measure"]}
-    start_cpu = 0 if cold else clock_gettime_ns(context.clock)
+    # A probe can follow an unmeasured setup or a worker reset. Keep the
+    # clock on the live process so the previous worker's ID cannot leak.
+    if not cold and not hasattr(context.proc, "cpu_clock"):
+        context.proc.cpu_clock = process_clock(context.proc.pid)
+    start_cpu = 0 if cold else clock_gettime_ns(context.proc.cpu_clock)
     start = perf_counter_ns()
     result = session.run(command)
     elapsed = perf_counter_ns() - start
     if cold:
-        context.clock = process_clock(context.proc.pid)
-    cpu = clock_gettime_ns(context.clock) - start_cpu
+        context.proc.cpu_clock = process_clock(context.proc.pid)
+    cpu = clock_gettime_ns(context.proc.cpu_clock) - start_cpu
     if result["value"] is not None or result.get("promisePending"):
         raise ValueError("unexpected measured result")
     sample = dict(ns=elapsed, cpu=cpu, calls=context.calls, writes=result["writes"])
