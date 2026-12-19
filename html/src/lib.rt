@@ -16,30 +16,44 @@ pub fn append(nodes: &mut Vec<Node>, node: Node, size: usize) -> bool
     true
 }
 
+// A quote opens a value only after '=' and optional HTML whitespace.
+// State 0 scans names, 1 expects a value, 2 scans an unquoted value.
+// Inside a quoted value, the state is the opening quote byte.
 fn transition(q: u8, b: u8) -> u8
     ensures { result ≡ specs.transition q b }
 {
-    if q == 0 {
-        if b == b'"' || b == b'\'' { return b; }
-    } else if b == q {
-        return 0;
+    if q == 0 { return if b == b'=' { 1 } else { 0 }; }
+    if q == 1 || q == 2 {
+        let space = b == 9 || b == 10 || b == 12 || b == 13 || b == 32;
+        if space { return if q == 1 { 1 } else { 0 }; }
+        if q == 1 && (b == b'"' || b == b'\'') { return b; }
+        return 2;
     }
+    if b == q { return 0; }
     q
 }
 
-// Return the index of the first unquoted '>', or the length on EOF.
-pub fn tag_end(bytes: &[u8]) -> usize
-    ensures exact { result ≡ specs.scan 0 bytes.now }
-    ensures bound { result ≤ length bytes.now }
+// Keep the final mode so a slash inside an unquoted URL stays part of the URL.
+fn tag_scan(bytes: &[u8]) -> (usize, u8)
+    ensures exact { result.0 ≡ specs.scan 0 bytes.now }
+    ensures mode { result.1 ≡ specs.final_mode 0 bytes.now }
+    ensures bound { result.0 ≤ length bytes.now }
 {
     let mut q = 0u8;
     let mut i = 0usize;
     for &b in bytes {
-        if q == 0 && b == b'>' { return i; }
+        if q <= 2 && b == b'>' { return (i, q); }
         q = transition(q, b);
         i += 1;
     }
-    i
+    (i, q)
+}
+
+pub fn tag_end(bytes: &[u8]) -> usize
+    ensures exact { result ≡ specs.scan 0 bytes.now }
+    ensures bound { result ≤ length bytes.now }
+{
+    tag_scan(bytes).0
 }
 
 // Token fields are kind, span start, span end and next cursor.
@@ -121,10 +135,11 @@ pub fn next(s: &[u8], start: usize, raw: &[u8]) -> Token
         return (TEXT, start, start + 1, start + 1);
     }
     let hi = name_end(s, lo);
-    let end = hi + tag_end(&s[hi..]);
+    let (width, mode) = tag_scan(&s[hi..]);
+    let end = hi + width;
     if end == n { return (TEXT, start, n, n); }
     if closing { return (CLOSE, lo, hi, end + 1); }
-    if s[end - 1] == b'/' { return (EMPTY, lo, hi, end + 1); }
+    if mode != 2 && s[end - 1] == b'/' { return (EMPTY, lo, hi, end + 1); }
     (OPEN, lo, hi, end + 1)
 }
 

@@ -36,16 +36,16 @@ Rattle checks the [AnTT specification](specs/Lib.antt), [proofs](proofs/Lib.antt
 
 | Function | Verified property |
 | --- | --- |
-| `transition`, `tag_end` | Match the recursive specification. Find the first `>` outside single or double quotes, or return the input length. |
+| `transition`, `tag_scan`, `tag_end` | Match the recursive specification for the first `>` outside a quoted attribute value, or return the input length. The scanner also proves the final attribute mode. |
 | `next` | From a valid cursor, advance strictly without passing the input end. The returned span lies within the consumed bytes and is nonempty for any token that is kept. |
 | `append` | Reject missing parents and empty or out-of-bounds spans without changing the vector. Success adds exactly one record and preserves existing nodes. |
 | `parse` | The node count never exceeds the byte count. Each span is nonempty and in bounds. Parent IDs precede child IDs, ruling out cycles. Every attempted insertion of a parsed node succeeds. |
 
 These structural guarantees leave HTML5 conformance open. The parser preserves raw text and entities, skips comments and declarations, recognizes void elements, and uses simplified text modes for `script`, `style`, `title`, and `textarea`. The [query engine](../query/README.md) parses attributes on demand from the original tags.
 
-The tree builder can insert `tbody`, close a previous row, skip template contents, and handle content after `</body>`. It lacks general HTML5 element inference, complete error recovery, namespaces, character encoding conversion, and separate template document fragments. It treats every `/>` as self-closing. Repeated unmatched end tags can force quadratic ancestor traversal. The CLI reads the entire input without memory or time quotas.
+The tree builder can insert `tbody`, close a previous row, skip template contents, and handle content after `</body>`. It lacks general HTML5 element inference, complete error recovery, namespaces, character encoding conversion, and separate template document fragments. A quote opens an attribute value only after `=` and optional whitespace. A trailing slash in an unquoted value stays part of that value. Other `/>` endings are treated as self-closing. Repeated unmatched end tags can force quadratic ancestor traversal. The CLI reads the entire input without memory or time quotas.
 
-[Tests](../tests/test_html.py) cover 8,192 nested levels, 32 documents generated from independent trees, 64 mixed arbitrary-byte inputs, malformed markup, and action references. Four HTML [mutation tests](../tests/mutations.py) break parent, span, quoting, and cursor progress rules.
+[Tests](../tests/test_html.py) cover 8,192 nested levels, 32 documents generated from independent trees, 64 mixed arbitrary-byte inputs, malformed markup, and action references. Five HTML [mutation tests](../tests/mutations.py) break parent, span, quote transition, tag boundary, and cursor progress rules.
 
 ## Real-page benchmarks
 

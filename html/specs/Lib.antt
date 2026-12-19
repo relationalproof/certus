@@ -14,9 +14,20 @@ abbrev pub append : List Node → Node → ℕ → Bool × List Node
 append ns n size = cond (leb n.0 (length ns) && ltb n.2 n.3 && leb n.3 size)
     (true, ns ++ [ n ]) (false, ns)
 
+abbrev pub space : ℕ → Bool
+space b = eqb b 9 || eqb b 10 || eqb b 12 || eqb b 13 || eqb b 32
+
 abbrev pub transition : ℕ → ℕ → ℕ
-transition q b = cond (eqb q 0) (cond (eqb b 34 || eqb b 39) b 0) (cond (eqb q b) 0 q)
+transition q b = cond (eqb q 0) (cond (eqb b 61) 1 0)
+    (cond (eqb q 1 || eqb q 2)
+        (cond (space b) (cond (eqb q 1) 1 0)
+            (cond (eqb q 1 && (eqb b 34 || eqb b 39)) b 2))
+        (cond (eqb q b) 0 q))
 
 abbrev pub scan : ℕ → List ℕ → ℕ
 scan _ [] = 0
-scan q (b ∷ bs) = cond (eqb q 0 && eqb b 62) 0 (1 + scan (transition q b) bs)
+scan q (b ∷ bs) = cond (leb q 2 && eqb b 62) 0 (1 + scan (transition q b) bs)
+
+abbrev pub final_mode : ℕ → List ℕ → ℕ
+final_mode q [] = q
+final_mode q (b ∷ bs) = cond (leb q 2 && eqb b 62) q (final_mode (transition q b) bs)

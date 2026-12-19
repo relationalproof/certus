@@ -39,6 +39,25 @@ class HTML(unittest.TestCase):
             self.assertEqual(self.tree(data), [(0, b"E", tag), (1, b"T", text),
                                                (0, b"E", b"img")])
 
+    def test_stray_quotes_do_not_hide_following_elements(self):
+        data = b"""<svg><path stroke="red"" width="2" /></svg><a href='/docs'>Docs</a>"""
+        self.assertEqual(self.tree(data), [
+            (0, b"E", b"svg"), (1, b"E", b"path"), (0, b"E", b"a"), (3, b"T", b"Docs")])
+        self.assertEqual(run(data, "attr", "2", "width"), b"2\n")
+        self.assertEqual(run(data, "text"), b"Docs\n")
+        self.assertEqual(run(data, "matches-attr", "a", "href"), b"/docs\n")
+
+    def test_quoted_and_unquoted_value_boundaries(self):
+        for space in (b" ", b"\t", b"\r", b"\n", b"\f"):
+            data = b"""<p v=x=y" data= """ + space + b"""'x>y'>text</p><hr>"""
+            self.assertEqual(run(data, "attr", "1", "data"), b"x>y\n")
+            self.assertEqual(run(data, "attr", "1", "v"), b'x=y"\n')
+            self.assertEqual(run(data, "text"), b"text\n")
+        page = b'<a href=/><span>Home</span></a><a href="/"/><b/>'
+        self.assertEqual(run(page, "query-all", "a > span"), b"2\n")
+        self.assertEqual(run(page, "query-all", "a > b"), b"")
+        self.assertEqual(run(page, "matches-attr", "a", "href"), b"/\n/\n")
+
     def test_malformed(self):
         self.assertEqual(self.tree(b""), [])
         self.assertEqual(self.tree(b"<div><p>x</div></other>y<!--eof"), [

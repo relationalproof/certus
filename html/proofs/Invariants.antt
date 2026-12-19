@@ -1,14 +1,15 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.html.crate.given use after_template-given, table_parent-given, close-given, parse-given, tag_end-given, name_end-given, data_end-given, comment_end-given
-from Rattle.html.specs use Valid, scan
+from Rattle.html.crate.given use after_template-given, table_parent-given, close-given, parse-given, tag_scan-given, name_end-given, data_end-given, comment_end-given
+from Rattle.html.specs use Valid, scan, final_mode
 from RattleGenerated.Prelude use length, ◌≤◌, ◌<◌, ◌-◌, ◌+◌, ◌≡◌
 
-abbrev pub tag_end {𝓁} : tag_end-given {𝓁, _}
-tag_end = record {
+abbrev pub tag_scan {𝓁} : tag_scan-given {𝓁, _}
+tag_scan = record {
   loop-b = λ now. (now.i + length now.b-iterator ≡ length now.bytes.now) ×
-      (now.i + scan now.q now.b-iterator ≡ scan 0 now.bytes.now);
+      (now.i + scan now.q now.b-iterator ≡ scan 0 now.bytes.now) ×
+      (final_mode now.q now.b-iterator ≡ final_mode 0 now.bytes.now);
 }
 
 abbrev pub name_end {𝓁} : name_end-given {𝓁, _}

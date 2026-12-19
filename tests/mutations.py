@@ -29,7 +29,8 @@ MUTANTS = {
     "html": [
         ("append", "node.0 > nodes.len() || ", "", "goal "),
         ("append", " || node.3 > size", "", "goal "),
-        ("tag_end", "q == 0 && b == b'>'", "b == b'>'", "goal "),
+        ("transition", "if q == 1 && (b", "if q == 2 && (b", "goal returns"),
+        ("tag_scan", "q <= 2 && b == b'>'", "b == b'>'", "goal "),
         ("next", "(TEXT, start, stop, stop)", "(TEXT, start, stop, start)", "goal "),
     ],
 }
