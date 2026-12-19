@@ -1,0 +1,3879 @@
+{
+  "utc": "2026-12-19T22:38:33.075Z",
+  "commit": "96d5c1250f8f171263fa7b4e508ca6b31b2e9a0a",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "14",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "b8fc9e7157289e3f0d909e2fe78375481f1dddf7f39247c1532a73c486a0f877",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "cd370053139593e4f94f5f19460743efe81f753a4bd5f474b8df88409790503c",
+    "transport/javascript.py": "000a9e44c57915e992be805168ec7c4e6bc281dd75e0eda8de6111828119669f",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "b58d5511a90d9bb13db8cb4d361633ca4fedbd8dc00ee5587ea9f5335cccd96c",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/spa.cjs": "16f4997622fbd69e135710bb05e7fe5b01ae1ecb97772593385affedb108e310",
+    "bench/frameworks/spa-bench.cjs": "c0cba2f28b63880f7b74eaeac6b96055226a038d3691e37056731b91e19b8a48",
+    "bench/frameworks/engine_worker.py": "bfc083e60cb91598932a15d1e58ef16c357695f5f343d1aaaf753f617def72f0",
+    "bench/frameworks/v8-worker.cjs": "c82477cca77c8493b957bc61a551a6491d4d05163a03bb9abd1b9f44a6d22374",
+    "bench/frameworks/execution.cjs": "e401cc56fc85275f4c0feff137da6f5f8aa779b478d31132ab04792f86ac0064"
+  },
+  "rounds": 21,
+  "warmups": 1,
+  "sizes": [
+    240,
+    4800
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 235627094,
+        "noop": 1228716,
+        "react": 2535218,
+        "react-dom": 22332543,
+        "setup": 14088100,
+        "hydrate": 21303262,
+        "search": 13354614,
+        "filter": 3130094,
+        "next": 5046711,
+        "star": 1671597,
+        "invalid": 3692430,
+        "type": 2317539,
+        "submit": 1931706,
+        "previous": 2221570,
+        "return": 2933175,
+        "empty": 2904731,
+        "clear": 3107332
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 189833
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 1,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 166893435,
+        "noop": 288942,
+        "react": 1456914,
+        "react-dom": 15629042,
+        "setup": 4519422,
+        "hydrate": 8386911,
+        "search": 4566641,
+        "filter": 2761724,
+        "next": 3937621,
+        "star": 2695358,
+        "invalid": 2146388,
+        "type": 2223302,
+        "submit": 2378705,
+        "previous": 4102569,
+        "return": 4464268,
+        "empty": 3619243,
+        "clear": 5033778
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21112
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 1,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 161571116,
+        "noop": 525857,
+        "react": 1286725,
+        "react-dom": 11051601,
+        "setup": 9901372,
+        "hydrate": 15887207,
+        "search": 10776726,
+        "filter": 4216744,
+        "next": 4071632,
+        "star": 3274506,
+        "invalid": 1926887,
+        "type": 3639280,
+        "submit": 2961248,
+        "previous": 4929332,
+        "return": 3452159,
+        "empty": 2343438,
+        "clear": 3592582
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56471
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 1,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 139908550,
+        "noop": 390242,
+        "react": 2134016,
+        "react-dom": 9207090,
+        "setup": 2988909,
+        "hydrate": 14619438,
+        "search": 8992107,
+        "filter": 3513635,
+        "next": 3716756,
+        "star": 2255703,
+        "invalid": 2145286,
+        "type": 1585876,
+        "submit": 2409041,
+        "previous": 4242653,
+        "return": 2951810,
+        "empty": 1854901,
+        "clear": 2307541
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 51084
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 1,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 292342638,
+        "noop": 2218693,
+        "react": 11412359,
+        "react-dom": 80325505,
+        "setup": 19443140,
+        "hydrate": 42951912,
+        "search": 48693367,
+        "filter": 16572783,
+        "next": 5608215,
+        "star": 4525434,
+        "invalid": 4180616,
+        "type": 4424664,
+        "submit": 3676780,
+        "previous": 5428608,
+        "return": 8520291,
+        "empty": 4429864,
+        "clear": 4365523
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 192209
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 1,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 256120356,
+        "noop": 379011,
+        "react": 3740019,
+        "react-dom": 23561871,
+        "setup": 4758601,
+        "hydrate": 6279625,
+        "search": 5907567,
+        "filter": 4395179,
+        "next": 6206879,
+        "star": 3005581,
+        "invalid": 2407138,
+        "type": 3035988,
+        "submit": 3187823,
+        "previous": 6846710,
+        "return": 8875768,
+        "empty": 5463894,
+        "clear": 8683066
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20122
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 2,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 396545426,
+        "noop": 11051141,
+        "react": 11145899,
+        "react-dom": 73135210,
+        "setup": 23044460,
+        "hydrate": 38107920,
+        "search": 27201552,
+        "filter": 15116911,
+        "next": 29275695,
+        "star": 10913913,
+        "invalid": 15743648,
+        "type": 1911136,
+        "submit": 1598741,
+        "previous": 4850804,
+        "return": 1671066,
+        "empty": 1398244,
+        "clear": 5568812
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 192256
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 2,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 220881550,
+        "noop": 2348437,
+        "react": 1608669,
+        "react-dom": 32121565,
+        "setup": 6140775,
+        "hydrate": 13719308,
+        "search": 7336238,
+        "filter": 4647102,
+        "next": 6883269,
+        "star": 4418974,
+        "invalid": 2356433,
+        "type": 1726781,
+        "submit": 3123923,
+        "previous": 6142729,
+        "return": 7052806,
+        "empty": 4819705,
+        "clear": 5775409
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20106
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 2,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 393390846,
+        "noop": 488437,
+        "react": 989426,
+        "react-dom": 12851299,
+        "setup": 5952742,
+        "hydrate": 19656872,
+        "search": 17124529,
+        "filter": 7568394,
+        "next": 11051541,
+        "star": 4441536,
+        "invalid": 4150650,
+        "type": 3864833,
+        "submit": 4656460,
+        "previous": 9741403,
+        "return": 11612234,
+        "empty": 5587727,
+        "clear": 4931104
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 51065
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 2,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 181187663,
+        "noop": 592011,
+        "react": 1814877,
+        "react-dom": 25785815,
+        "setup": 4476141,
+        "hydrate": 11479745,
+        "search": 7302836,
+        "filter": 6754227,
+        "next": 7986760,
+        "star": 5771001,
+        "invalid": 4965640,
+        "type": 4862667,
+        "submit": 5544526,
+        "previous": 7056755,
+        "return": 9308540,
+        "empty": 5215258,
+        "clear": 7931907
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21169
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 2,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 267424341,
+        "noop": 519174,
+        "react": 3771930,
+        "react-dom": 16908314,
+        "setup": 16935505,
+        "hydrate": 29334234,
+        "search": 21907256,
+        "filter": 9688634,
+        "next": 9619975,
+        "star": 8077981,
+        "invalid": 11823881,
+        "type": 4276026,
+        "submit": 6429938,
+        "previous": 8387341,
+        "return": 4473596,
+        "empty": 3334028,
+        "clear": 5085405
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56513
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 2,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 379714628,
+        "noop": 4846777,
+        "react": 8467422,
+        "react-dom": 34786598,
+        "setup": 9969380,
+        "hydrate": 57975157,
+        "search": 20473003,
+        "filter": 13812724,
+        "next": 4789489,
+        "star": 6297429,
+        "invalid": 11685671,
+        "type": 5310046,
+        "submit": 7670256,
+        "previous": 8860339,
+        "return": 6919817,
+        "empty": 6408577,
+        "clear": 11022737
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 193747
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 3,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 322303639,
+        "noop": 1695613,
+        "react": 2759890,
+        "react-dom": 20598309,
+        "setup": 16379882,
+        "hydrate": 33483451,
+        "search": 20620440,
+        "filter": 9440618,
+        "next": 7479607,
+        "star": 6242706,
+        "invalid": 7862757,
+        "type": 5586325,
+        "submit": 4062254,
+        "previous": 10068687,
+        "return": 7452737,
+        "empty": 3042700,
+        "clear": 7160128
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49829
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 3,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 256301016,
+        "noop": 1274321,
+        "react": 2496285,
+        "react-dom": 25559660,
+        "setup": 16364824,
+        "hydrate": 41334767,
+        "search": 9191671,
+        "filter": 4553656,
+        "next": 7007461,
+        "star": 4221933,
+        "invalid": 5754470,
+        "type": 2359859,
+        "submit": 8564795,
+        "previous": 8276072,
+        "return": 3802907,
+        "empty": 6556575,
+        "clear": 2358526
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 196894
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 3,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 128318008,
+        "noop": 222748,
+        "react": 1283438,
+        "react-dom": 15326876,
+        "setup": 4074477,
+        "hydrate": 5732388,
+        "search": 3484419,
+        "filter": 2681312,
+        "next": 4804397,
+        "star": 2296169,
+        "invalid": 2497818,
+        "type": 2270913,
+        "submit": 2158150,
+        "previous": 4735578,
+        "return": 4720600,
+        "empty": 2810404,
+        "clear": 3592021
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21365
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 3,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 124577608,
+        "noop": 290966,
+        "react": 2129096,
+        "react-dom": 15096824,
+        "setup": 1832930,
+        "hydrate": 4616855,
+        "search": 2744341,
+        "filter": 1813734,
+        "next": 2623674,
+        "star": 1200553,
+        "invalid": 1080939,
+        "type": 1020646,
+        "submit": 1011859,
+        "previous": 3727836,
+        "return": 3027653,
+        "empty": 1518991,
+        "clear": 2483300
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20361
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 3,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 130962551,
+        "noop": 681719,
+        "react": 1623197,
+        "react-dom": 10095707,
+        "setup": 3093315,
+        "hydrate": 15367932,
+        "search": 8570265,
+        "filter": 3304562,
+        "next": 3705825,
+        "star": 2096886,
+        "invalid": 1641040,
+        "type": 1385089,
+        "submit": 2312259,
+        "previous": 4132626,
+        "return": 2835100,
+        "empty": 1844512,
+        "clear": 2065316
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 45254
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 3,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 254605454,
+        "noop": 1882002,
+        "react": 2734723,
+        "react-dom": 14318473,
+        "setup": 5197815,
+        "hydrate": 34796055,
+        "search": 10347510,
+        "filter": 8615940,
+        "next": 4998952,
+        "star": 5207894,
+        "invalid": 2639484,
+        "type": 3890261,
+        "submit": 1921076,
+        "previous": 2653901,
+        "return": 2406246,
+        "empty": 1416288,
+        "clear": 1212325
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 181843
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 4,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 140395375,
+        "noop": 343154,
+        "react": 1755215,
+        "react-dom": 9621998,
+        "setup": 3020629,
+        "hydrate": 13177922,
+        "search": 7911919,
+        "filter": 3455225,
+        "next": 3535085,
+        "star": 2139937,
+        "invalid": 1440814,
+        "type": 1216223,
+        "submit": 2204898,
+        "previous": 3874151,
+        "return": 2629084,
+        "empty": 1387294,
+        "clear": 1243043
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 45298
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 4,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 117049909,
+        "noop": 193694,
+        "react": 1260786,
+        "react-dom": 13914445,
+        "setup": 1928049,
+        "hydrate": 4218167,
+        "search": 1769731,
+        "filter": 1666377,
+        "next": 2349139,
+        "star": 864272,
+        "invalid": 702097,
+        "type": 641083,
+        "submit": 728828,
+        "previous": 2637821,
+        "return": 2898820,
+        "empty": 1469027,
+        "clear": 2344780
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20185
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 4,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 260354404,
+        "noop": 758594,
+        "react": 6314220,
+        "react-dom": 18443756,
+        "setup": 2328861,
+        "hydrate": 14552732,
+        "search": 7856324,
+        "filter": 7436888,
+        "next": 6439525,
+        "star": 8628974,
+        "invalid": 11650907,
+        "type": 1950060,
+        "submit": 1029362,
+        "previous": 1775643,
+        "return": 1347148,
+        "empty": 5922846,
+        "clear": 1124340
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 192460
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 4,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 239156148,
+        "noop": 687551,
+        "react": 1556231,
+        "react-dom": 22375234,
+        "setup": 8501746,
+        "hydrate": 7658634,
+        "search": 7290393,
+        "filter": 12177585,
+        "next": 7792114,
+        "star": 7047607,
+        "invalid": 11023328,
+        "type": 2251255,
+        "submit": 1850092,
+        "previous": 4107759,
+        "return": 5303343,
+        "empty": 1984715,
+        "clear": 2486006
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 197559
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 4,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 174466890,
+        "noop": 385453,
+        "react": 983967,
+        "react-dom": 8692373,
+        "setup": 5561107,
+        "hydrate": 22318036,
+        "search": 8934539,
+        "filter": 3870364,
+        "next": 3650581,
+        "star": 3227567,
+        "invalid": 1752289,
+        "type": 3276499,
+        "submit": 2913488,
+        "previous": 4800760,
+        "return": 5750533,
+        "empty": 2249021,
+        "clear": 3271249
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49784
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 4,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 120717202,
+        "noop": 193182,
+        "react": 1268029,
+        "react-dom": 14939609,
+        "setup": 3756811,
+        "hydrate": 7368630,
+        "search": 3405892,
+        "filter": 2290359,
+        "next": 3242516,
+        "star": 2251886,
+        "invalid": 2899281,
+        "type": 2112274,
+        "submit": 2129036,
+        "previous": 5140497,
+        "return": 3610577,
+        "empty": 1536284,
+        "clear": 2261735
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21350
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 5,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 103319971,
+        "noop": 205236,
+        "react": 3226746,
+        "react-dom": 14954396,
+        "setup": 4108580,
+        "hydrate": 5452934,
+        "search": 3537469,
+        "filter": 4480459,
+        "next": 3572615,
+        "star": 2030892,
+        "invalid": 1948667,
+        "type": 1912749,
+        "submit": 2035250,
+        "previous": 3475973,
+        "return": 3342343,
+        "empty": 2078651,
+        "clear": 4916738
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21359
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 5,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 206582464,
+        "noop": 866877,
+        "react": 1993051,
+        "react-dom": 14218435,
+        "setup": 5664832,
+        "hydrate": 16572213,
+        "search": 10470421,
+        "filter": 29159927,
+        "next": 23925303,
+        "star": 13550041,
+        "invalid": 7222124,
+        "type": 7862646,
+        "submit": 4191697,
+        "previous": 2522965,
+        "return": 1994033,
+        "empty": 2976386,
+        "clear": 1589313
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 206830
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 5,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 130859928,
+        "noop": 294994,
+        "react": 952137,
+        "react-dom": 9012054,
+        "setup": 7054631,
+        "hydrate": 13937287,
+        "search": 7680064,
+        "filter": 2682414,
+        "next": 2496806,
+        "star": 1632023,
+        "invalid": 2713282,
+        "type": 1244035,
+        "submit": 1844913,
+        "previous": 2849467,
+        "return": 2009331,
+        "empty": 1896149,
+        "clear": 1950461
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49836
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 5,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 213763281,
+        "noop": 685466,
+        "react": 1533428,
+        "react-dom": 12642467,
+        "setup": 3794842,
+        "hydrate": 7010127,
+        "search": 11614919,
+        "filter": 5639834,
+        "next": 3228539,
+        "star": 7534310,
+        "invalid": 3517342,
+        "type": 2416977,
+        "submit": 948480,
+        "previous": 3670038,
+        "return": 1779831,
+        "empty": 1080888,
+        "clear": 955252
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 185993
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 5,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 121485494,
+        "noop": 342092,
+        "react": 922872,
+        "react-dom": 8237340,
+        "setup": 2627230,
+        "hydrate": 13106869,
+        "search": 7131835,
+        "filter": 2878673,
+        "next": 3180960,
+        "star": 1723886,
+        "invalid": 1332530,
+        "type": 1121485,
+        "submit": 1880209,
+        "previous": 3352411,
+        "return": 2893530,
+        "empty": 1676116,
+        "clear": 2391919
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 45172
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 5,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 121246405,
+        "noop": 317817,
+        "react": 1514082,
+        "react-dom": 15357293,
+        "setup": 1954438,
+        "hydrate": 7003053,
+        "search": 2747166,
+        "filter": 1763760,
+        "next": 2670512,
+        "star": 1083504,
+        "invalid": 986361,
+        "type": 917993,
+        "submit": 936868,
+        "previous": 2424180,
+        "return": 2652859,
+        "empty": 1265966,
+        "clear": 2893230
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20509
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 6,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 97245170,
+        "noop": 223109,
+        "react": 1264643,
+        "react-dom": 19462307,
+        "setup": 1721592,
+        "hydrate": 3997803,
+        "search": 2264510,
+        "filter": 1671848,
+        "next": 2702502,
+        "star": 2619206,
+        "invalid": 856398,
+        "type": 717496,
+        "submit": 1115614,
+        "previous": 3856177,
+        "return": 3361148,
+        "empty": 1193390,
+        "clear": 1816839
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20399
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 6,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 252635617,
+        "noop": 899618,
+        "react": 4584635,
+        "react-dom": 46191653,
+        "setup": 11078021,
+        "hydrate": 42811739,
+        "search": 32595185,
+        "filter": 10850094,
+        "next": 7117318,
+        "star": 6555984,
+        "invalid": 8401839,
+        "type": 11197445,
+        "submit": 9228591,
+        "previous": 21916793,
+        "return": 5799715,
+        "empty": 2492978,
+        "clear": 4307635
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 202788
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 6,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 202155907,
+        "noop": 305343,
+        "react": 2286271,
+        "react-dom": 15440118,
+        "setup": 5147260,
+        "hydrate": 23173392,
+        "search": 15094769,
+        "filter": 5626510,
+        "next": 6255440,
+        "star": 2324162,
+        "invalid": 1416077,
+        "type": 1359832,
+        "submit": 4991719,
+        "previous": 7731200,
+        "return": 6181341,
+        "empty": 4380291,
+        "clear": 2734983
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 45258
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 6,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 219796374,
+        "noop": 458019,
+        "react": 1624499,
+        "react-dom": 15209545,
+        "setup": 10930694,
+        "hydrate": 35030616,
+        "search": 15085933,
+        "filter": 4628537,
+        "next": 7009085,
+        "star": 5998318,
+        "invalid": 7358751,
+        "type": 3713309,
+        "submit": 3666391,
+        "previous": 4432610,
+        "return": 7179675,
+        "empty": 5608276,
+        "clear": 6394231
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49891
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 6,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 282804238,
+        "noop": 257383,
+        "react": 3093916,
+        "react-dom": 30230456,
+        "setup": 8065397,
+        "hydrate": 7775513,
+        "search": 5556058,
+        "filter": 3751471,
+        "next": 5119839,
+        "star": 1710981,
+        "invalid": 1495567,
+        "type": 3892245,
+        "submit": 3540334,
+        "previous": 5758437,
+        "return": 4300171,
+        "empty": 1684251,
+        "clear": 2119548
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21436
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 6,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 350509086,
+        "noop": 2929318,
+        "react": 7007161,
+        "react-dom": 86437265,
+        "setup": 25182182,
+        "hydrate": 53974840,
+        "search": 17684170,
+        "filter": 15463392,
+        "next": 22296536,
+        "star": 7214109,
+        "invalid": 27902688,
+        "type": 10213929,
+        "submit": 4882033,
+        "previous": 5595832,
+        "return": 7687608,
+        "empty": 5763377,
+        "clear": 3663796
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 206514
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 7,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 297910770,
+        "noop": 3396254,
+        "react": 5489002,
+        "react-dom": 37782070,
+        "setup": 16988424,
+        "hydrate": 30471209,
+        "search": 20211293,
+        "filter": 10513632,
+        "next": 11137553,
+        "star": 9830700,
+        "invalid": 2128435,
+        "type": 5684889,
+        "submit": 7660718,
+        "previous": 1755755,
+        "return": 12536639,
+        "empty": 1803695,
+        "clear": 4674212
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 207369
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 7,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 166801474,
+        "noop": 308289,
+        "react": 1482202,
+        "react-dom": 25887245,
+        "setup": 7828152,
+        "hydrate": 12422405,
+        "search": 7657602,
+        "filter": 4899686,
+        "next": 6560753,
+        "star": 2258879,
+        "invalid": 1743101,
+        "type": 5807069,
+        "submit": 2301940,
+        "previous": 5813531,
+        "return": 7230471,
+        "empty": 5062932,
+        "clear": 7559067
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21396
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 7,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 241103454,
+        "noop": 277300,
+        "react": 1242922,
+        "react-dom": 15284817,
+        "setup": 11027176,
+        "hydrate": 26377265,
+        "search": 17265825,
+        "filter": 8642721,
+        "next": 5375548,
+        "star": 4476752,
+        "invalid": 5792441,
+        "type": 6357773,
+        "submit": 6102093,
+        "previous": 7463488,
+        "return": 5187536,
+        "empty": 4264754,
+        "clear": 3916330
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49649
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 7,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 192606955,
+        "noop": 360747,
+        "react": 1125693,
+        "react-dom": 14628525,
+        "setup": 3224502,
+        "hydrate": 24480596,
+        "search": 15861429,
+        "filter": 6427774,
+        "next": 7065821,
+        "star": 3791947,
+        "invalid": 3074390,
+        "type": 2576064,
+        "submit": 5232490,
+        "previous": 7056564,
+        "return": 5314745,
+        "empty": 1891820,
+        "clear": 4594103
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 42598
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 7,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 339985897,
+        "noop": 3093566,
+        "react": 5189410,
+        "react-dom": 41919464,
+        "setup": 17249153,
+        "hydrate": 49764738,
+        "search": 19067777,
+        "filter": 16242214,
+        "next": 13171761,
+        "star": 8775369,
+        "invalid": 6532881,
+        "type": 5682074,
+        "submit": 4845374,
+        "previous": 5041642,
+        "return": 9136197,
+        "empty": 1302264,
+        "clear": 3927552
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 194093
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 7,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 138400500,
+        "noop": 174147,
+        "react": 3513454,
+        "react-dom": 17659494,
+        "setup": 1342580,
+        "hydrate": 6658296,
+        "search": 1994884,
+        "filter": 1943417,
+        "next": 2327769,
+        "star": 3670048,
+        "invalid": 824698,
+        "type": 3355027,
+        "submit": 887636,
+        "previous": 5089162,
+        "return": 4546292,
+        "empty": 1166880,
+        "clear": 1722844
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20155
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 8,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 222030778,
+        "noop": 680477,
+        "react": 2987557,
+        "react-dom": 18306127,
+        "setup": 3031419,
+        "hydrate": 7969828,
+        "search": 5652078,
+        "filter": 2649903,
+        "next": 6214724,
+        "star": 7891260,
+        "invalid": 1453438,
+        "type": 1086369,
+        "submit": 8777784,
+        "previous": 1793957,
+        "return": 958539,
+        "empty": 741351,
+        "clear": 1725198
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 194114
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 8,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 80203155,
+        "noop": 121468,
+        "react": 910779,
+        "react-dom": 12833156,
+        "setup": 1654124,
+        "hydrate": 4612827,
+        "search": 2313923,
+        "filter": 1235679,
+        "next": 1872344,
+        "star": 726233,
+        "invalid": 666801,
+        "type": 608552,
+        "submit": 602310,
+        "previous": 1603339,
+        "return": 1582049,
+        "empty": 962767,
+        "clear": 1705501
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20429
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 8,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 124119288,
+        "noop": 262823,
+        "react": 762701,
+        "react-dom": 5968892,
+        "setup": 2782633,
+        "hydrate": 20343210,
+        "search": 8146039,
+        "filter": 3049884,
+        "next": 4388326,
+        "star": 3588274,
+        "invalid": 1458207,
+        "type": 1233204,
+        "submit": 2494362,
+        "previous": 3380605,
+        "return": 3027702,
+        "empty": 2244833,
+        "clear": 1774691
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 45640
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 8,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 79378137,
+        "noop": 184276,
+        "react": 1230189,
+        "react-dom": 13974237,
+        "setup": 2601412,
+        "hydrate": 3565502,
+        "search": 2319513,
+        "filter": 2593768,
+        "next": 6146977,
+        "star": 2035089,
+        "invalid": 1370692,
+        "type": 1199792,
+        "submit": 1280092,
+        "previous": 2151268,
+        "return": 2156557,
+        "empty": 1246389,
+        "clear": 2013409
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21167
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 8,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 129041496,
+        "noop": 550043,
+        "react": 1243033,
+        "react-dom": 9503927,
+        "setup": 6494659,
+        "hydrate": 17061080,
+        "search": 9579258,
+        "filter": 3937971,
+        "next": 3754877,
+        "star": 3051016,
+        "invalid": 3890793,
+        "type": 1618979,
+        "submit": 2604318,
+        "previous": 4411409,
+        "return": 3081964,
+        "empty": 2157629,
+        "clear": 3079369
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49265
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 8,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 157727134,
+        "noop": 2796549,
+        "react": 1559226,
+        "react-dom": 17963734,
+        "setup": 4818774,
+        "hydrate": 9821383,
+        "search": 12502925,
+        "filter": 7401962,
+        "next": 3006353,
+        "star": 1180185,
+        "invalid": 2059225,
+        "type": 2078872,
+        "submit": 746922,
+        "previous": 1360273,
+        "return": 2125700,
+        "empty": 1401120,
+        "clear": 849645
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 195546
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 9,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 98619599,
+        "noop": 324729,
+        "react": 655440,
+        "react-dom": 5220858,
+        "setup": 4021989,
+        "hydrate": 9371869,
+        "search": 6617681,
+        "filter": 2485214,
+        "next": 2246526,
+        "star": 1804136,
+        "invalid": 1255577,
+        "type": 2423629,
+        "submit": 1846927,
+        "previous": 3259608,
+        "return": 2419130,
+        "empty": 2702231,
+        "clear": 2317499
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49687
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 9,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 149930770,
+        "noop": 501902,
+        "react": 1949799,
+        "react-dom": 21616971,
+        "setup": 5752546,
+        "hydrate": 11407049,
+        "search": 4129130,
+        "filter": 4259143,
+        "next": 4739725,
+        "star": 4488934,
+        "invalid": 3443884,
+        "type": 2081677,
+        "submit": 914527,
+        "previous": 4649977,
+        "return": 1220351,
+        "empty": 1445754,
+        "clear": 965452
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 198560
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 9,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 79846967,
+        "noop": 114455,
+        "react": 993455,
+        "react-dom": 11496397,
+        "setup": 2769949,
+        "hydrate": 4498212,
+        "search": 4107980,
+        "filter": 2659311,
+        "next": 3610376,
+        "star": 1706512,
+        "invalid": 1834453,
+        "type": 1335717,
+        "submit": 1727322,
+        "previous": 2952692,
+        "return": 2260152,
+        "empty": 1433080,
+        "clear": 2496987
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20826
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 9,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 77369507,
+        "noop": 152546,
+        "react": 919496,
+        "react-dom": 11713784,
+        "setup": 1378377,
+        "hydrate": 3086272,
+        "search": 1866032,
+        "filter": 1458066,
+        "next": 1780191,
+        "star": 742904,
+        "invalid": 764976,
+        "type": 823105,
+        "submit": 735621,
+        "previous": 2011285,
+        "return": 1771084,
+        "empty": 937970,
+        "clear": 1952564
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20028
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 9,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 94641454,
+        "noop": 206798,
+        "react": 641133,
+        "react-dom": 5987648,
+        "setup": 1810898,
+        "hydrate": 9910871,
+        "search": 5857724,
+        "filter": 2239453,
+        "next": 2159673,
+        "star": 1147033,
+        "invalid": 869211,
+        "type": 741862,
+        "submit": 1411119,
+        "previous": 2293915,
+        "return": 1617636,
+        "empty": 1587820,
+        "clear": 1207006
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 45124
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 9,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 153550805,
+        "noop": 397877,
+        "react": 3978076,
+        "react-dom": 21533013,
+        "setup": 3426771,
+        "hydrate": 12271722,
+        "search": 3618281,
+        "filter": 2069954,
+        "next": 1950050,
+        "star": 3212880,
+        "invalid": 2800105,
+        "type": 1852407,
+        "submit": 2074103,
+        "previous": 5049066,
+        "return": 3599265,
+        "empty": 7551723,
+        "clear": 2210589
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 192472
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 10,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 113899337,
+        "noop": 338185,
+        "react": 872247,
+        "react-dom": 7963115,
+        "setup": 2676995,
+        "hydrate": 13125123,
+        "search": 7577020,
+        "filter": 2576927,
+        "next": 2742367,
+        "star": 1565298,
+        "invalid": 1047787,
+        "type": 910399,
+        "submit": 1742120,
+        "previous": 3398097,
+        "return": 2391738,
+        "empty": 1357117,
+        "clear": 1671106
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 44786
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 10,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 104282017,
+        "noop": 192542,
+        "react": 1923420,
+        "react-dom": 13709360,
+        "setup": 1668211,
+        "hydrate": 5892309,
+        "search": 2333510,
+        "filter": 1348571,
+        "next": 2243090,
+        "star": 988986,
+        "invalid": 857009,
+        "type": 778672,
+        "submit": 854774,
+        "previous": 2134496,
+        "return": 2140477,
+        "empty": 1079005,
+        "clear": 1748202
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 19865
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 10,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 163506841,
+        "noop": 667223,
+        "react": 1473866,
+        "react-dom": 13148818,
+        "setup": 2680922,
+        "hydrate": 11989762,
+        "search": 8916074,
+        "filter": 4501538,
+        "next": 4556001,
+        "star": 1661328,
+        "invalid": 1920274,
+        "type": 2030180,
+        "submit": 2517264,
+        "previous": 1711913,
+        "return": 983356,
+        "empty": 988335,
+        "clear": 1061191
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 187498
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 10,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 158066600,
+        "noop": 464362,
+        "react": 2099360,
+        "react-dom": 11663109,
+        "setup": 5452003,
+        "hydrate": 13914855,
+        "search": 11231630,
+        "filter": 2104370,
+        "next": 1662299,
+        "star": 5721899,
+        "invalid": 4851155,
+        "type": 3203172,
+        "submit": 10624490,
+        "previous": 1216724,
+        "return": 2299997,
+        "empty": 954922,
+        "clear": 741993
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 198825
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 10,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 94844915,
+        "noop": 248546,
+        "react": 667413,
+        "react-dom": 5638232,
+        "setup": 4787605,
+        "hydrate": 11871530,
+        "search": 7538058,
+        "filter": 2827748,
+        "next": 2203075,
+        "star": 1695633,
+        "invalid": 2329161,
+        "type": 962056,
+        "submit": 1598360,
+        "previous": 3087384,
+        "return": 1919142,
+        "empty": 1216724,
+        "clear": 2022435
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 49653
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 10,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 72604435,
+        "noop": 164639,
+        "react": 1170006,
+        "react-dom": 9987905,
+        "setup": 3345709,
+        "hydrate": 4452256,
+        "search": 2321176,
+        "filter": 1739735,
+        "next": 2776431,
+        "star": 1630661,
+        "invalid": 1631161,
+        "type": 1575157,
+        "submit": 1246680,
+        "previous": 2221179,
+        "return": 2265832,
+        "empty": 1408334,
+        "clear": 1769431
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20945
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 11,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 75436359,
+        "noop": 218721,
+        "react": 1353861,
+        "react-dom": 14106315,
+        "setup": 3552337,
+        "hydrate": 4563054,
+        "search": 2261014,
+        "filter": 1515284,
+        "next": 2138474,
+        "star": 1662510,
+        "invalid": 1135481,
+        "type": 1195213,
+        "submit": 1150399,
+        "previous": 2147901,
+        "return": 2388884,
+        "empty": 1277478,
+        "clear": 1996347
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20933
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 11,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 155468585,
+        "noop": 574188,
+        "react": 3449874,
+        "react-dom": 17506225,
+        "setup": 4071542,
+        "hydrate": 11835203,
+        "search": 3677272,
+        "filter": 4623667,
+        "next": 3356940,
+        "star": 4553657,
+        "invalid": 4377726,
+        "type": 2682405,
+        "submit": 849585,
+        "previous": 1356997,
+        "return": 1197317,
+        "empty": 1020135,
+        "clear": 981261
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 206920
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 11,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 96037494,
+        "noop": 338936,
+        "react": 1010426,
+        "react-dom": 8394976,
+        "setup": 6512383,
+        "hydrate": 15904179,
+        "search": 11254653,
+        "filter": 5137381,
+        "next": 3307888,
+        "star": 2284818,
+        "invalid": 1025885,
+        "type": 2409833,
+        "submit": 1864359,
+        "previous": 4197689,
+        "return": 2238832,
+        "empty": 1332841,
+        "clear": 2505652
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56105
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 11,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 224702743,
+        "noop": 594606,
+        "react": 1712635,
+        "react-dom": 30191293,
+        "setup": 6402075,
+        "hydrate": 15139534,
+        "search": 9148350,
+        "filter": 4700372,
+        "next": 4456594,
+        "star": 6222488,
+        "invalid": 5340173,
+        "type": 5034619,
+        "submit": 3978156,
+        "previous": 1741218,
+        "return": 1017590,
+        "empty": 970882,
+        "clear": 843784
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 194344
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 11,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 135603111,
+        "noop": 277722,
+        "react": 807044,
+        "react-dom": 10064419,
+        "setup": 2568781,
+        "hydrate": 21075515,
+        "search": 14665675,
+        "filter": 3333286,
+        "next": 3345128,
+        "star": 1508100,
+        "invalid": 1147043,
+        "type": 1305781,
+        "submit": 2411165,
+        "previous": 4698408,
+        "return": 2450860,
+        "empty": 2853385,
+        "clear": 1536343
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50616
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 11,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 123606495,
+        "noop": 234410,
+        "react": 1076721,
+        "react-dom": 12632679,
+        "setup": 1994974,
+        "hydrate": 4353851,
+        "search": 2399944,
+        "filter": 1375492,
+        "next": 2361692,
+        "star": 1246530,
+        "invalid": 730141,
+        "type": 651022,
+        "submit": 826842,
+        "previous": 1774911,
+        "return": 2057231,
+        "empty": 755318,
+        "clear": 2177697
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 19909
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 12,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 108984663,
+        "noop": 259107,
+        "react": 1531374,
+        "react-dom": 39465389,
+        "setup": 2027455,
+        "hydrate": 6847321,
+        "search": 1912489,
+        "filter": 1748091,
+        "next": 2655133,
+        "star": 883989,
+        "invalid": 1130381,
+        "type": 747203,
+        "submit": 851008,
+        "previous": 2663879,
+        "return": 3893638,
+        "empty": 1223025,
+        "clear": 2315556
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 19738
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 12,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 215497176,
+        "noop": 509536,
+        "react": 1540581,
+        "react-dom": 18923055,
+        "setup": 3259698,
+        "hydrate": 14029821,
+        "search": 6678715,
+        "filter": 1810818,
+        "next": 2075666,
+        "star": 2461029,
+        "invalid": 3376607,
+        "type": 1000267,
+        "submit": 3082185,
+        "previous": 1553035,
+        "return": 4320218,
+        "empty": 1384679,
+        "clear": 811193
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 179846
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 12,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 134487927,
+        "noop": 273874,
+        "react": 1082983,
+        "react-dom": 8471339,
+        "setup": 4343262,
+        "hydrate": 16020717,
+        "search": 7664976,
+        "filter": 2762315,
+        "next": 3758484,
+        "star": 1665917,
+        "invalid": 1785230,
+        "type": 1362557,
+        "submit": 2227621,
+        "previous": 3832493,
+        "return": 2792211,
+        "empty": 1753601,
+        "clear": 1995035
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50720
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 12,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 158265503,
+        "noop": 408467,
+        "react": 1068556,
+        "react-dom": 9909268,
+        "setup": 5513528,
+        "hydrate": 17021686,
+        "search": 8648551,
+        "filter": 2570875,
+        "next": 3068068,
+        "star": 2116011,
+        "invalid": 2718752,
+        "type": 1607377,
+        "submit": 2510411,
+        "previous": 4518660,
+        "return": 2306378,
+        "empty": 3374182,
+        "clear": 2246897
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56100
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 12,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 107844964,
+        "noop": 214763,
+        "react": 1259133,
+        "react-dom": 18546137,
+        "setup": 5867292,
+        "hydrate": 6365687,
+        "search": 3124825,
+        "filter": 2280169,
+        "next": 6575070,
+        "star": 2523396,
+        "invalid": 2579141,
+        "type": 2867041,
+        "submit": 2907417,
+        "previous": 4323785,
+        "return": 4861795,
+        "empty": 4866945,
+        "clear": 4851335
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20971
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 12,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 254699412,
+        "noop": 666351,
+        "react": 1719236,
+        "react-dom": 24929388,
+        "setup": 6251433,
+        "hydrate": 21224044,
+        "search": 7871403,
+        "filter": 23443379,
+        "next": 2714986,
+        "star": 3034545,
+        "invalid": 7113240,
+        "type": 21168178,
+        "submit": 4779250,
+        "previous": 3867298,
+        "return": 5415744,
+        "empty": 1731670,
+        "clear": 5339441
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 198434
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 13,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 243215048,
+        "noop": 787228,
+        "react": 2774057,
+        "react-dom": 18336383,
+        "setup": 6526399,
+        "hydrate": 22211397,
+        "search": 7431317,
+        "filter": 6638940,
+        "next": 2568921,
+        "star": 1644326,
+        "invalid": 3728257,
+        "type": 2510381,
+        "submit": 1289921,
+        "previous": 3822454,
+        "return": 2102355,
+        "empty": 2963582,
+        "clear": 1554297
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 195048
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 13,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 109333959,
+        "noop": 267091,
+        "react": 1303286,
+        "react-dom": 17202406,
+        "setup": 4521856,
+        "hydrate": 6623812,
+        "search": 4139799,
+        "filter": 2951410,
+        "next": 3857911,
+        "star": 2135718,
+        "invalid": 2335073,
+        "type": 1706883,
+        "submit": 2093179,
+        "previous": 5367173,
+        "return": 4222374,
+        "empty": 2866720,
+        "clear": 3547318
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20805
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 13,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 178000102,
+        "noop": 360226,
+        "react": 1003693,
+        "react-dom": 9991111,
+        "setup": 6999667,
+        "hydrate": 13838542,
+        "search": 9838154,
+        "filter": 5384686,
+        "next": 3635703,
+        "star": 2387151,
+        "invalid": 1396892,
+        "type": 8995563,
+        "submit": 2620969,
+        "previous": 5407989,
+        "return": 5988138,
+        "empty": 2157409,
+        "clear": 3225324
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56062
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 13,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 138164928,
+        "noop": 452390,
+        "react": 1121094,
+        "react-dom": 8906897,
+        "setup": 3373331,
+        "hydrate": 14252188,
+        "search": 8063253,
+        "filter": 2933005,
+        "next": 4244636,
+        "star": 1691184,
+        "invalid": 1266046,
+        "type": 1123789,
+        "submit": 2028357,
+        "previous": 3490581,
+        "return": 2549134,
+        "empty": 1870651,
+        "clear": 1866543
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50822
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 13,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 194756139,
+        "noop": 552837,
+        "react": 1683008,
+        "react-dom": 18170182,
+        "setup": 4906259,
+        "hydrate": 20345224,
+        "search": 8594270,
+        "filter": 6209404,
+        "next": 11170064,
+        "star": 3525677,
+        "invalid": 2562729,
+        "type": 4019865,
+        "submit": 5321037,
+        "previous": 3212830,
+        "return": 5860759,
+        "empty": 15172415,
+        "clear": 2656506
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 194062
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 13,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 97647276,
+        "noop": 236644,
+        "react": 1380911,
+        "react-dom": 15128393,
+        "setup": 1876903,
+        "hydrate": 7533098,
+        "search": 2687644,
+        "filter": 1681486,
+        "next": 2962300,
+        "star": 1966811,
+        "invalid": 1092721,
+        "type": 1023911,
+        "submit": 1073776,
+        "previous": 2836885,
+        "return": 2738549,
+        "empty": 2455438,
+        "clear": 2003110
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 19875
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 14,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 196054196,
+        "noop": 2430241,
+        "react": 2897838,
+        "react-dom": 26840926,
+        "setup": 9178336,
+        "hydrate": 11974914,
+        "search": 8481368,
+        "filter": 3368592,
+        "next": 4275394,
+        "star": 3713559,
+        "invalid": 2757876,
+        "type": 2848486,
+        "submit": 7352700,
+        "previous": 2855309,
+        "return": 6515999,
+        "empty": 1910335,
+        "clear": 2400916
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 191637
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 14,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 98197107,
+        "noop": 229160,
+        "react": 1344453,
+        "react-dom": 14819723,
+        "setup": 1865501,
+        "hydrate": 8953534,
+        "search": 3269026,
+        "filter": 2578510,
+        "next": 2706719,
+        "star": 1209149,
+        "invalid": 963979,
+        "type": 869091,
+        "submit": 951526,
+        "previous": 2503188,
+        "return": 2658470,
+        "empty": 1176879,
+        "clear": 1942245
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20007
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 14,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 118967530,
+        "noop": 426300,
+        "react": 1072893,
+        "react-dom": 14214728,
+        "setup": 3688663,
+        "hydrate": 18353146,
+        "search": 12409159,
+        "filter": 3591230,
+        "next": 3877929,
+        "star": 2250373,
+        "invalid": 1609681,
+        "type": 1989574,
+        "submit": 1880008,
+        "previous": 3711245,
+        "return": 2319403,
+        "empty": 1227143,
+        "clear": 1370252
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50747
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 14,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 92393555,
+        "noop": 226214,
+        "react": 1250437,
+        "react-dom": 14326238,
+        "setup": 3472177,
+        "hydrate": 5315907,
+        "search": 3670189,
+        "filter": 3096552,
+        "next": 3732025,
+        "star": 2815975,
+        "invalid": 2433357,
+        "type": 2429299,
+        "submit": 1846486,
+        "previous": 4207797,
+        "return": 4200713,
+        "empty": 2329592,
+        "clear": 2337707
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20836
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 14,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 124982147,
+        "noop": 313869,
+        "react": 812545,
+        "react-dom": 7327503,
+        "setup": 5739172,
+        "hydrate": 17437927,
+        "search": 9148440,
+        "filter": 3838454,
+        "next": 3306736,
+        "star": 2011926,
+        "invalid": 2925390,
+        "type": 1207095,
+        "submit": 4589122,
+        "previous": 3604615,
+        "return": 2305056,
+        "empty": 1284300,
+        "clear": 2685871
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56377
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 14,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 213022382,
+        "noop": 757562,
+        "react": 1455001,
+        "react-dom": 24272805,
+        "setup": 15406235,
+        "hydrate": 23031105,
+        "search": 10867546,
+        "filter": 3253426,
+        "next": 1390680,
+        "star": 2302341,
+        "invalid": 2264119,
+        "type": 1990196,
+        "submit": 1657791,
+        "previous": 2021334,
+        "return": 892755,
+        "empty": 3197341,
+        "clear": 6063861
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 204149
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 15,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 171548984,
+        "noop": 1563344,
+        "react": 1327742,
+        "react-dom": 16190616,
+        "setup": 6809039,
+        "hydrate": 25394200,
+        "search": 11485787,
+        "filter": 6465695,
+        "next": 5247378,
+        "star": 2905793,
+        "invalid": 1789058,
+        "type": 3699423,
+        "submit": 2457492,
+        "previous": 5886488,
+        "return": 3256252,
+        "empty": 3630444,
+        "clear": 7138307
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 55938
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 15,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 258004455,
+        "noop": 624653,
+        "react": 2287173,
+        "react-dom": 20077341,
+        "setup": 4314007,
+        "hydrate": 23166850,
+        "search": 15419299,
+        "filter": 10295522,
+        "next": 6445337,
+        "star": 4950421,
+        "invalid": 6662364,
+        "type": 4669954,
+        "submit": 4190925,
+        "previous": 6209173,
+        "return": 2162809,
+        "empty": 1999152,
+        "clear": 1646710
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 183511
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 15,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 115560835,
+        "noop": 250460,
+        "react": 2728531,
+        "react-dom": 22859062,
+        "setup": 5010173,
+        "hydrate": 9057569,
+        "search": 4378037,
+        "filter": 2710688,
+        "next": 3586721,
+        "star": 2574472,
+        "invalid": 2320044,
+        "type": 2119899,
+        "submit": 2481678,
+        "previous": 6617870,
+        "return": 4184103,
+        "empty": 2500503,
+        "clear": 3253857
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20857
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 15,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 123071762,
+        "noop": 268594,
+        "react": 1421588,
+        "react-dom": 15092305,
+        "setup": 1900397,
+        "hydrate": 4946063,
+        "search": 2847053,
+        "filter": 1725559,
+        "next": 2968501,
+        "star": 1296473,
+        "invalid": 1119942,
+        "type": 1091098,
+        "submit": 1122657,
+        "previous": 2431153,
+        "return": 2429821,
+        "empty": 1283108,
+        "clear": 2147360
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 19984
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 15,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 151646732,
+        "noop": 353023,
+        "react": 1073504,
+        "react-dom": 11500664,
+        "setup": 3164249,
+        "hydrate": 14887882,
+        "search": 12192243,
+        "filter": 3594095,
+        "next": 2985483,
+        "star": 1931465,
+        "invalid": 1213918,
+        "type": 1417180,
+        "submit": 2461800,
+        "previous": 6277873,
+        "return": 3246273,
+        "empty": 2030742,
+        "clear": 2460919
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50565
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 15,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 251320480,
+        "noop": 835458,
+        "react": 4718996,
+        "react-dom": 30033567,
+        "setup": 5738570,
+        "hydrate": 17734544,
+        "search": 12427183,
+        "filter": 4954248,
+        "next": 7260867,
+        "star": 2646527,
+        "invalid": 2601673,
+        "type": 1680805,
+        "submit": 1713786,
+        "previous": 2292863,
+        "return": 4763821,
+        "empty": 1871923,
+        "clear": 1708847
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 186108
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 16,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 139645939,
+        "noop": 342133,
+        "react": 1533668,
+        "react-dom": 8457603,
+        "setup": 2832736,
+        "hydrate": 14825624,
+        "search": 6998324,
+        "filter": 2761773,
+        "next": 3821231,
+        "star": 1915154,
+        "invalid": 1776925,
+        "type": 1544298,
+        "submit": 2573360,
+        "previous": 4321191,
+        "return": 3144882,
+        "empty": 2061589,
+        "clear": 2689538
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50642
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 16,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 113307817,
+        "noop": 223810,
+        "react": 1378227,
+        "react-dom": 15288904,
+        "setup": 1867034,
+        "hydrate": 4485989,
+        "search": 2601703,
+        "filter": 1504634,
+        "next": 2697312,
+        "star": 1234427,
+        "invalid": 1126975,
+        "type": 1009194,
+        "submit": 971864,
+        "previous": 2315576,
+        "return": 2376550,
+        "empty": 1175126,
+        "clear": 1972172
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 19967
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 16,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 228919869,
+        "noop": 884230,
+        "react": 6778592,
+        "react-dom": 12434848,
+        "setup": 3059372,
+        "hydrate": 12425210,
+        "search": 10051796,
+        "filter": 6093126,
+        "next": 7866414,
+        "star": 5467652,
+        "invalid": 3710254,
+        "type": 3228539,
+        "submit": 1777406,
+        "previous": 2779226,
+        "return": 1991949,
+        "empty": 1305851,
+        "clear": 1435354
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 177404
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 16,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 232980670,
+        "noop": 619973,
+        "react": 1673662,
+        "react-dom": 12152047,
+        "setup": 4176659,
+        "hydrate": 10074167,
+        "search": 8421195,
+        "filter": 6225033,
+        "next": 4133177,
+        "star": 8081898,
+        "invalid": 4427119,
+        "type": 4626383,
+        "submit": 2807008,
+        "previous": 4530954,
+        "return": 2051360,
+        "empty": 4220511,
+        "clear": 3610546
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 182981
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 16,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 133825004,
+        "noop": 242716,
+        "react": 729769,
+        "react-dom": 8285090,
+        "setup": 7384359,
+        "hydrate": 16440306,
+        "search": 10131645,
+        "filter": 3897615,
+        "next": 3948871,
+        "star": 2677235,
+        "invalid": 3916771,
+        "type": 1378206,
+        "submit": 2612634,
+        "previous": 3975391,
+        "return": 2989912,
+        "empty": 2249993,
+        "clear": 3246674
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56274
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 16,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 114269342,
+        "noop": 185207,
+        "react": 1569256,
+        "react-dom": 14843057,
+        "setup": 3920258,
+        "hydrate": 5754931,
+        "search": 3592693,
+        "filter": 2472420,
+        "next": 4291204,
+        "star": 2025812,
+        "invalid": 1813504,
+        "type": 1974657,
+        "submit": 2189469,
+        "previous": 3620445,
+        "return": 6978216,
+        "empty": 3363392,
+        "clear": 3339698
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20993
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 17,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 127706361,
+        "noop": 225694,
+        "react": 1442748,
+        "react-dom": 15025110,
+        "setup": 6018035,
+        "hydrate": 6295655,
+        "search": 4036996,
+        "filter": 3003127,
+        "next": 3583495,
+        "star": 2350922,
+        "invalid": 2075285,
+        "type": 3209965,
+        "submit": 2469825,
+        "previous": 4030124,
+        "return": 3830789,
+        "empty": 2359268,
+        "clear": 3305003
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21181
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 17,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 205542664,
+        "noop": 800272,
+        "react": 1897661,
+        "react-dom": 21244772,
+        "setup": 6536368,
+        "hydrate": 22932410,
+        "search": 13350416,
+        "filter": 6166613,
+        "next": 4873056,
+        "star": 8645566,
+        "invalid": 9557438,
+        "type": 19947367,
+        "submit": 2542532,
+        "previous": 2031042,
+        "return": 2174080,
+        "empty": 2430632,
+        "clear": 1492281
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 198557
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 17,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 133810096,
+        "noop": 380414,
+        "react": 1027929,
+        "react-dom": 9462920,
+        "setup": 6537870,
+        "hydrate": 16313517,
+        "search": 9679647,
+        "filter": 3693612,
+        "next": 3940215,
+        "star": 3196729,
+        "invalid": 4019424,
+        "type": 1739715,
+        "submit": 2900484,
+        "previous": 4882684,
+        "return": 3729860,
+        "empty": 2274870,
+        "clear": 3620686
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56157
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 17,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 220854672,
+        "noop": 1174334,
+        "react": 8249563,
+        "react-dom": 25725392,
+        "setup": 7018843,
+        "hydrate": 25009458,
+        "search": 10071583,
+        "filter": 13335729,
+        "next": 10340277,
+        "star": 7470190,
+        "invalid": 4158114,
+        "type": 2983620,
+        "submit": 1655768,
+        "previous": 3262764,
+        "return": 4508392,
+        "empty": 3087645,
+        "clear": 7803045
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 190344
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 17,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 136909793,
+        "noop": 325631,
+        "react": 985730,
+        "react-dom": 8541280,
+        "setup": 2918206,
+        "hydrate": 14876992,
+        "search": 8780579,
+        "filter": 3420169,
+        "next": 5240105,
+        "star": 2326116,
+        "invalid": 1757549,
+        "type": 1671517,
+        "submit": 2928366,
+        "previous": 4573464,
+        "return": 3477847,
+        "empty": 2221319,
+        "clear": 2881087
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50940
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 17,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 113435297,
+        "noop": 273263,
+        "react": 1442527,
+        "react-dom": 14146030,
+        "setup": 1829984,
+        "hydrate": 4619660,
+        "search": 2701551,
+        "filter": 1798776,
+        "next": 2781129,
+        "star": 1533848,
+        "invalid": 973617,
+        "type": 945243,
+        "submit": 1304428,
+        "previous": 2599028,
+        "return": 2651106,
+        "empty": 1341598,
+        "clear": 2631028
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20146
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 18,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 123087582,
+        "noop": 243577,
+        "react": 1402893,
+        "react-dom": 14830164,
+        "setup": 1829825,
+        "hydrate": 4475730,
+        "search": 2694527,
+        "filter": 1501838,
+        "next": 4812482,
+        "star": 1326299,
+        "invalid": 1112889,
+        "type": 1010947,
+        "submit": 1096037,
+        "previous": 2478913,
+        "return": 2566146,
+        "empty": 1238064,
+        "clear": 2088500
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20220
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 18,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 220721272,
+        "noop": 467608,
+        "react": 1458979,
+        "react-dom": 17676295,
+        "setup": 2616801,
+        "hydrate": 14244113,
+        "search": 4404937,
+        "filter": 3849445,
+        "next": 1099714,
+        "star": 691328,
+        "invalid": 2030420,
+        "type": 716304,
+        "submit": 572965,
+        "previous": 1388936,
+        "return": 982404,
+        "empty": 769043,
+        "clear": 612851
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 186089
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 18,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 105804245,
+        "noop": 422613,
+        "react": 1098130,
+        "react-dom": 8753989,
+        "setup": 2941310,
+        "hydrate": 13613841,
+        "search": 7924433,
+        "filter": 2368545,
+        "next": 2466409,
+        "star": 1692837,
+        "invalid": 1248122,
+        "type": 1017760,
+        "submit": 1837398,
+        "previous": 2889353,
+        "return": 2227421,
+        "empty": 1518930,
+        "clear": 1518660
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 51010
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 18,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 137391167,
+        "noop": 412704,
+        "react": 1055902,
+        "react-dom": 9050497,
+        "setup": 6149622,
+        "hydrate": 18914398,
+        "search": 10603511,
+        "filter": 4765624,
+        "next": 4341788,
+        "star": 3237867,
+        "invalid": 6011032,
+        "type": 1738513,
+        "submit": 3007515,
+        "previous": 5352135,
+        "return": 4333322,
+        "empty": 2942002,
+        "clear": 2611011
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56275
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 18,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 91536306,
+        "noop": 139962,
+        "react": 1234337,
+        "react-dom": 13757911,
+        "setup": 3109165,
+        "hydrate": 4851055,
+        "search": 2575303,
+        "filter": 1992290,
+        "next": 2483231,
+        "star": 1347038,
+        "invalid": 1401150,
+        "type": 1526004,
+        "submit": 1226322,
+        "previous": 2799474,
+        "return": 2703264,
+        "empty": 1310750,
+        "clear": 1891200
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21220
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 18,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 166227979,
+        "noop": 2581335,
+        "react": 1458347,
+        "react-dom": 17986958,
+        "setup": 5146690,
+        "hydrate": 10861175,
+        "search": 3798950,
+        "filter": 3140083,
+        "next": 7166170,
+        "star": 4113891,
+        "invalid": 2152821,
+        "type": 719340,
+        "submit": 13053750,
+        "previous": 1238745,
+        "return": 857088,
+        "empty": 659367,
+        "clear": 559500
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 206660
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 19,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 192579415,
+        "noop": 2872591,
+        "react": 1938338,
+        "react-dom": 13250839,
+        "setup": 3638519,
+        "hydrate": 11755543,
+        "search": 8183399,
+        "filter": 5133394,
+        "next": 4171028,
+        "star": 3953930,
+        "invalid": 3877968,
+        "type": 1445983,
+        "submit": 3312026,
+        "previous": 1309097,
+        "return": 3165521,
+        "empty": 902063,
+        "clear": 754506
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 183565
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 19,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 82980188,
+        "noop": 189216,
+        "react": 1319937,
+        "react-dom": 14801390,
+        "setup": 4157974,
+        "hydrate": 5570504,
+        "search": 3505339,
+        "filter": 2349219,
+        "next": 3199505,
+        "star": 2000444,
+        "invalid": 1625170,
+        "type": 1776464,
+        "submit": 2052112,
+        "previous": 2875677,
+        "return": 2787903,
+        "empty": 1413674,
+        "clear": 2603847
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21169
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 19,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 185107141,
+        "noop": 428925,
+        "react": 1118148,
+        "react-dom": 10030656,
+        "setup": 5825223,
+        "hydrate": 14370621,
+        "search": 12539955,
+        "filter": 4420096,
+        "next": 4107919,
+        "star": 2163450,
+        "invalid": 4330057,
+        "type": 1405528,
+        "submit": 2839900,
+        "previous": 3632448,
+        "return": 2727118,
+        "empty": 1522347,
+        "clear": 2674089
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56620
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 19,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 105752959,
+        "noop": 345429,
+        "react": 723749,
+        "react-dom": 5639334,
+        "setup": 2087688,
+        "hydrate": 13457878,
+        "search": 7709870,
+        "filter": 2361372,
+        "next": 2447103,
+        "star": 1265345,
+        "invalid": 996941,
+        "type": 836690,
+        "submit": 1507089,
+        "previous": 2921433,
+        "return": 1854240,
+        "empty": 1148696,
+        "clear": 1306352
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50999
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 19,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 160870844,
+        "noop": 1050732,
+        "react": 3507884,
+        "react-dom": 15492125,
+        "setup": 4302354,
+        "hydrate": 9746993,
+        "search": 5521843,
+        "filter": 1816038,
+        "next": 3363042,
+        "star": 2099630,
+        "invalid": 2025702,
+        "type": 3165822,
+        "submit": 1363609,
+        "previous": 3301877,
+        "return": 4080488,
+        "empty": 2904341,
+        "clear": 1698007
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 193009
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 19,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 97155804,
+        "noop": 128872,
+        "react": 1016037,
+        "react-dom": 10568084,
+        "setup": 1408273,
+        "hydrate": 4364973,
+        "search": 2867982,
+        "filter": 1543066,
+        "next": 2362904,
+        "star": 1035674,
+        "invalid": 975471,
+        "type": 815791,
+        "submit": 1110764,
+        "previous": 2495473,
+        "return": 2932434,
+        "empty": 1329535,
+        "clear": 2432826
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20020
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 20,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 159869855,
+        "noop": 362541,
+        "react": 1265906,
+        "react-dom": 8452273,
+        "setup": 1940452,
+        "hydrate": 7756087,
+        "search": 6386657,
+        "filter": 2279859,
+        "next": 1221092,
+        "star": 1712364,
+        "invalid": 1004165,
+        "type": 788911,
+        "submit": 792467,
+        "previous": 1048398,
+        "return": 859403,
+        "empty": 953219,
+        "clear": 582052
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 177410
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 20,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 76039442,
+        "noop": 132609,
+        "react": 952097,
+        "react-dom": 10240669,
+        "setup": 1291614,
+        "hydrate": 2827436,
+        "search": 1573022,
+        "filter": 890422,
+        "next": 1472834,
+        "star": 602070,
+        "invalid": 686609,
+        "type": 690186,
+        "submit": 709792,
+        "previous": 1893945,
+        "return": 1857616,
+        "empty": 780415,
+        "clear": 1623247
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20058
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 20,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 102486658,
+        "noop": 291848,
+        "react": 779263,
+        "react-dom": 7038190,
+        "setup": 2831894,
+        "hydrate": 14465139,
+        "search": 7064419,
+        "filter": 2650344,
+        "next": 3851629,
+        "star": 1723023,
+        "invalid": 1304769,
+        "type": 887145,
+        "submit": 2164532,
+        "previous": 3748826,
+        "return": 2531932,
+        "empty": 1833301,
+        "clear": 2764719
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 51096
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 20,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 96228794,
+        "noop": 157906,
+        "react": 1211404,
+        "react-dom": 9973969,
+        "setup": 2435291,
+        "hydrate": 3687891,
+        "search": 2531642,
+        "filter": 1761616,
+        "next": 1976309,
+        "star": 1103391,
+        "invalid": 989167,
+        "type": 1128578,
+        "submit": 1155568,
+        "previous": 2311288,
+        "return": 2093479,
+        "empty": 1448759,
+        "clear": 1967202
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21185
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 20,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 139998511,
+        "noop": 235732,
+        "react": 693041,
+        "react-dom": 5596995,
+        "setup": 4840514,
+        "hydrate": 10865943,
+        "search": 6832173,
+        "filter": 2877661,
+        "next": 4755886,
+        "star": 2455218,
+        "invalid": 1329495,
+        "type": 2603987,
+        "submit": 2309765,
+        "previous": 3020629,
+        "return": 2667126,
+        "empty": 2108397,
+        "clear": 2259590
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56673
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 20,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 152259853,
+        "noop": 549862,
+        "react": 1393055,
+        "react-dom": 20162541,
+        "setup": 5294006,
+        "hydrate": 14099743,
+        "search": 4124440,
+        "filter": 2426725,
+        "next": 8444639,
+        "star": 5500724,
+        "invalid": 1657691,
+        "type": 3424036,
+        "submit": 1536303,
+        "previous": 2507185,
+        "return": 1697976,
+        "empty": 1269382,
+        "clear": 1078584
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 198479
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 21,
+      "size": 4800,
+      "engine": "v8",
+      "ns": {
+        "start": 105915754,
+        "noop": 312527,
+        "react": 775766,
+        "react-dom": 7665307,
+        "setup": 7635080,
+        "hydrate": 14038908,
+        "search": 7713226,
+        "filter": 3789512,
+        "next": 3027713,
+        "star": 3487505,
+        "invalid": 2170062,
+        "type": 4046495,
+        "submit": 3015339,
+        "previous": 5447144,
+        "return": 3353934,
+        "empty": 2146038,
+        "clear": 3296327
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 56784
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 21,
+      "size": 4800,
+      "engine": "chromium",
+      "ns": {
+        "start": 246558634,
+        "noop": 335720,
+        "react": 1201354,
+        "react-dom": 9510319,
+        "setup": 2419421,
+        "hydrate": 15100922,
+        "search": 9785957,
+        "filter": 7794759,
+        "next": 4159226,
+        "star": 4571961,
+        "invalid": 3497193,
+        "type": 2754520,
+        "submit": 1745706,
+        "previous": 3157726,
+        "return": 5398352,
+        "empty": 7694962,
+        "clear": 3360457
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 195324
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb",
+      "chromium": "145.0.7632.6"
+    },
+    {
+      "round": 21,
+      "size": 4800,
+      "engine": "quickjs",
+      "ns": {
+        "start": 85759023,
+        "noop": 137117,
+        "react": 900410,
+        "react-dom": 14402070,
+        "setup": 3765788,
+        "hydrate": 4126184,
+        "search": 2753679,
+        "filter": 2134586,
+        "next": 2697011,
+        "star": 1608028,
+        "invalid": 1579103,
+        "type": 1201745,
+        "submit": 1347960,
+        "previous": 2390266,
+        "return": 2221009,
+        "empty": 1352268,
+        "clear": 1820988
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 21146
+      },
+      "observed": "793eb5d1a3f444290a1223db47b5196530cb1b736bb01e87604caebcb17acabb"
+    },
+    {
+      "round": 21,
+      "size": 240,
+      "engine": "quickjs",
+      "ns": {
+        "start": 81170712,
+        "noop": 130164,
+        "react": 857840,
+        "react-dom": 10826429,
+        "setup": 1574345,
+        "hydrate": 4019524,
+        "search": 2303543,
+        "filter": 1261057,
+        "next": 2345182,
+        "star": 1218107,
+        "invalid": 990378,
+        "type": 1003333,
+        "submit": 1122937,
+        "previous": 2785388,
+        "return": 2918798,
+        "empty": 1472935,
+        "clear": 2121412
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 20320
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 21,
+      "size": 240,
+      "engine": "v8",
+      "ns": {
+        "start": 151181890,
+        "noop": 504848,
+        "react": 804751,
+        "react-dom": 6945406,
+        "setup": 2073412,
+        "hydrate": 11301080,
+        "search": 5966769,
+        "filter": 2409382,
+        "next": 2597686,
+        "star": 1470139,
+        "invalid": 900530,
+        "type": 780274,
+        "submit": 1445253,
+        "previous": 2398893,
+        "return": 2265181,
+        "empty": 2110641,
+        "clear": 1672119
+      },
+      "tree": {
+        "processes": 3,
+        "pssKiB": 50983
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5"
+    },
+    {
+      "round": 21,
+      "size": 240,
+      "engine": "chromium",
+      "ns": {
+        "start": 225371780,
+        "noop": 855275,
+        "react": 1673712,
+        "react-dom": 21086315,
+        "setup": 5187626,
+        "hydrate": 15695538,
+        "search": 5976717,
+        "filter": 2544305,
+        "next": 1831076,
+        "star": 2201722,
+        "invalid": 1869920,
+        "type": 880663,
+        "submit": 727726,
+        "previous": 892155,
+        "return": 703670,
+        "empty": 556123,
+        "clear": 708500
+      },
+      "tree": {
+        "processes": 6,
+        "pssKiB": 178999
+      },
+      "observed": "2cda25c561349c293caf77ec2c49b556c69c1bf385912a970f0d2e0dd704c4d5",
+      "chromium": "145.0.7632.6"
+    }
+  ],
+  "v8": "14.6.202.34-node.40",
+  "fixtures": [
+    {
+      "size": 240,
+      "sha256": "1c1a4620c933792b198a7d71136375b229e262c361167e31cd345124b4ce6b10",
+      "counts": {
+        "react": {
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "calls": 18,
+          "writes": 0
+        },
+        "hydrate": {
+          "calls": 75,
+          "writes": 0
+        },
+        "search": {
+          "calls": 26,
+          "writes": 13
+        },
+        "filter": {
+          "calls": 11,
+          "writes": 6
+        },
+        "next": {
+          "calls": 28,
+          "writes": 17
+        },
+        "star": {
+          "calls": 5,
+          "writes": 1
+        },
+        "invalid": {
+          "calls": 5,
+          "writes": 1
+        },
+        "type": {
+          "calls": 4,
+          "writes": 0
+        },
+        "submit": {
+          "calls": 6,
+          "writes": 2
+        },
+        "previous": {
+          "calls": 28,
+          "writes": 17
+        },
+        "return": {
+          "calls": 28,
+          "writes": 17
+        },
+        "empty": {
+          "calls": 13,
+          "writes": 9
+        },
+        "clear": {
+          "calls": 20,
+          "writes": 9
+        }
+      }
+    },
+    {
+      "size": 4800,
+      "sha256": "e0e616d82999fb68f833f8c68015a4bb32f42930ef6f8e0eadc8bfe0a5027161",
+      "counts": {
+        "react": {
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "calls": 18,
+          "writes": 0
+        },
+        "hydrate": {
+          "calls": 75,
+          "writes": 0
+        },
+        "search": {
+          "calls": 26,
+          "writes": 13
+        },
+        "filter": {
+          "calls": 11,
+          "writes": 6
+        },
+        "next": {
+          "calls": 28,
+          "writes": 17
+        },
+        "star": {
+          "calls": 5,
+          "writes": 1
+        },
+        "invalid": {
+          "calls": 5,
+          "writes": 1
+        },
+        "type": {
+          "calls": 4,
+          "writes": 0
+        },
+        "submit": {
+          "calls": 6,
+          "writes": 2
+        },
+        "previous": {
+          "calls": 28,
+          "writes": 17
+        },
+        "return": {
+          "calls": 28,
+          "writes": 17
+        },
+        "empty": {
+          "calls": 13,
+          "writes": 9
+        },
+        "clear": {
+          "calls": 20,
+          "writes": 9
+        }
+      }
+    }
+  ]
+}
