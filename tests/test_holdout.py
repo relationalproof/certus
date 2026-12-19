@@ -132,3 +132,29 @@ class Holdout(unittest.TestCase):
         self.assertEqual(len(scores), 83)
         self.assertEqual(sum(map(compatibility_report.combined, scores)), 75)
         self.assertEqual(sum(len(c["all_mismatch"]) for c in scores), 94)
+
+    def test_replays_keep_inputs_and_chromium_reference(self):
+        for first, replay, n in [("holdout-results", "holdout-replay", 83),
+                                 ("compatibility-optimized", "compatibility-post-holdout", 34)]:
+            original, current = [json.loads((BENCH / (name + ".json")).read_text())
+                                 for name in (first, replay)]
+            for key in ("utc", "selectors", "chromium", "playwright"):
+                self.assertEqual(current[key], original[key])
+            if replay == "holdout-replay":
+                self.assertEqual(current["baseline_sha256"], original["parser_sha256"])
+            self.assertEqual(list(current["pages"]), list(original["pages"]))
+            checked = 0
+            for name, page in current["pages"].items():
+                with self.subTest(replay=replay, page=name):
+                    before = original["pages"][name]
+                    if "error" in before:
+                        self.assertEqual(page, before)
+                        continue
+                    self.assertEqual(page["sha256"], before["sha256"])
+                    c = page["comparison"]
+                    self.assertEqual(c["chromium_counts"], before["comparison"]["chromium_counts"])
+                    self.assertTrue(c["same_tree"] and compatibility_report.combined(c))
+                    self.assertEqual(c["first_mismatch"], [])
+                    self.assertEqual(c["count_mismatch"], [])
+                    checked += 1
+            self.assertEqual(checked, n)

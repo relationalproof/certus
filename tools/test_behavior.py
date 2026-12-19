@@ -95,7 +95,8 @@ def main():
             shutil.copytree(ROOT / folder, work / folder, ignore=shutil.ignore_patterns("__pycache__"))
         (work / "bench").mkdir()
         for name in ("sites.json", "holdout.json", "holdout-results.json",
-                     "capture.py", "compatibility_report.py"):
+                     "holdout-replay.json", "compatibility-optimized.json",
+                     "compatibility-post-holdout.json", "capture.py", "compatibility_report.py"):
             shutil.copy2(ROOT / "bench" / name, work / "bench")
         shutil.copy2(ROOT / "certus", work)
         subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],

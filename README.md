@@ -80,7 +80,7 @@ Run `python3 demo/resources.py` for an offline example that loads an external sc
 
 In the [100-site holdout](bench/HOLDOUT.md), Certus downloaded 83 pages. All 32 ordered CSS queries, link output, and normalized text agreed with Chromium on **75 of 83 downloads (90.4%)**, or **75 of 100 attempts**. Ordered results matched in 1,858 of 1,952 cases where either parser found a match (95.2%). This tests initial HTML with scripts disabled. Two matches contained an empty body or a verification prompt.
 
-The [36-site development benchmark](bench/COMPATIBILITY.md) informed the parser fixes. Element trees, all 1,088 ordered queries, link output, and normalized text matched on its 34 downloaded pages. The median per-page reduction in parsing time was 17.1% versus the previous parser.
+After the parser fixes, the [regression replay](bench/HOLDOUT.md#replay-after-parser-fixes) matched all 83 cached pages and all 34 [development pages](bench/COMPATIBILITY.md) on the measured properties. Across the 83 pages the median per-page change in parse time was +3.6% in a paired run.
 
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
