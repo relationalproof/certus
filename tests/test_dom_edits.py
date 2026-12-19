@@ -217,3 +217,39 @@ class DomEdits(unittest.TestCase):
             self.js("""document.querySelector('p').removeAttribute('title');
                 document.querySelector('script').removeAttribute('type')""")
         self.assertEqual(self.js("document.querySelector('p').getAttribute('title')"), "saved")
+
+    def test_append_adjacent_subtrees_keeps_later_roots_private(self):
+        self.op(load('<main><section><i>start</i></section></main>'))
+        result = self.op(evaluate("""const section=document.querySelector('section');
+            const box=document.createElement('div'), span=document.createElement('span');
+            span.textContent='one'; box.appendChild(span);
+            const end=document.createElement('b'); end.textContent='two'; box.appendChild(end);
+            const spare=document.createElement('aside'); spare.textContent='private';
+            section.appendChild(box);
+            [document.querySelector('section > div > span')===span, document.querySelector('aside'),
+             end.isConnected, spare.isConnected, section.textContent]"""))
+        self.assertEqual(result['writes'], 1)
+        self.assertEqual(result['value'], [True, None, True, False, 'startonetwo'])
+        self.assertNotIn('private', self.op(SNAP)['markdown'])
+        self.assertTrue(self.js("section.appendChild(spare); document.querySelector('aside')===spare"))
+        self.assertIn('private', self.op(SNAP)['markdown'])
+
+    def test_append_with_intervening_sibling_and_detached_root(self):
+        self.assertTrue(self.js("""const p=document.querySelector('p'), a=document.querySelector('a');
+            const other=document.createElement('aside'), box=document.createElement('div');
+            box.textContent='new'; p.appendChild(box);
+            p.textContent==='Hi therenew' && a.textContent==='Link' &&
+              document.querySelector('p > div')===box && !other.isConnected"""))
+        self.assertEqual(self.js("""p.appendChild(other);
+            [document.querySelector('p > aside')===other, document.querySelector('a')===a,
+             document.querySelector('main').textContent]"""), [True, True, 'Hi therenewLink'])
+
+    def test_rollback_after_publishing_an_adjacent_root(self):
+        self.op(load('<main></main>'))
+        self.js("""const saved=document.createElement('div'); saved.textContent='hidden'""")
+        with self.assertRaisesRegex(client.CertusError, 'rollback'):
+            self.js("""document.querySelector('main').appendChild(saved);
+                if (!saved.isConnected) throw Error('visibility');
+                throw Error('rollback')""")
+        self.assertIsNone(self.js("document.querySelector('div')"))
+        self.assertNotIn('hidden', self.op(SNAP)['markdown'])

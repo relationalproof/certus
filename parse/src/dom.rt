@@ -10,6 +10,9 @@ pub fn handles(nodes: &[html::Node]) -> Vec<usize> {
 
 pub fn resolve(ids: &[usize], handle: usize) -> Option<usize> {
     if handle == 0 { return None; }
+    // Handles start at their preorder slots. A move or a retired descendant
+    // can break that correspondence, so confirm it before skipping the scan.
+    if handle <= ids.len() && ids[handle-1] == handle { return Some(handle); }
     for (i, &value) in ids.iter().enumerate() {
         if value == handle { return Some(i.saturating_add(1)); }
     }
@@ -192,6 +195,20 @@ fn subtree_end(nodes: &[html::Node], root: usize) -> usize {
     end
 }
 
+// A detached root starts a new preorder range. Its predecessor must be the
+// target itself or one of its descendants for the append to preserve order.
+// Climb only the right edge of the preceding tree, independent of its width.
+fn follows(nodes: &[html::Node], target: usize, child: usize) -> bool {
+    if target == 0 || child <= target || child > nodes.len() || nodes[child-1].0 != 0 { return false; }
+    let mut cursor = child - 1;
+    while cursor > target && cursor <= nodes.len() {
+        let up = nodes[cursor-1].0;
+        if up >= cursor { return false; }
+        cursor = up;
+    }
+    cursor == target
+}
+
 // Move the child's contiguous preorder range. For replacement, retain the
 // displaced subtree as a detached tree, minus the child if it came from there.
 pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
@@ -210,6 +227,13 @@ pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
         let name = html::tag(s, nodes[parent-1]);
         if name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
             || name.eq_ignore_ascii_case(b"base") { return None; }
+    }
+    // No slot changes here. Publishing a detached subtree can only extend
+    // the connected prefix at its exact boundary. Keep any later roots private.
+    if !replace && !detach && before == 0 && child > visible
+        && (target > visible || child - 1 == visible) && follows(nodes, target, child) {
+        nodes[child-1].0 = target;
+        return Some(if target <= visible { last } else { visible });
     }
     let end = subtree_end(nodes, target);
     let at = if detach { size } else if before > 0 { before - 1 } else if replace { target - 1 } else { end };
