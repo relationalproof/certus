@@ -152,3 +152,25 @@ class DomCache(unittest.TestCase):
         with self.assertRaisesRegex(client.CertusError, 'DOM call limit'):
             self.js("for(let i=0;i<1025;i++) document.createElement('p')")
         self.assertEqual(self.calls['build'], 129)
+
+    def test_failed_native_batch_rolls_back_and_preserves_protocol(self):
+        self.session.run(load('<main></main>'))
+        with self.assertRaisesRegex(client.CertusError, 'invalid-tree-edit'):
+            self.js("""const main=document.querySelector('main'); main.parentElement;
+                main.appendChild(document.createElement('i'));
+                const script=document.createElement('script');
+                script.appendChild(document.createTextNode('bad'));
+                document.createElement('p'); void 0""")
+        self.assertEqual(self.js("document.querySelector('main').childNodes.length"), 0)
+        self.assertEqual(self.js("const p=document.createElement('p'); p.textContent='ok'; p.textContent"), 'ok')
+
+    def test_native_batch_counts_connected_edits_and_preserves_payload_boundaries(self):
+        self.session.run(load('<main></main>'))
+        result = self.session.run(evaluate(r"""const main=document.querySelector('main'); main.parentElement;
+            const box=document.createElement('p'); box.textContent='中文\ncommit\n<&';
+            main.appendChild(box); main.appendChild(document.createTextNode(''));
+            [box.firstChild.data,main.childNodes.length,main.lastChild.data]"""))
+        self.assertEqual(result['value'], ['中文\ncommit\n<&', 2, ''])
+        self.assertEqual(result['writes'], 2)
+        self.assertEqual(self.calls['build'], 1)
+        self.assertTrue(self.js("document.querySelector('p')===box"))

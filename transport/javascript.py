@@ -70,36 +70,7 @@ class Bridge:
         op, *args = request
         if op == "build" and len(args) == 1:
             return self.build(args[0])
-        return self.dispatch(op, args)
 
-    def build(self, commands):
-        """Resolve local references to new nodes inside one bounded construction batch."""
-        if not isinstance(commands, list) or not 1 <= len(commands) <= 8:
-            raise client.CertusError("invalid DOM batch")
-        created = []
-        attached = set()
-        for command in commands:
-            if not isinstance(command, list) or not command:
-                raise client.CertusError("invalid construction step")
-            op, *args = command
-            if op in ("create", "create-text") and len(args) == 1:
-                if not isinstance(args[0], str) or len(args[0]) > 4096:
-                    raise client.CertusError("invalid construction value")
-                created.append(self.dispatch(op, args))
-            elif op == "append" and len(args) == 2:
-                parent, child = args
-                if (type(parent) is not int or type(child) is not int or
-                        not -len(created) <= child < 0 or child in attached or parent < -len(created)):
-                    raise client.CertusError("invalid construction reference")
-                if parent < 0:
-                    parent = created[-parent - 1]
-                self.dispatch("append", [parent, created[-child - 1]])
-                attached.add(child)
-            else:
-                raise client.CertusError("invalid construction step")
-        return created
-
-    def dispatch(self, op, args):
         if op in ("resolve-url", "fetch") and self.resources and len(args) == 1:
             try:
                 if op == "resolve-url":
@@ -152,6 +123,44 @@ class Bridge:
         if op == "attr" and not present:
             return None
         return raw.decode()
+
+    def build(self, commands):
+        """Send a bounded construction batch as one length-delimited page command."""
+        if not isinstance(commands, list) or not 1 <= len(commands) <= 8:
+            raise client.CertusError("invalid DOM batch")
+        payload = bytearray()
+        steps = []
+        created = 0
+        attached = set()
+        for command in commands:
+            if not isinstance(command, list) or not command:
+                raise client.CertusError("invalid construction step")
+            op, *args = command
+            if op in ("create", "create-text") and len(args) == 1:
+                value = args[0]
+                if not isinstance(value, str) or len(value) > 4096 or "\0" in value:
+                    raise client.CertusError("invalid DOM value")
+                if op == "create" and not re.fullmatch("[a-z][a-z0-9-]{0,127}", value):
+                    raise client.CertusError("invalid element name")
+                raw = value.encode()
+                steps.extend(("e" if op == "create" else "t", str(len(raw))))
+                payload.extend(raw)
+                created += 1
+            elif op == "append" and len(args) == 2:
+                parent, child = args
+                if (type(parent) is not int or type(child) is not int or
+                        not -created <= child < 0 or child in attached or
+                        not -created <= parent <= 1048576 or parent == 0):
+                    raise client.CertusError("invalid construction reference")
+                steps.extend(("local" if parent < 0 else "existing", str(abs(parent)), str(-child)))
+                attached.add(child)
+            else:
+                raise client.CertusError("invalid construction step")
+        header = " ".join(["build", str(len(payload)), *steps])
+        _, _, result = self.page.command(header, bytes(payload))
+        if len(result) != created * 8:
+            raise client.CertusError("invalid construction reply")
+        return [handle for handle, in struct.iter_unpack("<Q", result)]
 
     def scripts(self):
         scripts, deferred = [], []
