@@ -97,27 +97,29 @@ function schedule(round) {
 
 async function main() {
   const replay = process.argv[2] === '--replay';
-  const before = replay ? null : process.argv[2];
-  if (!replay && !before) throw Error('Use --replay or supply a protocol-compatible baseline executable');
-  const smoke = process.argv[3] === '--smoke';
-  const report = metadata(smoke ? 1 : 21, ['scale.cjs']);
+  const dom = process.argv[2] === '--dom';
+  const before = replay ? null : process.argv[dom ? 3 : 2];
+  if (!replay && !before) throw Error('Supply --replay, --dom FILE, or a compatible baseline executable');
+  const smoke = process.argv[dom ? 4 : 3] === '--smoke';
+  const report = metadata(smoke ? 1 : 21, dom ? ['scale.cjs', 'cache.py'] : ['scale.cjs']);
   report.sizes = sizes;
   delete report.iterations;
   if (before) {
     report.before = createHash('sha256').update(fs.readFileSync(before)).digest('hex');
-    assert.notEqual(report.before, report.runtime['bazel-bin/parse/certus_html']);
+    if (dom) report.operation = 'cache';
+    assert.notEqual(report.before, report.runtime[dom ? 'js/dom.js' : 'bazel-bin/parse/certus_html']);
   }
   for (let round = 0; round <= report.rounds; round++) {
     const counts = {};
     for (const {engine, framework, size} of schedule(round)) {
       if (replay && engine === 'before') continue;
-      const row = await trial(engine, framework, size, before);
+      const row = await trial(engine, framework, size, dom ? '--dom=' + before : before);
       if (round) report.trials.push({round, ...row});
       if (row.blocked) counts[engine] = (counts[engine] || 0) + 1;
     }
     console.log(round, 'blocked', counts);
   }
-  const name = 'scale' + (replay ? '-replay' : '') + (smoke ? '-smoke' : '') + '.json';
+  const name = (dom ? 'cache-scale' : 'scale') + (replay ? '-replay' : '') + (smoke ? '-smoke' : '') + '.json';
   const dest = path.resolve(__dirname, '../../.work', name);
   fs.mkdirSync(path.dirname(dest), {recursive: true});
   fs.writeFileSync(dest, JSON.stringify(report, null, 2) + '\n');
