@@ -1,5 +1,7 @@
 # Real-site compatibility with Chromium
 
+For the first evaluation on previously unseen sites, see the [100-site holdout](HOLDOUT.md). The pages below guided parser development.
+
 Certus fetched **34 of 36** public pages on December 19, 2026. On the latest replay, all **1,088 ordered queries** agreed with Chromium. Element names and parents, ordered link output, and normalized text matched on **34 of 34** pages. Parsing time fell on every page, with a **17.1% median reduction** relative to the previous parser.
 
 This benchmark asks what an agent can extract from the initial HTML. Chromium parsed the exact bytes fetched by Certus in an offline, inert document. Neither implementation executed page JavaScript or loaded subresources. A match can still yield an empty application shell. For example, both parsers found zero links on the crates.io snapshot. The results say nothing about layout, hydration, login flows, or click behavior.
