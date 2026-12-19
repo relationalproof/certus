@@ -79,9 +79,13 @@ def build_quickjs(work):
     target.parent.mkdir()
     # Bazel tokenizes copts, including escaped quotes around CONFIG_VERSION.
     flags = [arg for opt in ast.literal_eval(engine["copts"]) for arg in shlex.split(opt)]
-    subprocess.run(["gcc", *flags, "-I.", ROOT / "js/worker.c",
-                    *ast.literal_eval(engine["srcs"]), *ast.literal_eval(engine["linkopts"]),
-                    "-o", target], cwd=folder, check=True)
+    sources = ast.literal_eval(engine["srcs"])
+    subprocess.run(["gcc", *flags, "-I.", "-c", *sources], cwd=folder, check=True)
+    objects = [Path(src).with_suffix(".o") for src in sources]
+    for output, opts in [(target, []), (target.with_name("certus_profile"), ["-DCERTUS_PROFILE"])]:
+        subprocess.run(["gcc", *flags, *opts, "-I.", ROOT / "js/worker.c",
+                        *objects, *ast.literal_eval(engine["linkopts"]), "-o", output],
+                       cwd=folder, check=True)
 
 
 def test_frameworks(work):

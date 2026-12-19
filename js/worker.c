@@ -71,6 +71,10 @@ static JSValue dom_call(JSContext *ctx, JSValueConst self, int argc, JSValueCons
     return v;
 }
 
+#ifdef CERTUS_PROFILE
+#include "profile.h"
+#endif
+
 static int interrupt(JSRuntime *rt, void *opaque) {
     (void)rt;
     (void)opaque;
@@ -205,7 +209,13 @@ int main(void) {
     JSContext *ctx = JS_NewContext(rt);
     if (!ctx) return 1;
     JSValue global = JS_GetGlobalObject(ctx);
+#ifdef CERTUS_PROFILE
+    JS_SetPropertyStr(ctx, global, "__certus", JS_NewCFunction(ctx, profiled_call, "__certus", 1));
+    JS_SetPropertyStr(ctx, global, "__cpuNs", JS_NewCFunction(ctx, cpu_time, "__cpuNs", 0));
+    JS_SetPropertyStr(ctx, global, "__readBridge", JS_NewCFunction(ctx, read_bridge, "__readBridge", 0));
+#else
     JS_SetPropertyStr(ctx, global, "__certus", JS_NewCFunction(ctx, dom_call, "__certus", 1));
+#endif
     JS_FreeValue(ctx, global);
     driver = JS_UNDEFINED;
     int first = 1;

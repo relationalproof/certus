@@ -8,3 +8,11 @@ cc_binary(
     copts = ["-O2", "-Wall"],
     deps = ["@quickjs//:engine"],
 )
+
+# Explicit benchmark target. The session always uses certus_js by default.
+cc_binary(
+    name = "certus_profile",
+    srcs = ["worker.c", "profile.h"],
+    copts = ["-O2", "-Wall", "-DCERTUS_PROFILE"],
+    deps = ["@quickjs//:engine"],
+)
