@@ -9,6 +9,7 @@
   const handles = new WeakMap();
   const listeners = new WeakMap();
   const state = new WeakMap();
+  const htmlNS = "http://www.w3.org/1999/xhtml";
 
   class Event {
     constructor(type, options = {}) {
@@ -93,6 +94,27 @@
       }
       return !data.canceled;
     }
+  }
+  for (const type of ["click", "input", "change"]) {
+    const handlers = new WeakMap();
+    Object.defineProperty(EventTarget.prototype, "on" + type, {
+      get() { return handlers.get(this)?.fn ?? null; },
+      set(fn) {
+        const previous = handlers.get(this);
+        if (typeof fn !== "function") {
+          if (previous) this.removeEventListener(type, previous.listener);
+          handlers.delete(this);
+        } else if (previous) {
+          previous.fn = fn;
+        } else {
+          const entry = {fn, listener: event => {
+            if (entry.fn.call(this, event) === false) event.preventDefault();
+          }};
+          handlers.set(this, entry);
+          this.addEventListener(type, entry.listener);
+        }
+      },
+    });
   }
   function click(target) {
     return target.dispatchEvent(new Event("click", {bubbles: true, cancelable: true}));
@@ -252,12 +274,25 @@
     set className(value) { this.setAttribute("class", value); }
     click() { click(this); }
   }
+  class HTMLElement extends Element {
+    get namespaceURI() { return htmlNS; }
+    get style() { return emptyStyle; }
+  }
+  // The worker has no CSS engine or supported style properties.
+  const emptyStyle = Object.freeze({});
+  class SVGElement extends Element {}
+  class HTMLIFrameElement extends HTMLElement {
+    static [Symbol.hasInstance](value) {
+      return value instanceof HTMLElement && value.localName === "iframe";
+    }
+  }
+  Object.freeze(HTMLElement.prototype);
   Object.freeze(EventTarget.prototype);
   Object.freeze(Node.prototype);
   Object.freeze(Text.prototype);
   Object.freeze(Element.prototype);
   function element(id, text = false) {
-    if (!elements.has(id)) elements.set(id, text ? new Text(factory, id) : new Element(factory, id));
+    if (!elements.has(id)) elements.set(id, text ? new Text(factory, id) : new HTMLElement(factory, id));
     return elements.get(id);
   }
   function find(css) {
@@ -266,6 +301,10 @@
   const document = Object.assign(new EventTarget(), {
     nodeType: 9, nodeName: "#document", defaultView: globalThis,
     createTextNode(value) { return element(call("create-text", String(value)), true); },
+    createElementNS(namespace, name) {
+      if (namespace !== htmlNS) throw new TypeError("unsupported namespace");
+      return this.createElement(name);
+    },
     createElement(name) {
       const tag = String(name).toLowerCase();
       if (!/^[a-z][a-z0-9-]{0,127}$/.test(tag)) throw new TypeError("invalid element name");
@@ -277,6 +316,11 @@
       if (!/^[\w-]+$/.test(String(id))) throw new TypeError("unsupported id");
       return find("#" + id)[0] ?? null;
     }
+  });
+  Object.defineProperties(document, {
+    documentElement: {get: () => document.querySelector("html")},
+    body: {get: () => document.querySelector("body")},
+    activeElement: {get: () => document.body},
   });
   Object.defineProperty(globalThis, "document", {value: document});
 
@@ -293,7 +337,8 @@
   }
   const cancel = id => { timers.delete(Number(id)); };
   Object.assign(globalThis, {
-    window: globalThis, Node, Element, Text, Event, CustomEvent, EventTarget, DOMTokenList,
+    window: globalThis, self: globalThis, Node, Element, Text, HTMLElement, SVGElement, HTMLIFrameElement,
+    Event, CustomEvent, EventTarget, DOMTokenList,
     performance: Object.freeze({now: () => now}),
     setTimeout: schedule.bind(null, false), clearTimeout: cancel,
     setInterval: schedule.bind(null, true), clearInterval: cancel,

@@ -173,3 +173,27 @@ class DomEdits(unittest.TestCase):
                 self.js("""const t=document.querySelector('p').firstChild; t.data='changed';
                     t.parentElement.appendChild(document.createTextNode('new')); """ + edit)
             self.assertEqual(self.js("document.querySelector('p').textContent"), "Hi there")
+
+    def test_document_and_html_namespace(self):
+        self.op(load('<html><head></head><body><iframe></iframe></body></html>'))
+        self.assertEqual(self.js("""const root=document.documentElement, body=document.body;
+            const div=document.createElementNS(root.namespaceURI,'div');
+            [self===window, document.defaultView===self, document.nodeType,
+             body===document.activeElement, root.parentNode===document,
+             div instanceof HTMLElement, div instanceof Element, div instanceof SVGElement,
+             div.namespaceURI, document.querySelector('iframe') instanceof HTMLIFrameElement,
+             div instanceof HTMLIFrameElement]"""),
+                         [True, True, 9, True, True, True, True, False,
+                          "http://www.w3.org/1999/xhtml", True, False])
+        with self.assertRaisesRegex(client.CertusError, "unsupported namespace"):
+            self.js("document.createElementNS('urn:example','div')")
+
+    def test_handler_properties_preserve_listener_order(self):
+        self.assertEqual(self.js("""const p=document.querySelector('p'), log=[];
+            const fn=()=>log.push('fn');
+            p.onclick=()=>log.push('old');
+            p.addEventListener('click', fn);
+            p.onclick=fn; p.click(); p.onclick=null; p.click();
+            p.oninput=()=>false;
+            [log, p.onclick, p.dispatchEvent(new Event('input',{cancelable:true}))]"""),
+                         [["fn", "fn", "fn"], None, False])
