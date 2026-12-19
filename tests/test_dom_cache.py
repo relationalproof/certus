@@ -112,14 +112,14 @@ class DomCache(unittest.TestCase):
     def test_batch_visibility_and_identity_across_flushes(self):
         self.assertEqual(self.js("""const main=document.querySelector('main');
             const holder=document.createElement('ul'), nodes=[];
-            for(let i=0; i<20; i++){
+            for(let i=0; i<70; i++){
               const li=document.createElement('li'); li.textContent=String(i);
               holder.appendChild(li); nodes.push(li);
             }
             main.appendChild(holder);
             const found=document.querySelectorAll('li');
             [found.length, found.every((n,i)=>n===nodes[i]), holder.lastChild.textContent]"""),
-                         [20, True, '19'])
+                         [70, True, '69'])
         self.assertGreater(self.calls['build'], 1)
         self.assertLess(sum(self.calls.values()), 40)
         self.assertTrue(self.js("""const first=nodes[0].firstChild;
@@ -174,3 +174,35 @@ class DomCache(unittest.TestCase):
         self.assertEqual(result['writes'], 2)
         self.assertEqual(self.calls['build'], 1)
         self.assertTrue(self.js("document.querySelector('p')===box"))
+
+    def test_explicit_and_implicit_text_keep_identity_after_grouping(self):
+        self.assertTrue(self.js("""const box=document.createElement('section'), links=[];
+            for (let i=0;i<64;i++) {
+                const item=document.createElement('p');
+                if(i%2) item.textContent=String(i);
+                else item.appendChild(document.createTextNode(String(i)));
+                links.push(item.firstChild);
+                box.appendChild(item);
+            }
+            document.querySelector('main').appendChild(box);
+            const items=document.querySelectorAll('section > p');
+            items.length===64 && items.every((el,i)=>el.firstChild===links[i] &&
+              links[i].data===String(i))"""))
+        self.assertLess(self.calls['build'], 6)
+
+    def test_prior_roots_and_sibling_moves_flush_in_order(self):
+        self.js("""const box=document.createElement('section');
+            const items=Array.from({length:66},()=>document.createElement('i')); void 0""")
+        self.assertEqual(self.js("""items.forEach(item=>box.appendChild(item));
+            document.querySelector('main').appendChild(box);
+            document.querySelectorAll('i').length"""), 66)
+        self.assertEqual(self.calls['append-many'], 3)
+        result = self.session.run(evaluate("""items.slice(0,61).forEach(item=>box.appendChild(item));
+            document.querySelectorAll('i').every((el,i)=>el===items[(i+61)%66])"""))
+        self.assertTrue(result['value'])
+        self.assertEqual(result['writes'], 61)
+        self.assertEqual(self.calls['append-many'], 5)
+
+    def test_uncompressed_creations_still_fit_eight_per_request(self):
+        self.js("for(let i=0;i<1024;i++) document.createElement('p')")
+        self.assertEqual(self.calls['build'], 128)

@@ -11,8 +11,12 @@
 
   // Negative references only exist inside one construction batch. Flush
   // before consulting the host or accepting the result of a script turn.
-  const pending = [], created = [];
+  const pending = [], created = [], appends = [];
   function flush() {
+    if (appends.length) {
+      request(["append-many", ...appends]);
+      appends.length = 0;
+    }
     if (!pending.length) return;
     const ids = request(["build", pending]);
     for (let i = 0; i < created.length; i++) {
@@ -32,18 +36,49 @@
       flush();
       return newNode(element(request([op, value]), text));
     }
-    if (pending.length === 8) flush();
+    // Leave room for the text child of a newly created element.
+    if (appends.length || pending.length === 8 ||
+        (!text && pending.length === 7 && pending.at(-1)[0] === "leaves")) flush();
     const ref = -1 - created.length;
     const node = text ? new Text(factory, ref) : new HTMLElement(factory, ref);
     pending.push([op, value]);
     created.push(node);
     return newNode(node);
   }
+  function packLeaf(parent, child) {
+    // Only fold adjacent creations. Their returned handles stay in the
+    // original element/text order even when the outer attachment is folded.
+    if (handles.get(parent) !== 1 - created.length || handles.get(child) !== -created.length ||
+        pending.at(-2)?.[0] !== "create" || pending.at(-1)?.[0] !== "create-text" ||
+        pending.at(-1)[1].length > 512) return false;
+    const text = pending.pop()[1], tag = pending.pop()[1];
+    let group = pending.at(-1);
+    if (group?.[0] !== "leaves" || group[1].length === 4) {
+      group = ["leaves", []];
+      pending.push(group);
+    }
+    group[1].push([tag, text, null]);
+    return true;
+  }
   function append(parent, child) {
-    // Only join disjoint roots when the child has never left this batch.
-    if (pending.length < 8 && handles.get(child) < 0 && child !== parent &&
-        parents.get(child) === null && parents.get(parent) === null && !texts.has(parent)) {
-      pending.push(["append", handles.get(parent), handles.get(child)]);
+    const separate = parents.get(child) === null && parents.get(parent) === null &&
+      child !== parent && !texts.has(parent);
+    const ref = handles.get(child);
+    if (separate && ref < 0) {
+      const last = pending.at(-1);
+      if (last[0] === "leaves" && ref === 1 - created.length && last[1].at(-1)[2] === null) {
+        last[1].at(-1)[2] = handles.get(parent);
+      } else if (!packLeaf(parent, child)) {
+        if (pending.length < 8) pending.push(["append", handles.get(parent), ref]);
+        else call("append", parent, child);
+      }
+    } else if (ref > 0 && (separate || parents.get(child) === parent)) {
+      // Joining independent roots and moving a direct child to the end
+      // cannot introduce a cycle. Other moves require a synchronous check.
+      if (pending.length || appends.length === 33 ||
+          (appends.length && appends[0] !== handles.get(parent))) flush();
+      if (!appends.length) appends.push(handles.get(parent));
+      appends.push(ref);
     } else {
       call("append", parent, child);
     }
@@ -336,7 +371,7 @@
       // one new text child. Replacements still retire old handles in Rattle.
       if (handles.get(this) < 0 && !texts.has(this) && parents.get(this) === null &&
           childLists.get(this)?.length === 0 && text.length && text.length <= 4096 &&
-          pending.length <= 6 && !["script", "style", "base"].includes(properties(this).get(null))) {
+          pending.length <= 7 && !["script", "style", "base"].includes(properties(this).get(null))) {
         append(this, create(text, true));
         return;
       }
