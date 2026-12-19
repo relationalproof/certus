@@ -397,3 +397,26 @@ class DomCache(unittest.TestCase):
         self.assertEqual(self.js("""const rows=()=>document.querySelectorAll('p');
             [rows().length,rows()[0].textContent.length,rows()[0].textContent.length]"""), [33, 1025, 1025])
         self.assertEqual(self.calls, {'lookup-text': 3, 'text': 2})
+
+    def test_cache_caps_do_not_truncate_new_reads(self):
+        self.session.run(load('<main>' + ''.join(f'<i>{n}</i>' for n in range(65)) + '</main>'))
+        self.assertEqual(self.js("""const select=i=>document.querySelector('#absent'+i);
+            for(let i=0;i<33;i++) select(i);
+            [select(0),select(32),select(32)]"""), [None, None, None])
+        self.assertEqual(self.calls['lookup'], 35)
+        self.assertEqual(self.js("""const items=document.querySelectorAll('main i');
+            items.forEach(n=>n.textContent);
+            [items[0].textContent,items[64].textContent,items[64].textContent]"""), ['0', '64', '64'])
+        self.assertEqual(self.calls['text'], 67)
+
+    def test_live_attribute_and_descendant_selectors_after_rollback_and_reload(self):
+        self.assertTrue(self.js("""const nested=()=>document.querySelector('main #name b');
+            const b=nested(), p=b.parentElement;
+            const saved=b.textContent; p.id='other'; nested()===null && saved==='there'"""))
+        with self.assertRaisesRegex(client.CertusError, 'cancel'):
+            self.js("""p.id='name'; b.textContent='changed';
+                if(nested().textContent==='changed') throw Error('cancel')""")
+        self.assertEqual(self.js("""[document.querySelector('main #name b'),
+            document.querySelector('main #other b').textContent]"""), [None, 'there'])
+        self.session.run(load('<main><p id="name"><b>new</b></p></main>'))
+        self.assertEqual(self.js("document.querySelector('main #name b').textContent"), 'new')

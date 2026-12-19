@@ -85,6 +85,10 @@ Set `args` in the [MCP configuration](../transport/README.md#mcp) to `["mcp", "-
 
 The QuickJS worker keeps page-local caches for tag names, attributes, child lists, parents, and connectivity. A node can cache missing attributes and short values up to 1,024 UTF-16 code units. The worker stops adding attribute entries once the node's property map reaches 16 entries. Writes invalidate the affected attribute. Returning a copy of each child list keeps caller edits to the array private.
 
+Document queries cache up to 32 selectors, including misses. Each cached selector has at most 256 UTF-16 code units and 32 matches. Results store stable handles. Each `querySelectorAll` call returns a separate array. Attribute changes clear selector entries. Structural edits clear both the selector and text caches, including when a move has only been queued. A write known to affect only text can keep the selector entries because the supported selectors depend on elements and attributes.
+
+The worker caches up to 64 `textContent` values of at most 1,024 UTF-16 code units. Text edits clear the entire text cache so ancestor reads stay current. For a new `querySelectorAll` lookup with 2–16 matches, Rattle can return short text values in the same reply as the handles. The group must fit within 128 descendant visits and 4,096 bytes of source text, with at most 1,024 decoded UTF-8 bytes per value. If any limit is exceeded, the host returns the handles alone. A group that previously supplied text can refresh it after an edit. All text comes from the same native reader used for individual requests.
+
 Moves update known parent and child links. When a node changes parents, the worker invalidates connectivity for the entire cache. Moving a child within the same parent keeps its subtree connected or detached as before. Replacement clears the relationship caches. Overwriting element content can retire descendant handles. The worker discards affected cached links and clears the broader caches when the old subtree is unknown or includes elements. A failed turn discards the entire JavaScript heap. Navigation also starts a new heap.
 
 A `build` request holds up to eight records. A record can create one element or text node, attach a new child, or group up to four elements with short text children. The worker groups adjacent element and text creations when the text fits in 512 UTF-16 code units. The first nonempty text assignment to an empty, unparented new element can also use this path. Each pair can include an attachment to an outer parent. Text above 4,096 code units uses an individual request. The bridge expands the records in allocation order into at most 64 creations and 128 total steps with a 128 KiB payload limit. A queued node keeps its JavaScript identity when Rattle assigns its persistent handle.
@@ -108,7 +112,7 @@ The [QuickJS worker](worker.c) links only the engine. It omits quickjs-libc, mod
 | QuickJS memory and stack | 16 MiB of memory and a 512 KiB stack |
 | Execution | CPU interrupt checks at about 250 ms per turn and a 2-second worker communication deadline. The soft CPU limit adjusts for cumulative process time. Rattle commands have independent timeouts. |
 | Event work | 1,024 microtasks per turn, 128 timer callbacks per tick, and 256 concurrent timers |
-| Script batch | 256 KiB of source and 128 bridge requests, including inline script collection. Each `build` or `append-many` batch counts as one request. |
+| Script batch | 256 KiB of source and 128 bridge requests, including inline script collection. Each `build`, `append-many`, or `lookup-text` batch counts as one request. Local cache hits require no request. |
 | Selector | 1,024 matching elements per call |
 | Communication | 64 KiB per CLI or MCP line, 1 MiB per worker message, and 64 KiB each for a single write value and JSON result |
 
