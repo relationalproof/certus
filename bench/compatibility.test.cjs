@@ -63,3 +63,33 @@ test('static DOM metrics', async t => {
   assert.equal(changed.same_text, false);
   assert.equal(changed.same_hrefs, false);
 });
+
+test('recover malformed documents like inert Chromium', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
+  const prefix = '<html><head></head><body>';
+  const cases = {
+    'form with open descendants': prefix +
+      '<form><div><section><input></form><p>Inside</p></section></div><button>Next</button>',
+    'implied body': '<html><head><noscript><img alt="logo"></noscript>',
+    'late body attributes': '<html><head><noscript><img alt="logo"></noscript>' +
+      '<script>ignored()</script></head><body class="late"><main>Page</main>',
+    'reconstructed links': prefix +
+      '<ul><li><a href="/one">One</li>\n<li> <a href="/two">Two</a></li></ul>',
+    'empty reconstructed link': prefix +
+      '<ol><li><a href="/one">One</li>\n<li><a href="/two">Two</a></li></ol>',
+    'no intervening text': prefix +
+      '<ul><li><a href="/one">One</li><li><a href="/two">Two</a></li></ul>',
+  };
+  for (const [name, markup] of Object.entries(cases)) {
+    await t.test(name, async () => {
+      const result = await compare(page, Buffer.from(markup));
+      assert.equal(result.same_tree, true, JSON.stringify(result.first_tree_diff));
+      assert.equal(result.same_hrefs, true);
+      assert.equal(result.same_text, true);
+      assert.deepEqual(result.all_mismatch, []);
+      assert.deepEqual(result.first_mismatch, []);
+    });
+  }
+});
