@@ -7,6 +7,13 @@
   const call = (...args) => parse(bridge(stringify(args)));
   const elements = new Map();
   const handles = new WeakMap();
+  // Only this worker can edit the page during its lifetime. A failed turn
+  // discards the heap, and navigation starts a new one.
+  let metadata = new WeakMap();
+  function properties(node) {
+    if (!metadata.has(node)) metadata.set(node, new Map());
+    return metadata.get(node);
+  }
   const listeners = new WeakMap();
   const state = new WeakMap();
   const htmlNS = "http://www.w3.org/1999/xhtml";
@@ -227,7 +234,11 @@
       return id ? element(id) : null;
     }
     get textContent() { return call("text", this.#handle); }
-    set textContent(value) { call("set-text", this.#handle, String(value ?? "")); }
+    set textContent(value) {
+      call("set-text", this.#handle, String(value ?? ""));
+      // Replacing element content retires all descendant handles.
+      if (!(this instanceof Text)) metadata = new WeakMap();
+    }
     get ownerDocument() { return document; }
     get parentNode() { return this.parentElement ?? (this.isConnected ? document : null); }
     get childNodes() {
@@ -261,13 +272,33 @@
   class Element extends Node {
     get nodeType() { return 1; }
     get nodeValue() { return null; }
-    get localName() { return call("tag", handles.get(this)).toLowerCase(); }
+    get localName() {
+      const props = properties(this);
+      if (!props.has(null)) props.set(null, call("tag", handles.get(this)).toLowerCase());
+      return props.get(null);
+    }
     get tagName() { return this.localName.toUpperCase(); }
     get nodeName() { return this.tagName; }
-    getAttribute(name) { return call("attr", handles.get(this), String(name).toLowerCase()); }
-    setAttribute(name, value) { call("set-attr", handles.get(this), String(name).toLowerCase(), String(value)); }
+    getAttribute(name) {
+      const key = String(name).toLowerCase();
+      const props = properties(this);
+      if (props.has(key)) return props.get(key);
+      const value = call("attr", handles.get(this), key);
+      // Bound retained values and cache misses as well as hits.
+      if (props.size < 16 && (value === null || value.length <= 1024)) props.set(key, value);
+      return value;
+    }
+    setAttribute(name, value) {
+      const key = String(name).toLowerCase();
+      call("set-attr", handles.get(this), key, String(value));
+      metadata.get(this)?.delete(key);
+    }
     hasAttribute(name) { return this.getAttribute(name) !== null; }
-    removeAttribute(name) { call("remove-attr", handles.get(this), String(name).toLowerCase()); }
+    removeAttribute(name) {
+      const key = String(name).toLowerCase();
+      call("remove-attr", handles.get(this), key);
+      metadata.get(this)?.delete(key);
+    }
     get id() { return this.getAttribute("id") ?? ""; }
     set id(value) { this.setAttribute("id", value); }
     get classList() { return classList(this); }
@@ -310,7 +341,9 @@
     createElement(name) {
       const tag = String(name).toLowerCase();
       if (!/^[a-z][a-z0-9-]{0,127}$/.test(tag)) throw new TypeError("invalid element name");
-      return element(call("create", tag));
+      const node = element(call("create", tag));
+      properties(node).set(null, tag);
+      return node;
     },
     querySelector(css) { return find(css)[0] ?? null; },
     querySelectorAll(css) { return find(css); },
