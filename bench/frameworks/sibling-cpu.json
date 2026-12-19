@@ -1,0 +1,2061 @@
+{
+  "utc": "2026-12-19T22:16:06.549Z",
+  "commit": "bb27901886351eaf0614bec15fa5c20116e249fe",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "14",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "b8fc9e7157289e3f0d909e2fe78375481f1dddf7f39247c1532a73c486a0f877",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "d03eb026b018b634ea6bed98ce14b1919d04af2607722e308f33c577c4f79c50",
+    "transport/javascript.py": "000a9e44c57915e992be805168ec7c4e6bc281dd75e0eda8de6111828119669f",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "120b64f7cc36f2976114558614107967cf2dcb17aeb6f1e7688c78933c906d3e",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/scale.cjs": "dca23cf2cec1a01e5cf2a4e84b4e12406a5df6962cc210e00ccf796bb597a1f5",
+    "bench/frameworks/cache-cpu.cjs": "539ed725c36edcc63eaecbf832c5ef46824f65f1090b822f0bb108921900ff6a"
+  },
+  "rounds": 21,
+  "warmups": 1,
+  "sizes": [
+    1024
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 16675324,
+        "insert": 8391644,
+        "remove": 3632499
+      },
+      "cpu": {
+        "mount": 11275787,
+        "insert": 7130022,
+        "remove": 3284879
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 13525511,
+        "insert": 3986063,
+        "remove": 3022123
+      },
+      "cpu": {
+        "mount": 9173304,
+        "insert": 3642370,
+        "remove": 2781706
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 22859694,
+        "insert": 33166713,
+        "remove": 3764137
+      },
+      "cpu": {
+        "mount": 16350650,
+        "insert": 30899907,
+        "remove": 3369239
+      }
+    },
+    {
+      "round": 1,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15434956,
+        "insert": 27955891,
+        "remove": 3210156
+      },
+      "cpu": {
+        "mount": 10961438,
+        "insert": 26581557,
+        "remove": 2906620
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15232205,
+        "insert": 5214078,
+        "remove": 5445042
+      },
+      "cpu": {
+        "mount": 11230646,
+        "insert": 4820460,
+        "remove": 5190152
+      }
+    },
+    {
+      "round": 1,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16362627,
+        "insert": 6457021,
+        "remove": 7582043
+      },
+      "cpu": {
+        "mount": 12269425,
+        "insert": 6072589,
+        "remove": 7273071
+      }
+    },
+    {
+      "round": 2,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15446728,
+        "insert": 26075120,
+        "remove": 3214815
+      },
+      "cpu": {
+        "mount": 11021168,
+        "insert": 24766239,
+        "remove": 2926331
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15266229,
+        "insert": 26499527,
+        "remove": 3350630
+      },
+      "cpu": {
+        "mount": 10870228,
+        "insert": 25189643,
+        "remove": 3043827
+      }
+    },
+    {
+      "round": 2,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16595655,
+        "insert": 6431093,
+        "remove": 6598316
+      },
+      "cpu": {
+        "mount": 12426517,
+        "insert": 6064425,
+        "remove": 6326523
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15267101,
+        "insert": 5205773,
+        "remove": 5389187
+      },
+      "cpu": {
+        "mount": 11200897,
+        "insert": 4825978,
+        "remove": 5129328
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12773449,
+        "insert": 5063035,
+        "remove": 2932074
+      },
+      "cpu": {
+        "mount": 8787103,
+        "insert": 3715225,
+        "remove": 2718920
+      }
+    },
+    {
+      "round": 2,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12798165,
+        "insert": 4092894,
+        "remove": 2941682
+      },
+      "cpu": {
+        "mount": 8820922,
+        "insert": 3759900,
+        "remove": 2733685
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15655590,
+        "insert": 5203989,
+        "remove": 5383657
+      },
+      "cpu": {
+        "mount": 11420428,
+        "insert": 4826285,
+        "remove": 5139891
+      }
+    },
+    {
+      "round": 3,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16542605,
+        "insert": 6533816,
+        "remove": 6634995
+      },
+      "cpu": {
+        "mount": 12434826,
+        "insert": 6164069,
+        "remove": 6397200
+      }
+    },
+    {
+      "round": 3,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12659495,
+        "insert": 4048380,
+        "remove": 2854739
+      },
+      "cpu": {
+        "mount": 8646193,
+        "insert": 3720004,
+        "remove": 2652291
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12814467,
+        "insert": 3862120,
+        "remove": 2820264
+      },
+      "cpu": {
+        "mount": 8826373,
+        "insert": 3548030,
+        "remove": 2622557
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15337092,
+        "insert": 25780677,
+        "remove": 3124085
+      },
+      "cpu": {
+        "mount": 11005233,
+        "insert": 24499299,
+        "remove": 2857779
+      }
+    },
+    {
+      "round": 3,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15310492,
+        "insert": 25984059,
+        "remove": 3195589
+      },
+      "cpu": {
+        "mount": 10938508,
+        "insert": 24665247,
+        "remove": 2902502
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12682318,
+        "insert": 4150171,
+        "remove": 2914532
+      },
+      "cpu": {
+        "mount": 8668183,
+        "insert": 3743762,
+        "remove": 2672952
+      }
+    },
+    {
+      "round": 4,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12525975,
+        "insert": 4038401,
+        "remove": 2835914
+      },
+      "cpu": {
+        "mount": 8598736,
+        "insert": 3706814,
+        "remove": 2635429
+      }
+    },
+    {
+      "round": 4,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15250279,
+        "insert": 26331180,
+        "remove": 3285858
+      },
+      "cpu": {
+        "mount": 10887175,
+        "insert": 24814754,
+        "remove": 2991962
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15506640,
+        "insert": 26279884,
+        "remove": 3275258
+      },
+      "cpu": {
+        "mount": 11092019,
+        "insert": 24948896,
+        "remove": 2972284
+      }
+    },
+    {
+      "round": 4,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16291374,
+        "insert": 6482720,
+        "remove": 6481348
+      },
+      "cpu": {
+        "mount": 12196603,
+        "insert": 6091275,
+        "remove": 6247328
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15138990,
+        "insert": 5087441,
+        "remove": 5286024
+      },
+      "cpu": {
+        "mount": 11154139,
+        "insert": 4715314,
+        "remove": 5049309
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15380674,
+        "insert": 26370214,
+        "remove": 3217590
+      },
+      "cpu": {
+        "mount": 11009312,
+        "insert": 24936839,
+        "remove": 2934921
+      }
+    },
+    {
+      "round": 5,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15544852,
+        "insert": 27081750,
+        "remove": 5267188
+      },
+      "cpu": {
+        "mount": 10801045,
+        "insert": 25420934,
+        "remove": 4804873
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15560342,
+        "insert": 5227103,
+        "remove": 5215662
+      },
+      "cpu": {
+        "mount": 11419249,
+        "insert": 4856907,
+        "remove": 4963758
+      }
+    },
+    {
+      "round": 5,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16211794,
+        "insert": 6334842,
+        "remove": 6866821
+      },
+      "cpu": {
+        "mount": 12170126,
+        "insert": 5973352,
+        "remove": 6586651
+      }
+    },
+    {
+      "round": 5,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12486521,
+        "insert": 4461175,
+        "remove": 3964232
+      },
+      "cpu": {
+        "mount": 8607442,
+        "insert": 4044166,
+        "remove": 3564573
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 13303454,
+        "insert": 4362109,
+        "remove": 2960126
+      },
+      "cpu": {
+        "mount": 9109706,
+        "insert": 3971947,
+        "remove": 2721022
+      }
+    },
+    {
+      "round": 6,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 17980985,
+        "insert": 9132263,
+        "remove": 8358732
+      },
+      "cpu": {
+        "mount": 13363603,
+        "insert": 8395917,
+        "remove": 7980306
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15315993,
+        "insert": 5197367,
+        "remove": 5542715
+      },
+      "cpu": {
+        "mount": 11278390,
+        "insert": 4812172,
+        "remove": 5294129
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12598872,
+        "insert": 4054632,
+        "remove": 3000744
+      },
+      "cpu": {
+        "mount": 8646085,
+        "insert": 3707774,
+        "remove": 2763513
+      }
+    },
+    {
+      "round": 6,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12576179,
+        "insert": 3948443,
+        "remove": 2868965
+      },
+      "cpu": {
+        "mount": 8641548,
+        "insert": 3620037,
+        "remove": 2668374
+      }
+    },
+    {
+      "round": 6,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15560130,
+        "insert": 25994438,
+        "remove": 3218482
+      },
+      "cpu": {
+        "mount": 11085867,
+        "insert": 24653138,
+        "remove": 2926208
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15425538,
+        "insert": 26392977,
+        "remove": 3244541
+      },
+      "cpu": {
+        "mount": 11039686,
+        "insert": 25035177,
+        "remove": 2952228
+      }
+    },
+    {
+      "round": 7,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12626533,
+        "insert": 4004107,
+        "remove": 2954266
+      },
+      "cpu": {
+        "mount": 8669075,
+        "insert": 3663289,
+        "remove": 2736991
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12463307,
+        "insert": 4160320,
+        "remove": 3504078
+      },
+      "cpu": {
+        "mount": 8568336,
+        "insert": 3747659,
+        "remove": 3187517
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 21595010,
+        "insert": 29509307,
+        "remove": 3766221
+      },
+      "cpu": {
+        "mount": 15215821,
+        "insert": 27838445,
+        "remove": 3376981
+      }
+    },
+    {
+      "round": 7,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15618791,
+        "insert": 26951776,
+        "remove": 3803640
+      },
+      "cpu": {
+        "mount": 11164539,
+        "insert": 25367295,
+        "remove": 3422158
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16135962,
+        "insert": 5304248,
+        "remove": 5582129
+      },
+      "cpu": {
+        "mount": 11690479,
+        "insert": 4913588,
+        "remove": 5314996
+      }
+    },
+    {
+      "round": 7,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16420335,
+        "insert": 6463864,
+        "remove": 8459110
+      },
+      "cpu": {
+        "mount": 12309839,
+        "insert": 6064540,
+        "remove": 8100315
+      }
+    },
+    {
+      "round": 8,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15272441,
+        "insert": 25845098,
+        "remove": 3352684
+      },
+      "cpu": {
+        "mount": 10859649,
+        "insert": 24518942,
+        "remove": 3034851
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15471194,
+        "insert": 26061955,
+        "remove": 3243128
+      },
+      "cpu": {
+        "mount": 11013954,
+        "insert": 24711899,
+        "remove": 2941029
+      }
+    },
+    {
+      "round": 8,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16236761,
+        "insert": 6404513,
+        "remove": 7444204
+      },
+      "cpu": {
+        "mount": 12232522,
+        "insert": 6032092,
+        "remove": 7117407
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15070651,
+        "insert": 5286734,
+        "remove": 5753250
+      },
+      "cpu": {
+        "mount": 11068647,
+        "insert": 4909036,
+        "remove": 5489028
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12483124,
+        "insert": 3981454,
+        "remove": 3178917
+      },
+      "cpu": {
+        "mount": 8564379,
+        "insert": 3644714,
+        "remove": 2924713
+      }
+    },
+    {
+      "round": 8,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12425997,
+        "insert": 4042368,
+        "remove": 2872012
+      },
+      "cpu": {
+        "mount": 8522345,
+        "insert": 3693695,
+        "remove": 2661749
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15217157,
+        "insert": 5177159,
+        "remove": 5318444
+      },
+      "cpu": {
+        "mount": 11152514,
+        "insert": 4791896,
+        "remove": 5081311
+      }
+    },
+    {
+      "round": 9,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16223876,
+        "insert": 6428729,
+        "remove": 6791048
+      },
+      "cpu": {
+        "mount": 12150110,
+        "insert": 6061259,
+        "remove": 6533281
+      }
+    },
+    {
+      "round": 9,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12380121,
+        "insert": 4122129,
+        "remove": 3035688
+      },
+      "cpu": {
+        "mount": 8512567,
+        "insert": 3764868,
+        "remove": 2810721
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12551472,
+        "insert": 4164327,
+        "remove": 6129456
+      },
+      "cpu": {
+        "mount": 8596204,
+        "insert": 3820183,
+        "remove": 5403564
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 20795419,
+        "insert": 29364716,
+        "remove": 3827846
+      },
+      "cpu": {
+        "mount": 14783626,
+        "insert": 27475316,
+        "remove": 3433918
+      }
+    },
+    {
+      "round": 9,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 18895522,
+        "insert": 27104663,
+        "remove": 6066108
+      },
+      "cpu": {
+        "mount": 13657145,
+        "insert": 25482995,
+        "remove": 5394899
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 23560880,
+        "insert": 6543825,
+        "remove": 3152989
+      },
+      "cpu": {
+        "mount": 16528577,
+        "insert": 5966440,
+        "remove": 2896100
+      }
+    },
+    {
+      "round": 10,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 16582099,
+        "insert": 9806820,
+        "remove": 3961647
+      },
+      "cpu": {
+        "mount": 11224484,
+        "insert": 8831049,
+        "remove": 3578400
+      }
+    },
+    {
+      "round": 10,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 17761613,
+        "insert": 47910290,
+        "remove": 4200496
+      },
+      "cpu": {
+        "mount": 12633452,
+        "insert": 44721600,
+        "remove": 3789878
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 16067924,
+        "insert": 27378848,
+        "remove": 3657837
+      },
+      "cpu": {
+        "mount": 11482654,
+        "insert": 25811575,
+        "remove": 3306181
+      }
+    },
+    {
+      "round": 10,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 17641367,
+        "insert": 8340558,
+        "remove": 8805100
+      },
+      "cpu": {
+        "mount": 13177904,
+        "insert": 7767947,
+        "remove": 8337847
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 18117051,
+        "insert": 6386570,
+        "remove": 7237356
+      },
+      "cpu": {
+        "mount": 13362926,
+        "insert": 5841758,
+        "remove": 6842162
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 17566457,
+        "insert": 32846472,
+        "remove": 3987585
+      },
+      "cpu": {
+        "mount": 12429385,
+        "insert": 30514293,
+        "remove": 3588892
+      }
+    },
+    {
+      "round": 11,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 27197788,
+        "insert": 31992539,
+        "remove": 4391595
+      },
+      "cpu": {
+        "mount": 19253587,
+        "insert": 29899374,
+        "remove": 3893362
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 26868349,
+        "insert": 6895003,
+        "remove": 6239413
+      },
+      "cpu": {
+        "mount": 19698678,
+        "insert": 6378810,
+        "remove": 5820177
+      }
+    },
+    {
+      "round": 11,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16380571,
+        "insert": 6558432,
+        "remove": 9605242
+      },
+      "cpu": {
+        "mount": 12306362,
+        "insert": 6164598,
+        "remove": 9034992
+      }
+    },
+    {
+      "round": 11,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12820387,
+        "insert": 4202730,
+        "remove": 3466638
+      },
+      "cpu": {
+        "mount": 8766581,
+        "insert": 3827076,
+        "remove": 3156061
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12674583,
+        "insert": 4824137,
+        "remove": 3570623
+      },
+      "cpu": {
+        "mount": 8664894,
+        "insert": 4266933,
+        "remove": 3235295
+      }
+    },
+    {
+      "round": 12,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 17166656,
+        "insert": 8151052,
+        "remove": 8513522
+      },
+      "cpu": {
+        "mount": 12692895,
+        "insert": 7628603,
+        "remove": 8124493
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15560110,
+        "insert": 5167201,
+        "remove": 7821112
+      },
+      "cpu": {
+        "mount": 11347452,
+        "insert": 4794452,
+        "remove": 7386553
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 13073162,
+        "insert": 5074988,
+        "remove": 3623062
+      },
+      "cpu": {
+        "mount": 8868145,
+        "insert": 4633931,
+        "remove": 3279491
+      }
+    },
+    {
+      "round": 12,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 15742944,
+        "insert": 5490266,
+        "remove": 3219083
+      },
+      "cpu": {
+        "mount": 10787490,
+        "insert": 5012981,
+        "remove": 2948950
+      }
+    },
+    {
+      "round": 12,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15382978,
+        "insert": 26965432,
+        "remove": 3368674
+      },
+      "cpu": {
+        "mount": 11016622,
+        "insert": 25428489,
+        "remove": 3038977
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15478177,
+        "insert": 26042399,
+        "remove": 3784765
+      },
+      "cpu": {
+        "mount": 11063847,
+        "insert": 24710756,
+        "remove": 3391140
+      }
+    },
+    {
+      "round": 13,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12678592,
+        "insert": 4152305,
+        "remove": 2903200
+      },
+      "cpu": {
+        "mount": 8709346,
+        "insert": 3763989,
+        "remove": 2691526
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12489707,
+        "insert": 3942371,
+        "remove": 2796760
+      },
+      "cpu": {
+        "mount": 8576160,
+        "insert": 3622514,
+        "remove": 2594243
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 16552043,
+        "insert": 27596556,
+        "remove": 3930980
+      },
+      "cpu": {
+        "mount": 11861468,
+        "insert": 26017064,
+        "remove": 3528505
+      }
+    },
+    {
+      "round": 13,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 18096442,
+        "insert": 40543862,
+        "remove": 5306182
+      },
+      "cpu": {
+        "mount": 12775273,
+        "insert": 37414220,
+        "remove": 4629883
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 31143345,
+        "insert": 14561737,
+        "remove": 9058265
+      },
+      "cpu": {
+        "mount": 23126520,
+        "insert": 13171173,
+        "remove": 8472768
+      }
+    },
+    {
+      "round": 13,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 17352255,
+        "insert": 7217750,
+        "remove": 8340096
+      },
+      "cpu": {
+        "mount": 12904029,
+        "insert": 6709031,
+        "remove": 7857787
+      }
+    },
+    {
+      "round": 14,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15696456,
+        "insert": 26379993,
+        "remove": 3253838
+      },
+      "cpu": {
+        "mount": 11241499,
+        "insert": 24994999,
+        "remove": 2949282
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15777519,
+        "insert": 26510728,
+        "remove": 3148651
+      },
+      "cpu": {
+        "mount": 11351293,
+        "insert": 25166870,
+        "remove": 2873329
+      }
+    },
+    {
+      "round": 14,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16728304,
+        "insert": 6905353,
+        "remove": 9884526
+      },
+      "cpu": {
+        "mount": 12604610,
+        "insert": 6444443,
+        "remove": 9230277
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15853392,
+        "insert": 5392022,
+        "remove": 5538567
+      },
+      "cpu": {
+        "mount": 11473902,
+        "insert": 4968426,
+        "remove": 5273500
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 13308313,
+        "insert": 4345668,
+        "remove": 3622781
+      },
+      "cpu": {
+        "mount": 9177771,
+        "insert": 3979041,
+        "remove": 3295340
+      }
+    },
+    {
+      "round": 14,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 14738919,
+        "insert": 5624489,
+        "remove": 4139200
+      },
+      "cpu": {
+        "mount": 10004448,
+        "insert": 5119891,
+        "remove": 3682827
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16369350,
+        "insert": 6353157,
+        "remove": 7657515
+      },
+      "cpu": {
+        "mount": 11929501,
+        "insert": 5860641,
+        "remove": 7267389
+      }
+    },
+    {
+      "round": 15,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16688840,
+        "insert": 6942022,
+        "remove": 8675386
+      },
+      "cpu": {
+        "mount": 12595605,
+        "insert": 6481941,
+        "remove": 8286499
+      }
+    },
+    {
+      "round": 15,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12971911,
+        "insert": 6102496,
+        "remove": 3696269
+      },
+      "cpu": {
+        "mount": 8991091,
+        "insert": 5486901,
+        "remove": 3327310
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12788588,
+        "insert": 4060132,
+        "remove": 3105459
+      },
+      "cpu": {
+        "mount": 8854418,
+        "insert": 3723883,
+        "remove": 2873377
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15647195,
+        "insert": 26447009,
+        "remove": 4386705
+      },
+      "cpu": {
+        "mount": 11264254,
+        "insert": 24998097,
+        "remove": 3927236
+      }
+    },
+    {
+      "round": 15,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 20085847,
+        "insert": 27819675,
+        "remove": 3592123
+      },
+      "cpu": {
+        "mount": 14208945,
+        "insert": 26247718,
+        "remove": 3227823
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12798176,
+        "insert": 4073377,
+        "remove": 3017144
+      },
+      "cpu": {
+        "mount": 8836131,
+        "insert": 3734413,
+        "remove": 2786054
+      }
+    },
+    {
+      "round": 16,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12758051,
+        "insert": 4157535,
+        "remove": 3098757
+      },
+      "cpu": {
+        "mount": 8785659,
+        "insert": 3822808,
+        "remove": 2861216
+      }
+    },
+    {
+      "round": 16,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15849584,
+        "insert": 26045966,
+        "remove": 3877579
+      },
+      "cpu": {
+        "mount": 11227911,
+        "insert": 24706297,
+        "remove": 3484106
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15922891,
+        "insert": 26577172,
+        "remove": 3702381
+      },
+      "cpu": {
+        "mount": 11448894,
+        "insert": 25155313,
+        "remove": 3332320
+      }
+    },
+    {
+      "round": 16,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16928359,
+        "insert": 6526411,
+        "remove": 8067575
+      },
+      "cpu": {
+        "mount": 12619736,
+        "insert": 6136930,
+        "remove": 7731270
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16039611,
+        "insert": 5603559,
+        "remove": 7318509
+      },
+      "cpu": {
+        "mount": 11804622,
+        "insert": 5174455,
+        "remove": 6920573
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15506409,
+        "insert": 26382307,
+        "remove": 3607312
+      },
+      "cpu": {
+        "mount": 11177667,
+        "insert": 25072940,
+        "remove": 3255527
+      }
+    },
+    {
+      "round": 17,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15653175,
+        "insert": 26094276,
+        "remove": 3408960
+      },
+      "cpu": {
+        "mount": 11172305,
+        "insert": 24743819,
+        "remove": 3076220
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15273492,
+        "insert": 5202186,
+        "remove": 5547635
+      },
+      "cpu": {
+        "mount": 11204517,
+        "insert": 4821190,
+        "remove": 5259645
+      }
+    },
+    {
+      "round": 17,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16296854,
+        "insert": 6490554,
+        "remove": 6875097
+      },
+      "cpu": {
+        "mount": 12195515,
+        "insert": 6116500,
+        "remove": 6607903
+      }
+    },
+    {
+      "round": 17,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 13424141,
+        "insert": 4400651,
+        "remove": 3622580
+      },
+      "cpu": {
+        "mount": 9068588,
+        "insert": 3970677,
+        "remove": 3293099
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 13646388,
+        "insert": 4203531,
+        "remove": 3066106
+      },
+      "cpu": {
+        "mount": 9452843,
+        "insert": 3822979,
+        "remove": 2825618
+      }
+    },
+    {
+      "round": 18,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16457505,
+        "insert": 6476388,
+        "remove": 7089609
+      },
+      "cpu": {
+        "mount": 12362719,
+        "insert": 6078549,
+        "remove": 6815932
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15250179,
+        "insert": 5221372,
+        "remove": 6008149
+      },
+      "cpu": {
+        "mount": 11271616,
+        "insert": 4829599,
+        "remove": 5725055
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12549880,
+        "insert": 3985702,
+        "remove": 2862043
+      },
+      "cpu": {
+        "mount": 8664771,
+        "insert": 3654022,
+        "remove": 2659846
+      }
+    },
+    {
+      "round": 18,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12533309,
+        "insert": 4011361,
+        "remove": 2957222
+      },
+      "cpu": {
+        "mount": 8696018,
+        "insert": 3671296,
+        "remove": 2747703
+      }
+    },
+    {
+      "round": 18,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15537128,
+        "insert": 26245700,
+        "remove": 3167777
+      },
+      "cpu": {
+        "mount": 11120944,
+        "insert": 24887671,
+        "remove": 2866929
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15319379,
+        "insert": 26403927,
+        "remove": 3189467
+      },
+      "cpu": {
+        "mount": 10987050,
+        "insert": 25056526,
+        "remove": 2891543
+      }
+    },
+    {
+      "round": 19,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12616504,
+        "insert": 3962298,
+        "remove": 2925212
+      },
+      "cpu": {
+        "mount": 8720869,
+        "insert": 3637009,
+        "remove": 2723387
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12529291,
+        "insert": 3980322,
+        "remove": 2927976
+      },
+      "cpu": {
+        "mount": 8630667,
+        "insert": 3642762,
+        "remove": 2712274
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15345859,
+        "insert": 26798408,
+        "remove": 3136067
+      },
+      "cpu": {
+        "mount": 11005893,
+        "insert": 25476504,
+        "remove": 2836448
+      }
+    },
+    {
+      "round": 19,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15708489,
+        "insert": 26039644,
+        "remove": 3320994
+      },
+      "cpu": {
+        "mount": 11282615,
+        "insert": 24664983,
+        "remove": 3011047
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15593894,
+        "insert": 5333252,
+        "remove": 6212493
+      },
+      "cpu": {
+        "mount": 11449264,
+        "insert": 4906488,
+        "remove": 5910753
+      }
+    },
+    {
+      "round": 19,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16733533,
+        "insert": 6828359,
+        "remove": 7000652
+      },
+      "cpu": {
+        "mount": 12571615,
+        "insert": 6407420,
+        "remove": 6722155
+      }
+    },
+    {
+      "round": 20,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15912212,
+        "insert": 26446397,
+        "remove": 3714142
+      },
+      "cpu": {
+        "mount": 11315113,
+        "insert": 24954565,
+        "remove": 3342346
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15997020,
+        "insert": 26700304,
+        "remove": 3466337
+      },
+      "cpu": {
+        "mount": 11503713,
+        "insert": 25345430,
+        "remove": 3132895
+      }
+    },
+    {
+      "round": 20,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16381492,
+        "insert": 6427977,
+        "remove": 8035725
+      },
+      "cpu": {
+        "mount": 12290272,
+        "insert": 6057980,
+        "remove": 7697854
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15597130,
+        "insert": 5475289,
+        "remove": 6549555
+      },
+      "cpu": {
+        "mount": 11483505,
+        "insert": 5068233,
+        "remove": 6211021
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12801572,
+        "insert": 4549440,
+        "remove": 3233079
+      },
+      "cpu": {
+        "mount": 8829460,
+        "insert": 4091893,
+        "remove": 2964289
+      }
+    },
+    {
+      "round": 20,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12858950,
+        "insert": 4108934,
+        "remove": 3188426
+      },
+      "cpu": {
+        "mount": 8882577,
+        "insert": 3757247,
+        "remove": 2950794
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 15193632,
+        "insert": 5231040,
+        "remove": 6984932
+      },
+      "cpu": {
+        "mount": 11206364,
+        "insert": 4866826,
+        "remove": 6608525
+      }
+    },
+    {
+      "round": 21,
+      "engine": "before",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 16547845,
+        "insert": 6595923,
+        "remove": 7236645
+      },
+      "cpu": {
+        "mount": 12434046,
+        "insert": 6212100,
+        "remove": 6951239
+      }
+    },
+    {
+      "round": 21,
+      "engine": "before",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12941695,
+        "insert": 4137718,
+        "remove": 3224003
+      },
+      "cpu": {
+        "mount": 8889151,
+        "insert": 3777983,
+        "remove": 2970523
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 12909876,
+        "insert": 4327754,
+        "remove": 3226036
+      },
+      "cpu": {
+        "mount": 8962638,
+        "insert": 3955586,
+        "remove": 2957128
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 19941766,
+        "insert": 35917957,
+        "remove": 4169427
+      },
+      "cpu": {
+        "mount": 14722077,
+        "insert": 32768684,
+        "remove": 3737128
+      }
+    },
+    {
+      "round": 21,
+      "engine": "before",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 15951866,
+        "insert": 29269167,
+        "remove": 3861388
+      },
+      "cpu": {
+        "mount": 11393506,
+        "insert": 27322547,
+        "remove": 3459811
+      }
+    }
+  ],
+  "before": "2272d4175d449c6f60d15bf8714d9760e443a0c4df4401eb7db867882758d2d8"
+}

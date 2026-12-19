@@ -32,6 +32,7 @@ function checkSchedule(data, schedule, check) {
   for (let round = 1; round <= data.rounds; round++) {
     for (const item of schedule(round)) {
       const row = data.trials[index++];
+      assert.ok(row, 'missing scheduled trial');
       assert.equal(row.round, round);
       for (const [key, value] of Object.entries(item)) assert.equal(row[key], value);
       check(row);
@@ -133,7 +134,7 @@ function report(data, kernels, rotations) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = {report, validate};
+module.exports = {report, validate, checkSchedule};
 if (require.main === module) {
   const files = process.argv.slice(2).map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
   process.stdout.write(report(...files));

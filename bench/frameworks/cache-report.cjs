@@ -45,10 +45,15 @@ function validateCpu(data, pinned) {
       assert.equal(pinned.runtime[file], hash);
     }
   }
+  validateCpuTrials(pinned);
+}
+
+function validateCpuTrials(pinned) {
   let i = 0;
-  for (let round = 1; round <= data.rounds; round++) {
+  for (let round = 1; round <= pinned.rounds; round++) {
     for (const expected of order(round)) {
       const t = pinned.trials[i++];
+      assert.ok(t, 'missing scheduled trial');
       assert.equal(t.round, round);
       assert.deepEqual({engine: t.engine, framework: t.framework, size: t.size}, expected);
       assert.equal(t.blocked, undefined);
@@ -100,7 +105,7 @@ function report(cache, data, pinned) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = {report, validate, validateCpu};
+module.exports = {report, validate, validateCpu, validateCpuTrials};
 if (require.main === module) {
   const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
   process.stdout.write(report(read(process.argv[2]), read(process.argv[3]), read(process.argv[4])));

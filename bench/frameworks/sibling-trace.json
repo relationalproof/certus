@@ -1,0 +1,40 @@
+{
+  "first": {
+    "sha256": "8d8d7964e6a91fa4a75d55b6500b7bf7c3020068439955150894499f1252ff4f",
+    "size": 1024,
+    "mount": {
+      "rebuilds": 2049,
+      "slots": 525825,
+      "tail": 2049
+    },
+    "insert": {
+      "rebuilds": 3,
+      "slots": 2050,
+      "tail": 1
+    },
+    "remove": {
+      "rebuilds": 1,
+      "slots": 1024,
+      "tail": 0
+    }
+  },
+  "final": {
+    "sha256": "d03eb026b018b634ea6bed98ce14b1919d04af2607722e308f33c577c4f79c50",
+    "size": 1024,
+    "mount": {
+      "rebuilds": 0,
+      "slots": 0,
+      "tail": 0
+    },
+    "insert": {
+      "rebuilds": 1,
+      "slots": 1025,
+      "tail": 0
+    },
+    "remove": {
+      "rebuilds": 1,
+      "slots": 1024,
+      "tail": 0
+    }
+  }
+}

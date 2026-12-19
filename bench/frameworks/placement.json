@@ -1,0 +1,3519 @@
+{
+  "utc": "2026-12-19T22:16:36.256Z",
+  "commit": "7a2d56523ae28c90316cc982b118dc727b53cc49",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "14",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "b8fc9e7157289e3f0d909e2fe78375481f1dddf7f39247c1532a73c486a0f877",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "d03eb026b018b634ea6bed98ce14b1919d04af2607722e308f33c577c4f79c50",
+    "transport/javascript.py": "000a9e44c57915e992be805168ec7c4e6bc281dd75e0eda8de6111828119669f",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "120b64f7cc36f2976114558614107967cf2dcb17aeb6f1e7688c78933c906d3e",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/placement.cjs": "1a2c3e14ed17d20e3c2b66dbd9c337b865f7588bab9e464a190df6a69cfb3ee0",
+    "bench/frameworks/execution.cjs": "e401cc56fc85275f4c0feff137da6f5f8aa779b478d31132ab04792f86ac0064",
+    "bench/frameworks/execution_worker.py": "bf9908c5a7062895747f2d49998f78c3ca0a4e887436c86ca8f8291d9cbdd285",
+    "bench/frameworks/rotation.cjs": "66e813bf6012f2da5dd22a7cbe60e0c8aa920589eb58c8b6f22c4413669c2d46",
+    "bench/frameworks/scale.cjs": "dca23cf2cec1a01e5cf2a4e84b4e12406a5df6962cc210e00ccf796bb597a1f5",
+    "bazel-bin/js/certus_profile": "68661f6485c2d90254d0badd06ed0fd1dc4c892f88c793b3d5833f8ce69c4d09",
+    "js/worker.c": "5aa36e6c97721285d23fec2c595be5e2779d712d412abc3e88a3466280a62392",
+    "js/profile.h": "7f9f93c025980774a296dd54cf82a1e29178793e4b32433d8cdb8410023db730"
+  },
+  "rounds": 21,
+  "warmups": 1,
+  "sizes": [
+    128,
+    512,
+    1024
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2424527,
+      "bridge": 3,
+      "calls": 1,
+      "search": 792
+    },
+    {
+      "round": 1,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2038482,
+      "bridge": 3
+    },
+    {
+      "round": 1,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7302194,
+      "bridge": 20
+    },
+    {
+      "round": 1,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7382612,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4802728
+    },
+    {
+      "round": 1,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 8057812,
+      "bridge": 18
+    },
+    {
+      "round": 1,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7501748,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4815239
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 26342790,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 20057479
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 24306111,
+      "bridge": 36
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 26515167,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 20587568
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 24459111,
+      "bridge": 34
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3855793,
+      "bridge": 3
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3835602,
+      "bridge": 3,
+      "calls": 1,
+      "search": 481
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1018426,
+      "bridge": 6,
+      "calls": 127,
+      "search": 310281
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 985897,
+      "bridge": 6
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 577684,
+      "bridge": 3
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 590548,
+      "bridge": 3,
+      "calls": 1,
+      "search": 501
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1095657,
+      "bridge": 8,
+      "calls": 128,
+      "search": 329859
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1045022,
+      "bridge": 8
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 24495654,
+      "bridge": 36
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 25277891,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 20017820
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 23776326,
+      "bridge": 34
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 24317733,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19367695
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3844460,
+      "bridge": 3,
+      "calls": 1,
+      "search": 501
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3818812,
+      "bridge": 3
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 975208,
+      "bridge": 6
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1007621,
+      "bridge": 6,
+      "calls": 127,
+      "search": 309685
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 580598,
+      "bridge": 3,
+      "calls": 1,
+      "search": 491
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 576663,
+      "bridge": 3
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1016588,
+      "bridge": 8
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1049758,
+      "bridge": 8,
+      "calls": 128,
+      "search": 311603
+    },
+    {
+      "round": 2,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 1993467,
+      "bridge": 3
+    },
+    {
+      "round": 2,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1979673,
+      "bridge": 3,
+      "calls": 1,
+      "search": 521
+    },
+    {
+      "round": 2,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7370555,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4812983
+    },
+    {
+      "round": 2,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7177592,
+      "bridge": 20
+    },
+    {
+      "round": 2,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7273890,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4747382
+    },
+    {
+      "round": 2,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7124441,
+      "bridge": 18
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1045161,
+      "bridge": 6,
+      "calls": 127,
+      "search": 315768
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1009914,
+      "bridge": 6
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 597601,
+      "bridge": 3
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 622887,
+      "bridge": 3,
+      "calls": 1,
+      "search": 541
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1071260,
+      "bridge": 8,
+      "calls": 128,
+      "search": 318459
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1034772,
+      "bridge": 8
+    },
+    {
+      "round": 3,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2034895,
+      "bridge": 3,
+      "calls": 1,
+      "search": 491
+    },
+    {
+      "round": 3,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2015020,
+      "bridge": 3
+    },
+    {
+      "round": 3,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7230769,
+      "bridge": 20
+    },
+    {
+      "round": 3,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7418759,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4817886
+    },
+    {
+      "round": 3,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7181108,
+      "bridge": 18
+    },
+    {
+      "round": 3,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7333061,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4793301
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 25680830,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19907431
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 24122416,
+      "bridge": 36
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 25870447,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19877344
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 26024226,
+      "bridge": 34
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 7042368,
+      "bridge": 3
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 9766637,
+      "bridge": 3,
+      "calls": 1,
+      "search": 2635
+    },
+    {
+      "round": 4,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2434876,
+      "bridge": 3
+    },
+    {
+      "round": 4,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2385323,
+      "bridge": 3,
+      "calls": 1,
+      "search": 951
+    },
+    {
+      "round": 4,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 12915105,
+      "bridge": 20,
+      "calls": 512,
+      "search": 7009612
+    },
+    {
+      "round": 4,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 9591051,
+      "bridge": 20
+    },
+    {
+      "round": 4,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7588712,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4933090
+    },
+    {
+      "round": 4,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 8157020,
+      "bridge": 18
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 31323268,
+      "bridge": 36
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 38088592,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 28124378
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 32488100,
+      "bridge": 34
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 25612101,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19651499
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3999883,
+      "bridge": 3,
+      "calls": 1,
+      "search": 521
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4212605,
+      "bridge": 3
+    },
+    {
+      "round": 4,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1277534,
+      "bridge": 6
+    },
+    {
+      "round": 4,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1011905,
+      "bridge": 6,
+      "calls": 127,
+      "search": 308630
+    },
+    {
+      "round": 4,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 584727,
+      "bridge": 3,
+      "calls": 1,
+      "search": 471
+    },
+    {
+      "round": 4,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 628308,
+      "bridge": 3
+    },
+    {
+      "round": 4,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1066750,
+      "bridge": 8
+    },
+    {
+      "round": 4,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1090767,
+      "bridge": 8,
+      "calls": 128,
+      "search": 316570
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 25541962,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19828046
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 26030958,
+      "bridge": 36
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 25428794,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19446844
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 27363242,
+      "bridge": 34
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 5402783,
+      "bridge": 3
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 4256554,
+      "bridge": 3,
+      "calls": 1,
+      "search": 772
+    },
+    {
+      "round": 5,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1012097,
+      "bridge": 6,
+      "calls": 127,
+      "search": 306458
+    },
+    {
+      "round": 5,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 978676,
+      "bridge": 6
+    },
+    {
+      "round": 5,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 603942,
+      "bridge": 3
+    },
+    {
+      "round": 5,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 584778,
+      "bridge": 3,
+      "calls": 1,
+      "search": 461
+    },
+    {
+      "round": 5,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1054139,
+      "bridge": 8,
+      "calls": 128,
+      "search": 315781
+    },
+    {
+      "round": 5,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1108449,
+      "bridge": 8
+    },
+    {
+      "round": 5,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2532389,
+      "bridge": 3,
+      "calls": 1,
+      "search": 761
+    },
+    {
+      "round": 5,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2292228,
+      "bridge": 3
+    },
+    {
+      "round": 5,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7889077,
+      "bridge": 20
+    },
+    {
+      "round": 5,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 9277649,
+      "bridge": 20,
+      "calls": 512,
+      "search": 6108212
+    },
+    {
+      "round": 5,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7111388,
+      "bridge": 18
+    },
+    {
+      "round": 5,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7312982,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4789906
+    },
+    {
+      "round": 6,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1627671,
+      "bridge": 6
+    },
+    {
+      "round": 6,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1065408,
+      "bridge": 6,
+      "calls": 127,
+      "search": 313676
+    },
+    {
+      "round": 6,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 609251,
+      "bridge": 3,
+      "calls": 1,
+      "search": 460
+    },
+    {
+      "round": 6,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 1136862,
+      "bridge": 3
+    },
+    {
+      "round": 6,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1076518,
+      "bridge": 8
+    },
+    {
+      "round": 6,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1061520,
+      "bridge": 8,
+      "calls": 128,
+      "search": 320229
+    },
+    {
+      "round": 6,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2037371,
+      "bridge": 3
+    },
+    {
+      "round": 6,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1972960,
+      "bridge": 3,
+      "calls": 1,
+      "search": 601
+    },
+    {
+      "round": 6,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7414665,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4823796
+    },
+    {
+      "round": 6,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7310343,
+      "bridge": 20
+    },
+    {
+      "round": 6,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7806809,
+      "bridge": 18,
+      "calls": 511,
+      "search": 5082552
+    },
+    {
+      "round": 6,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7418556,
+      "bridge": 18
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 27476699,
+      "bridge": 36
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 25924691,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19606058
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 32343808,
+      "bridge": 34
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 25084365,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19342925
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 4284353,
+      "bridge": 3,
+      "calls": 1,
+      "search": 732
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3896776,
+      "bridge": 3
+    },
+    {
+      "round": 7,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1987828,
+      "bridge": 3,
+      "calls": 1,
+      "search": 651
+    },
+    {
+      "round": 7,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 1988740,
+      "bridge": 3
+    },
+    {
+      "round": 7,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7148987,
+      "bridge": 20
+    },
+    {
+      "round": 7,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7953904,
+      "bridge": 20,
+      "calls": 512,
+      "search": 5147170
+    },
+    {
+      "round": 7,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7238220,
+      "bridge": 18
+    },
+    {
+      "round": 7,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7595327,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4994985
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 26381729,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19821830
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 25058025,
+      "bridge": 36
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 25117533,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19304924
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 24370213,
+      "bridge": 34
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4951774,
+      "bridge": 3
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3921585,
+      "bridge": 3,
+      "calls": 1,
+      "search": 771
+    },
+    {
+      "round": 7,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1016757,
+      "bridge": 6,
+      "calls": 127,
+      "search": 310676
+    },
+    {
+      "round": 7,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 976520,
+      "bridge": 6
+    },
+    {
+      "round": 7,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 587343,
+      "bridge": 3
+    },
+    {
+      "round": 7,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 581991,
+      "bridge": 3,
+      "calls": 1,
+      "search": 491
+    },
+    {
+      "round": 7,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1058092,
+      "bridge": 8,
+      "calls": 128,
+      "search": 317610
+    },
+    {
+      "round": 7,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1004142,
+      "bridge": 8
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 23955620,
+      "bridge": 36
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 24258111,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19078916
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 24687453,
+      "bridge": 34
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 24371384,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19220997
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3918588,
+      "bridge": 3,
+      "calls": 1,
+      "search": 612
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3897849,
+      "bridge": 3
+    },
+    {
+      "round": 8,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 964829,
+      "bridge": 6
+    },
+    {
+      "round": 8,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1011629,
+      "bridge": 6,
+      "calls": 127,
+      "search": 307875
+    },
+    {
+      "round": 8,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 579066,
+      "bridge": 3,
+      "calls": 1,
+      "search": 411
+    },
+    {
+      "round": 8,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 590548,
+      "bridge": 3
+    },
+    {
+      "round": 8,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1023598,
+      "bridge": 8
+    },
+    {
+      "round": 8,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1065427,
+      "bridge": 8,
+      "calls": 128,
+      "search": 314988
+    },
+    {
+      "round": 8,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2038312,
+      "bridge": 3
+    },
+    {
+      "round": 8,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1987216,
+      "bridge": 3,
+      "calls": 1,
+      "search": 491
+    },
+    {
+      "round": 8,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7425030,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4859846
+    },
+    {
+      "round": 8,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7399445,
+      "bridge": 20
+    },
+    {
+      "round": 8,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7283624,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4789813
+    },
+    {
+      "round": 8,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7151462,
+      "bridge": 18
+    },
+    {
+      "round": 9,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1008972,
+      "bridge": 6,
+      "calls": 127,
+      "search": 307769
+    },
+    {
+      "round": 9,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 973616,
+      "bridge": 6
+    },
+    {
+      "round": 9,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 587552,
+      "bridge": 3
+    },
+    {
+      "round": 9,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 574627,
+      "bridge": 3,
+      "calls": 1,
+      "search": 441
+    },
+    {
+      "round": 9,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1049578,
+      "bridge": 8,
+      "calls": 128,
+      "search": 316329
+    },
+    {
+      "round": 9,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1026825,
+      "bridge": 8
+    },
+    {
+      "round": 9,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1989651,
+      "bridge": 3,
+      "calls": 1,
+      "search": 511
+    },
+    {
+      "round": 9,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 1992024,
+      "bridge": 3
+    },
+    {
+      "round": 9,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7209297,
+      "bridge": 20
+    },
+    {
+      "round": 9,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7455816,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4891656
+    },
+    {
+      "round": 9,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7097292,
+      "bridge": 18
+    },
+    {
+      "round": 9,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7320917,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4794248
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 33454265,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 26879634
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 24306055,
+      "bridge": 36
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 38337276,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 26826492
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 37674131,
+      "bridge": 34
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4696198,
+      "bridge": 3
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 4026769,
+      "bridge": 3,
+      "calls": 1,
+      "search": 671
+    },
+    {
+      "round": 10,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2894886,
+      "bridge": 3
+    },
+    {
+      "round": 10,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2182382,
+      "bridge": 3,
+      "calls": 1,
+      "search": 652
+    },
+    {
+      "round": 10,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7564705,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4944440
+    },
+    {
+      "round": 10,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 8178720,
+      "bridge": 20
+    },
+    {
+      "round": 10,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7603561,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4990128
+    },
+    {
+      "round": 10,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 12788289,
+      "bridge": 18
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 28874966,
+      "bridge": 36
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 31660637,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 25009541
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 26355363,
+      "bridge": 34
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 24520205,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19489926
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3798390,
+      "bridge": 3,
+      "calls": 1,
+      "search": 521
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3882382,
+      "bridge": 3
+    },
+    {
+      "round": 10,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 976003,
+      "bridge": 6
+    },
+    {
+      "round": 10,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1015413,
+      "bridge": 6,
+      "calls": 127,
+      "search": 311604
+    },
+    {
+      "round": 10,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 578144,
+      "bridge": 3,
+      "calls": 1,
+      "search": 441
+    },
+    {
+      "round": 10,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 576902,
+      "bridge": 3
+    },
+    {
+      "round": 10,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1016656,
+      "bridge": 8
+    },
+    {
+      "round": 10,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1079155,
+      "bridge": 8,
+      "calls": 128,
+      "search": 320469
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 24463055,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19343820
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 23941170,
+      "bridge": 36
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 24871134,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19784648
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 24353325,
+      "bridge": 34
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3908029,
+      "bridge": 3
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3886288,
+      "bridge": 3,
+      "calls": 1,
+      "search": 551
+    },
+    {
+      "round": 11,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1041572,
+      "bridge": 6,
+      "calls": 127,
+      "search": 310562
+    },
+    {
+      "round": 11,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 991941,
+      "bridge": 6
+    },
+    {
+      "round": 11,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 597371,
+      "bridge": 3
+    },
+    {
+      "round": 11,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 586409,
+      "bridge": 3,
+      "calls": 1,
+      "search": 431
+    },
+    {
+      "round": 11,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1050310,
+      "bridge": 8,
+      "calls": 128,
+      "search": 312805
+    },
+    {
+      "round": 11,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1003991,
+      "bridge": 8
+    },
+    {
+      "round": 11,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1992247,
+      "bridge": 3,
+      "calls": 1,
+      "search": 481
+    },
+    {
+      "round": 11,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2025659,
+      "bridge": 3
+    },
+    {
+      "round": 11,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7218941,
+      "bridge": 20
+    },
+    {
+      "round": 11,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7402357,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4847409
+    },
+    {
+      "round": 11,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7093208,
+      "bridge": 18
+    },
+    {
+      "round": 11,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7407054,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4856330
+    },
+    {
+      "round": 12,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 985509,
+      "bridge": 6
+    },
+    {
+      "round": 12,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1002879,
+      "bridge": 6,
+      "calls": 127,
+      "search": 303669
+    },
+    {
+      "round": 12,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 580548,
+      "bridge": 3,
+      "calls": 1,
+      "search": 411
+    },
+    {
+      "round": 12,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 593852,
+      "bridge": 3
+    },
+    {
+      "round": 12,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1865169,
+      "bridge": 8
+    },
+    {
+      "round": 12,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1250224,
+      "bridge": 8,
+      "calls": 128,
+      "search": 329207
+    },
+    {
+      "round": 12,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2036899,
+      "bridge": 3
+    },
+    {
+      "round": 12,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2048950,
+      "bridge": 3,
+      "calls": 1,
+      "search": 490
+    },
+    {
+      "round": 12,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 12708970,
+      "bridge": 20,
+      "calls": 512,
+      "search": 7757546
+    },
+    {
+      "round": 12,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7989127,
+      "bridge": 20
+    },
+    {
+      "round": 12,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 8349546,
+      "bridge": 18,
+      "calls": 511,
+      "search": 5353285
+    },
+    {
+      "round": 12,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 13235926,
+      "bridge": 18
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 25148809,
+      "bridge": 36
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 27623776,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 20906354
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 28474504,
+      "bridge": 34
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 29779134,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 20665224
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 4825320,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1162
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 5086650,
+      "bridge": 3
+    },
+    {
+      "round": 13,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2215695,
+      "bridge": 3,
+      "calls": 1,
+      "search": 771
+    },
+    {
+      "round": 13,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2319330,
+      "bridge": 3
+    },
+    {
+      "round": 13,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 10314870,
+      "bridge": 20
+    },
+    {
+      "round": 13,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 9735940,
+      "bridge": 20,
+      "calls": 512,
+      "search": 6327193
+    },
+    {
+      "round": 13,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7518080,
+      "bridge": 18
+    },
+    {
+      "round": 13,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7427351,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4755297
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 25327491,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19405580
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 26448321,
+      "bridge": 36
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 25388873,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19629374
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 28336827,
+      "bridge": 34
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 8761532,
+      "bridge": 3
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 8474974,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1473
+    },
+    {
+      "round": 13,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1100737,
+      "bridge": 6,
+      "calls": 127,
+      "search": 309301
+    },
+    {
+      "round": 13,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1043928,
+      "bridge": 6
+    },
+    {
+      "round": 13,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 598383,
+      "bridge": 3
+    },
+    {
+      "round": 13,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 849232,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1132
+    },
+    {
+      "round": 13,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1086997,
+      "bridge": 8,
+      "calls": 128,
+      "search": 330232
+    },
+    {
+      "round": 13,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1068365,
+      "bridge": 8
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 24970325,
+      "bridge": 36
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 24450166,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19247215
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 28583862,
+      "bridge": 34
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 24349671,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19133570
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3780099,
+      "bridge": 3,
+      "calls": 1,
+      "search": 461
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4046456,
+      "bridge": 3
+    },
+    {
+      "round": 14,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 959951,
+      "bridge": 6
+    },
+    {
+      "round": 14,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1012167,
+      "bridge": 6,
+      "calls": 127,
+      "search": 305654
+    },
+    {
+      "round": 14,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 578794,
+      "bridge": 3,
+      "calls": 1,
+      "search": 461
+    },
+    {
+      "round": 14,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 590317,
+      "bridge": 3
+    },
+    {
+      "round": 14,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1084243,
+      "bridge": 8
+    },
+    {
+      "round": 14,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1089873,
+      "bridge": 8,
+      "calls": 128,
+      "search": 325258
+    },
+    {
+      "round": 14,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2114985,
+      "bridge": 3
+    },
+    {
+      "round": 14,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2044185,
+      "bridge": 3,
+      "calls": 1,
+      "search": 581
+    },
+    {
+      "round": 14,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7361403,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4805625
+    },
+    {
+      "round": 14,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7360473,
+      "bridge": 20
+    },
+    {
+      "round": 14,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7425180,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4849949
+    },
+    {
+      "round": 14,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7241932,
+      "bridge": 18
+    },
+    {
+      "round": 15,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1008368,
+      "bridge": 6,
+      "calls": 127,
+      "search": 309448
+    },
+    {
+      "round": 15,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 962394,
+      "bridge": 6
+    },
+    {
+      "round": 15,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 581572,
+      "bridge": 3
+    },
+    {
+      "round": 15,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 584165,
+      "bridge": 3,
+      "calls": 1,
+      "search": 490
+    },
+    {
+      "round": 15,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1042926,
+      "bridge": 8,
+      "calls": 128,
+      "search": 312891
+    },
+    {
+      "round": 15,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1005066,
+      "bridge": 8
+    },
+    {
+      "round": 15,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1984852,
+      "bridge": 3,
+      "calls": 1,
+      "search": 521
+    },
+    {
+      "round": 15,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 1966858,
+      "bridge": 3
+    },
+    {
+      "round": 15,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7364400,
+      "bridge": 20
+    },
+    {
+      "round": 15,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7271258,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4760273
+    },
+    {
+      "round": 15,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7039520,
+      "bridge": 18
+    },
+    {
+      "round": 15,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7270443,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4767511
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 24213005,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19206139
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 24245371,
+      "bridge": 36
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 24062276,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19153390
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 23678771,
+      "bridge": 34
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3936623,
+      "bridge": 3
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3832245,
+      "bridge": 3,
+      "calls": 1,
+      "search": 461
+    },
+    {
+      "round": 16,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 1978252,
+      "bridge": 3
+    },
+    {
+      "round": 16,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2003134,
+      "bridge": 3,
+      "calls": 1,
+      "search": 491
+    },
+    {
+      "round": 16,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7358198,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4792441
+    },
+    {
+      "round": 16,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7123501,
+      "bridge": 20
+    },
+    {
+      "round": 16,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7275817,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4762421
+    },
+    {
+      "round": 16,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7082844,
+      "bridge": 18
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 25494041,
+      "bridge": 36
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 24951503,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19842967
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 23730767,
+      "bridge": 34
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 24302175,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19273381
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 3813322,
+      "bridge": 3,
+      "calls": 1,
+      "search": 481
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4326064,
+      "bridge": 3
+    },
+    {
+      "round": 16,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 991379,
+      "bridge": 6
+    },
+    {
+      "round": 16,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1026786,
+      "bridge": 6,
+      "calls": 127,
+      "search": 310801
+    },
+    {
+      "round": 16,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 591328,
+      "bridge": 3,
+      "calls": 1,
+      "search": 471
+    },
+    {
+      "round": 16,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 686387,
+      "bridge": 3
+    },
+    {
+      "round": 16,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1922353,
+      "bridge": 8
+    },
+    {
+      "round": 16,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1072822,
+      "bridge": 8,
+      "calls": 128,
+      "search": 319694
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 26154035,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19958550
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 24495099,
+      "bridge": 36
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 27299360,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 20484320
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 25444634,
+      "bridge": 34
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 7808408,
+      "bridge": 3
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 7064538,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1142
+    },
+    {
+      "round": 17,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1456830,
+      "bridge": 6,
+      "calls": 127,
+      "search": 386499
+    },
+    {
+      "round": 17,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1017089,
+      "bridge": 6
+    },
+    {
+      "round": 17,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 598853,
+      "bridge": 3
+    },
+    {
+      "round": 17,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 591089,
+      "bridge": 3,
+      "calls": 1,
+      "search": 451
+    },
+    {
+      "round": 17,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1051879,
+      "bridge": 8,
+      "calls": 128,
+      "search": 313221
+    },
+    {
+      "round": 17,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1060601,
+      "bridge": 8
+    },
+    {
+      "round": 17,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2147274,
+      "bridge": 3,
+      "calls": 1,
+      "search": 621
+    },
+    {
+      "round": 17,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3306919,
+      "bridge": 3
+    },
+    {
+      "round": 17,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 9849690,
+      "bridge": 20
+    },
+    {
+      "round": 17,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7539311,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4926327
+    },
+    {
+      "round": 17,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 9671913,
+      "bridge": 18
+    },
+    {
+      "round": 17,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7376884,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4849973
+    },
+    {
+      "round": 18,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 974105,
+      "bridge": 6
+    },
+    {
+      "round": 18,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1016246,
+      "bridge": 6,
+      "calls": 127,
+      "search": 312279
+    },
+    {
+      "round": 18,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 596068,
+      "bridge": 3,
+      "calls": 1,
+      "search": 521
+    },
+    {
+      "round": 18,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 698992,
+      "bridge": 3
+    },
+    {
+      "round": 18,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1028330,
+      "bridge": 8
+    },
+    {
+      "round": 18,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1050789,
+      "bridge": 8,
+      "calls": 128,
+      "search": 314208
+    },
+    {
+      "round": 18,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2008795,
+      "bridge": 3
+    },
+    {
+      "round": 18,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2020947,
+      "bridge": 3,
+      "calls": 1,
+      "search": 701
+    },
+    {
+      "round": 18,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7456783,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4783332
+    },
+    {
+      "round": 18,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7284525,
+      "bridge": 20
+    },
+    {
+      "round": 18,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7426788,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4761923
+    },
+    {
+      "round": 18,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7181698,
+      "bridge": 18
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 30566242,
+      "bridge": 36
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 26143719,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19985583
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 29153275,
+      "bridge": 34
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 32957782,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 24136552
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 9538289,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1853
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 5583108,
+      "bridge": 3
+    },
+    {
+      "round": 19,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2114938,
+      "bridge": 3,
+      "calls": 1,
+      "search": 621
+    },
+    {
+      "round": 19,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2124305,
+      "bridge": 3
+    },
+    {
+      "round": 19,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7333930,
+      "bridge": 20
+    },
+    {
+      "round": 19,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7388984,
+      "bridge": 20,
+      "calls": 512,
+      "search": 4828316
+    },
+    {
+      "round": 19,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 7289196,
+      "bridge": 18
+    },
+    {
+      "round": 19,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 7331384,
+      "bridge": 18,
+      "calls": 511,
+      "search": 4820718
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 25434245,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19462776
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 26248155,
+      "bridge": 36
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 27303151,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19596292
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 29517455,
+      "bridge": 34
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4657316,
+      "bridge": 3
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 4819177,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1112
+    },
+    {
+      "round": 19,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1043126,
+      "bridge": 6,
+      "calls": 127,
+      "search": 331628
+    },
+    {
+      "round": 19,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1512925,
+      "bridge": 6
+    },
+    {
+      "round": 19,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 648235,
+      "bridge": 3
+    },
+    {
+      "round": 19,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 589897,
+      "bridge": 3,
+      "calls": 1,
+      "search": 461
+    },
+    {
+      "round": 19,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1258500,
+      "bridge": 8,
+      "calls": 128,
+      "search": 326835
+    },
+    {
+      "round": 19,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1074405,
+      "bridge": 8
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 42970832,
+      "bridge": 36
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 25153280,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 19262777
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 26625577,
+      "bridge": 34
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 26590277,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19597041
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 8646896,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1252
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4991243,
+      "bridge": 3
+    },
+    {
+      "round": 20,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1178400,
+      "bridge": 6
+    },
+    {
+      "round": 20,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1096549,
+      "bridge": 6,
+      "calls": 127,
+      "search": 314502
+    },
+    {
+      "round": 20,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 1276075,
+      "bridge": 3,
+      "calls": 1,
+      "search": 1062
+    },
+    {
+      "round": 20,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 1313032,
+      "bridge": 3
+    },
+    {
+      "round": 20,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1779388,
+      "bridge": 8
+    },
+    {
+      "round": 20,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1502898,
+      "bridge": 8,
+      "calls": 128,
+      "search": 397579
+    },
+    {
+      "round": 20,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 2133320,
+      "bridge": 3
+    },
+    {
+      "round": 20,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2114024,
+      "bridge": 3,
+      "calls": 1,
+      "search": 651
+    },
+    {
+      "round": 20,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 7679181,
+      "bridge": 20,
+      "calls": 512,
+      "search": 5113829
+    },
+    {
+      "round": 20,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 7424375,
+      "bridge": 20
+    },
+    {
+      "round": 20,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 12756050,
+      "bridge": 18,
+      "calls": 511,
+      "search": 7551578
+    },
+    {
+      "round": 20,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 8064435,
+      "bridge": 18
+    },
+    {
+      "round": 21,
+      "size": 128,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 1036914,
+      "bridge": 6,
+      "calls": 127,
+      "search": 315111
+    },
+    {
+      "round": 21,
+      "size": 128,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 1162910,
+      "bridge": 6
+    },
+    {
+      "round": 21,
+      "size": 128,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 612427,
+      "bridge": 3
+    },
+    {
+      "round": 21,
+      "size": 128,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 611798,
+      "bridge": 3,
+      "calls": 1,
+      "search": 441
+    },
+    {
+      "round": 21,
+      "size": 128,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 1135336,
+      "bridge": 8,
+      "calls": 128,
+      "search": 315859
+    },
+    {
+      "round": 21,
+      "size": 128,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 1020211,
+      "bridge": 8
+    },
+    {
+      "round": 21,
+      "size": 512,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 2075451,
+      "bridge": 3,
+      "calls": 1,
+      "search": 721
+    },
+    {
+      "round": 21,
+      "size": 512,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 4310637,
+      "bridge": 3
+    },
+    {
+      "round": 21,
+      "size": 512,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 9451355,
+      "bridge": 20
+    },
+    {
+      "round": 21,
+      "size": 512,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 8129414,
+      "bridge": 20,
+      "calls": 512,
+      "search": 5015906
+    },
+    {
+      "round": 21,
+      "size": 512,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 8450866,
+      "bridge": 18
+    },
+    {
+      "round": 21,
+      "size": 512,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 9008309,
+      "bridge": 18,
+      "calls": 511,
+      "search": 5681033
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "timed",
+      "cpu": 43681365,
+      "bridge": 36,
+      "calls": 1024,
+      "search": 29581175
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "insert",
+      "mode": "control",
+      "cpu": 26792055,
+      "bridge": 36
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "front",
+      "mode": "timed",
+      "cpu": 25912914,
+      "bridge": 34,
+      "calls": 1023,
+      "search": 19968308
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "front",
+      "mode": "control",
+      "cpu": 25349880,
+      "bridge": 34
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "back",
+      "mode": "control",
+      "cpu": 3915193,
+      "bridge": 3
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "back",
+      "mode": "timed",
+      "cpu": 6002897,
+      "bridge": 3,
+      "calls": 1,
+      "search": 992
+    }
+  ],
+  "counts": [
+    {
+      "size": 128,
+      "edit": "front",
+      "calls": 127,
+      "visits": 8001,
+      "requests": 0
+    },
+    {
+      "size": 128,
+      "edit": "back",
+      "calls": 1,
+      "visits": 0,
+      "requests": 0
+    },
+    {
+      "size": 128,
+      "edit": "insert",
+      "calls": 128,
+      "visits": 8128,
+      "requests": 0
+    },
+    {
+      "size": 512,
+      "edit": "front",
+      "calls": 511,
+      "visits": 130305,
+      "requests": 0
+    },
+    {
+      "size": 512,
+      "edit": "back",
+      "calls": 1,
+      "visits": 0,
+      "requests": 0
+    },
+    {
+      "size": 512,
+      "edit": "insert",
+      "calls": 512,
+      "visits": 130816,
+      "requests": 0
+    },
+    {
+      "size": 1024,
+      "edit": "front",
+      "calls": 1023,
+      "visits": 522753,
+      "requests": 0
+    },
+    {
+      "size": 1024,
+      "edit": "back",
+      "calls": 1,
+      "visits": 0,
+      "requests": 0
+    },
+    {
+      "size": 1024,
+      "edit": "insert",
+      "calls": 1024,
+      "visits": 523776,
+      "requests": 0
+    }
+  ]
+}
