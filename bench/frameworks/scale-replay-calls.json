@@ -1,0 +1,472 @@
+[
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 64,
+    "attempts": 4,
+    "calls": {
+      "build": 3,
+      "append": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "insert",
+    "size": 64,
+    "attempts": 3,
+    "calls": {
+      "insert": 2,
+      "build": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "remove",
+    "size": 64,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 128,
+    "attempts": 7,
+    "calls": {
+      "build": 6,
+      "append": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "insert",
+    "size": 128,
+    "attempts": 3,
+    "calls": {
+      "insert": 2,
+      "build": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "remove",
+    "size": 128,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 256,
+    "attempts": 12,
+    "calls": {
+      "build": 11,
+      "append": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "insert",
+    "size": 256,
+    "attempts": 3,
+    "calls": {
+      "insert": 2,
+      "build": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "remove",
+    "size": 256,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 512,
+    "attempts": 22,
+    "calls": {
+      "build": 21,
+      "append": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "insert",
+    "size": 512,
+    "attempts": 3,
+    "calls": {
+      "insert": 2,
+      "build": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "remove",
+    "size": 512,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 1024,
+    "attempts": 43,
+    "calls": {
+      "build": 42,
+      "append": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "insert",
+    "size": 1024,
+    "attempts": 3,
+    "calls": {
+      "insert": 2,
+      "build": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "remove",
+    "size": 1024,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 64,
+    "attempts": 4,
+    "calls": {
+      "build": 3,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "insert",
+    "size": 64,
+    "attempts": 3,
+    "calls": {
+      "build": 1,
+      "insert": 2
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "remove",
+    "size": 64,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 128,
+    "attempts": 7,
+    "calls": {
+      "build": 6,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "insert",
+    "size": 128,
+    "attempts": 3,
+    "calls": {
+      "build": 1,
+      "insert": 2
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "remove",
+    "size": 128,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 256,
+    "attempts": 12,
+    "calls": {
+      "build": 11,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "insert",
+    "size": 256,
+    "attempts": 3,
+    "calls": {
+      "build": 1,
+      "insert": 2
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "remove",
+    "size": 256,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 512,
+    "attempts": 22,
+    "calls": {
+      "build": 21,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "insert",
+    "size": 512,
+    "attempts": 3,
+    "calls": {
+      "build": 1,
+      "insert": 2
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "remove",
+    "size": 512,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 1024,
+    "attempts": 43,
+    "calls": {
+      "build": 42,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "insert",
+    "size": 1024,
+    "attempts": 3,
+    "calls": {
+      "build": 1,
+      "insert": 2
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "remove",
+    "size": 1024,
+    "attempts": 1,
+    "calls": {
+      "remove": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 64,
+    "attempts": 10,
+    "calls": {
+      "build": 3,
+      "append-many": 2,
+      "lookup": 2,
+      "tag": 1,
+      "set-text": 1,
+      "append": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "insert",
+    "size": 64,
+    "attempts": 6,
+    "calls": {
+      "build": 1,
+      "lookup": 2,
+      "append": 1,
+      "append-many": 2
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "remove",
+    "size": 64,
+    "attempts": 3,
+    "calls": {
+      "lookup": 2,
+      "remove": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 128,
+    "attempts": 15,
+    "calls": {
+      "build": 6,
+      "append-many": 4,
+      "lookup": 2,
+      "tag": 1,
+      "set-text": 1,
+      "append": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "insert",
+    "size": 128,
+    "attempts": 8,
+    "calls": {
+      "build": 1,
+      "lookup": 2,
+      "append": 1,
+      "append-many": 4
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "remove",
+    "size": 128,
+    "attempts": 3,
+    "calls": {
+      "lookup": 2,
+      "remove": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 256,
+    "attempts": 24,
+    "calls": {
+      "build": 11,
+      "append-many": 8,
+      "lookup": 2,
+      "tag": 1,
+      "set-text": 1,
+      "append": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "insert",
+    "size": 256,
+    "attempts": 12,
+    "calls": {
+      "build": 1,
+      "lookup": 2,
+      "append": 1,
+      "append-many": 8
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "remove",
+    "size": 256,
+    "attempts": 3,
+    "calls": {
+      "lookup": 2,
+      "remove": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 512,
+    "attempts": 42,
+    "calls": {
+      "build": 21,
+      "append-many": 16,
+      "lookup": 2,
+      "tag": 1,
+      "set-text": 1,
+      "append": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "insert",
+    "size": 512,
+    "attempts": 20,
+    "calls": {
+      "build": 1,
+      "lookup": 2,
+      "append": 1,
+      "append-many": 16
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "remove",
+    "size": 512,
+    "attempts": 3,
+    "calls": {
+      "lookup": 2,
+      "remove": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 1024,
+    "attempts": 78,
+    "calls": {
+      "build": 41,
+      "append-many": 32,
+      "lookup": 2,
+      "tag": 1,
+      "set-text": 1,
+      "append": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "insert",
+    "size": 1024,
+    "attempts": 36,
+    "calls": {
+      "build": 1,
+      "lookup": 2,
+      "append": 1,
+      "append-many": 32
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "remove",
+    "size": 1024,
+    "attempts": 3,
+    "calls": {
+      "lookup": 2,
+      "remove": 1
+    }
+  }
+]

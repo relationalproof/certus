@@ -1,0 +1,7292 @@
+{
+  "utc": "2026-12-19T21:21:06.051Z",
+  "commit": "ffa8dcecd8229d5a68d95d61bd5d9a29d5ce2df8",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "0-31",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "cb967e24615d8af114cc2b0f72c2d58d53e08b990ef4024b374f9138da866fc7",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "9c84777ea9fe32cd5c9ffe351bf7934bd725baab37635cd3b7d824c90c925a70",
+    "transport/javascript.py": "000a9e44c57915e992be805168ec7c4e6bc281dd75e0eda8de6111828119669f",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "120b64f7cc36f2976114558614107967cf2dcb17aeb6f1e7688c78933c906d3e",
+    "bench/frameworks/worker.py": "eee25511ea97f65bbfd795ebeb777b8638dd17732680f3fb5a73530f26c32e96",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/scale.cjs": "8147fbe6b053043fdaaee7a1f4f66469240d316eb0749b752bf78c231a861665"
+  },
+  "rounds": 21,
+  "warmups": 1,
+  "sizes": [
+    64,
+    128,
+    256,
+    512,
+    1024
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3485728,
+        "insert": 1544962,
+        "remove": 1198822
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4577479,
+        "insert": 2797906,
+        "remove": 6232477
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 5411215,
+        "insert": 3772706,
+        "remove": 1843923
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10998310,
+        "insert": 3777977,
+        "remove": 5875436
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 5546158,
+        "insert": 2049049,
+        "remove": 1895561
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3037216,
+        "insert": 2041876,
+        "remove": 3355553
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 9509663,
+        "insert": 2683551,
+        "remove": 2416309
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4301951,
+        "insert": 7155231,
+        "remove": 1544261
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 10508449,
+        "insert": 7901583,
+        "remove": 2559407
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 13436139,
+        "insert": 9018551,
+        "remove": 10434760
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 7110497,
+        "insert": 7970943,
+        "remove": 3522507
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12601922,
+        "insert": 17303974,
+        "remove": 5091654
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13852662,
+        "insert": 8445805,
+        "remove": 3587549
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11485754,
+        "insert": 13569820,
+        "remove": 7703911
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 20676950,
+        "insert": 21366255,
+        "remove": 4233672
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6217840,
+        "insert": 12409180,
+        "remove": 5106442
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 15869460,
+        "insert": 8580337,
+        "remove": 7982525
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7979619,
+        "insert": 4505613,
+        "remove": 2561732
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 29280421,
+        "insert": 14375624,
+        "remove": 8643786
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10720918,
+        "insert": 4409934,
+        "remove": 6658858
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 51076613,
+        "insert": 84336218,
+        "remove": 8681317
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 25140895,
+        "insert": 15883495,
+        "remove": 7340228
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 43617732,
+        "insert": 21512320,
+        "remove": 22510594
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6872199,
+        "insert": 9461653,
+        "remove": 5017945
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 1789812,
+        "insert": 777240,
+        "remove": 555353
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2436687,
+        "insert": 1932080,
+        "remove": 2075859
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2573524,
+        "insert": 2270986,
+        "remove": 1137257
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6794323,
+        "insert": 2854381,
+        "remove": 5300246
+      }
+    },
+    {
+      "round": 1,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 3814384,
+        "insert": 943582,
+        "remove": 1091510
+      }
+    },
+    {
+      "round": 1,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2199361,
+        "insert": 1429595,
+        "remove": 1102751
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 9848850,
+        "insert": 7612450,
+        "remove": 3187808
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8469629,
+        "insert": 9340345,
+        "remove": 5553541
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 8514092,
+        "insert": 3526374,
+        "remove": 4070497
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4488913,
+        "insert": 3634106,
+        "remove": 3060960
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 7986882,
+        "insert": 2298567,
+        "remove": 1294201
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5531170,
+        "insert": 3288547,
+        "remove": 2408995
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 26418354,
+        "insert": 25177454,
+        "remove": 5630166
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 30136769,
+        "insert": 12543933,
+        "remove": 4271423
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 27443510,
+        "insert": 15986388,
+        "remove": 8258422
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5225616,
+        "insert": 3992319,
+        "remove": 4079753
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13884300,
+        "insert": 5726256,
+        "remove": 3288297
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12452471,
+        "insert": 10200150,
+        "remove": 1389870
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 55597374,
+        "insert": 80638160,
+        "remove": 10226409
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15459949,
+        "insert": 13735020,
+        "remove": 4199879
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 43837283,
+        "insert": 20797747,
+        "remove": 19357731
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9101647,
+        "insert": 7928282,
+        "remove": 3231179
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 31608032,
+        "insert": 12899200,
+        "remove": 8100996
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9103350,
+        "insert": 7336231,
+        "remove": 3920303
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 3463876,
+        "insert": 1861376,
+        "remove": 1058528
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8667070,
+        "insert": 7077524,
+        "remove": 2549609
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 5670702,
+        "insert": 1736521,
+        "remove": 1327734
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6435749,
+        "insert": 1579257,
+        "remove": 3641250
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2312043,
+        "insert": 1193723,
+        "remove": 738908
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5071767,
+        "insert": 4962682,
+        "remove": 1186930
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 7052387,
+        "insert": 3765313,
+        "remove": 1623750
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6970653,
+        "insert": 2878827,
+        "remove": 2297496
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4434290,
+        "insert": 2397022,
+        "remove": 1948991
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2800219,
+        "insert": 1842190,
+        "remove": 2641291
+      }
+    },
+    {
+      "round": 2,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 4890466,
+        "insert": 2229478,
+        "remove": 1400701
+      }
+    },
+    {
+      "round": 2,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 20720912,
+        "insert": 55535327,
+        "remove": 2465231
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 18450256,
+        "insert": 9107437,
+        "remove": 7038101
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7280335,
+        "insert": 25584638,
+        "remove": 3071249
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 17985985,
+        "insert": 6287400,
+        "remove": 4273408
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 20054570,
+        "insert": 8641903,
+        "remove": 8018161
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 26072785,
+        "insert": 21050642,
+        "remove": 8153125
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10563762,
+        "insert": 8386283,
+        "remove": 4441072
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 29843347,
+        "insert": 17189739,
+        "remove": 20118891
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6221316,
+        "insert": 16598818,
+        "remove": 9148113
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 60449698,
+        "insert": 13890862,
+        "remove": 7726904
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 18407195,
+        "insert": 6568227,
+        "remove": 5618674
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 58087180,
+        "insert": 83898423,
+        "remove": 9102097
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14365483,
+        "insert": 15242061,
+        "remove": 6627670
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2460752,
+        "insert": 1069108,
+        "remove": 1064900
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2799238,
+        "insert": 1309890,
+        "remove": 1542598
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2061592,
+        "insert": 842693,
+        "remove": 596069
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2915086,
+        "insert": 2993493,
+        "remove": 867740
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 3013341,
+        "insert": 2114401,
+        "remove": 1036657
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 50779433,
+        "insert": 3743152,
+        "remove": 2386844
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4328731,
+        "insert": 2130171,
+        "remove": 1678893
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2180075,
+        "insert": 968129,
+        "remove": 8616776
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3153043,
+        "insert": 1228188,
+        "remove": 1063778
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3833631,
+        "insert": 5131558,
+        "remove": 1478568
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 8679614,
+        "insert": 3534940,
+        "remove": 1770967
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7801895,
+        "insert": 5823008,
+        "remove": 2249015
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 9009173,
+        "insert": 3790931,
+        "remove": 3934220
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6308560,
+        "insert": 5191080,
+        "remove": 5123654
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6826202,
+        "insert": 2547646,
+        "remove": 2100636
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5663188,
+        "insert": 9954268,
+        "remove": 4976397
+      }
+    },
+    {
+      "round": 3,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 10565987,
+        "insert": 8480850,
+        "remove": 3031374
+      }
+    },
+    {
+      "round": 3,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5805856,
+        "insert": 4583259,
+        "remove": 3964567
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 35861241,
+        "insert": 13433233,
+        "remove": 7532338
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11391287,
+        "insert": 7700615,
+        "remove": 1624662
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 54018607,
+        "insert": 75558818,
+        "remove": 9358388
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 19088175,
+        "insert": 20365895,
+        "remove": 5720665
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 49403197,
+        "insert": 22775981,
+        "remove": 21857456
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 23146317,
+        "insert": 11387761,
+        "remove": 8104844
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2171659,
+        "insert": 1126085,
+        "remove": 668185
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3332400,
+        "insert": 2838663,
+        "remove": 1389280
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2575228,
+        "insert": 1975981,
+        "remove": 921150
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5664059,
+        "insert": 3068725,
+        "remove": 1834516
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2550411,
+        "insert": 1455944,
+        "remove": 1357129
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7955894,
+        "insert": 4600481,
+        "remove": 1368270
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 7397144,
+        "insert": 1727114,
+        "remove": 1191668
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11116881,
+        "insert": 26205694,
+        "remove": 2382405
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 4646648,
+        "insert": 3504082,
+        "remove": 1546976
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5115178,
+        "insert": 6425088,
+        "remove": 3722042
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 5551808,
+        "insert": 2836008,
+        "remove": 1778691
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4496075,
+        "insert": 4069184,
+        "remove": 4575494
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6886816,
+        "insert": 2372155,
+        "remove": 1882837
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4510994,
+        "insert": 4051250,
+        "remove": 1153667
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 10952282,
+        "insert": 8114612,
+        "remove": 2732562
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5788894,
+        "insert": 5837085,
+        "remove": 4101914
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 8188411,
+        "insert": 3535451,
+        "remove": 4376010
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5050286,
+        "insert": 6633710,
+        "remove": 3701984
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 15192066,
+        "insert": 6875164,
+        "remove": 3800138
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7344445,
+        "insert": 4069314,
+        "remove": 2215382
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 22033206,
+        "insert": 22287233,
+        "remove": 4612954
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7873099,
+        "insert": 9907530,
+        "remove": 5783915
+      }
+    },
+    {
+      "round": 4,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 20667822,
+        "insert": 11663558,
+        "remove": 7252282
+      }
+    },
+    {
+      "round": 4,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8861876,
+        "insert": 8479087,
+        "remove": 3199980
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2978024,
+        "insert": 1784882,
+        "remove": 988888
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5228922,
+        "insert": 3153433,
+        "remove": 2440143
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 4731447,
+        "insert": 1497713,
+        "remove": 1325530
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2633186,
+        "insert": 2040643,
+        "remove": 1281737
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 3111634,
+        "insert": 1169287,
+        "remove": 633761
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3311891,
+        "insert": 1936647,
+        "remove": 7958129
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 5002276,
+        "insert": 3435713,
+        "remove": 1678413
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6050024,
+        "insert": 3155006,
+        "remove": 2294801
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4711900,
+        "insert": 2216202,
+        "remove": 1785184
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6161002,
+        "insert": 2257751,
+        "remove": 2640971
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3773778,
+        "insert": 1588714,
+        "remove": 1196808
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2743814,
+        "insert": 2389849,
+        "remove": 1397034
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 13399209,
+        "insert": 8077563,
+        "remove": 2561722
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8420627,
+        "insert": 5923557,
+        "remove": 2852788
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 8254295,
+        "insert": 3711271,
+        "remove": 4220227
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5428627,
+        "insert": 4249062,
+        "remove": 4972109
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 8011318,
+        "insert": 2527788,
+        "remove": 2109853
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5004109,
+        "insert": 11399612,
+        "remove": 3061009
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 21350554,
+        "insert": 21748090,
+        "remove": 4610720
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9808303,
+        "insert": 8484367,
+        "remove": 3951542
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 27028249,
+        "insert": 11102985,
+        "remove": 6966957
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4289587,
+        "insert": 4372402,
+        "remove": 3025312
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 14497682,
+        "insert": 7176069,
+        "remove": 3420234
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 16796600,
+        "insert": 5293353,
+        "remove": 2228676
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 62192368,
+        "insert": 69866824,
+        "remove": 9114971
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15192316,
+        "insert": 46640887,
+        "remove": 4444538
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 41799664,
+        "insert": 26040002,
+        "remove": 19961324
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14733825,
+        "insert": 11016714,
+        "remove": 5215066
+      }
+    },
+    {
+      "round": 5,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 31128700,
+        "insert": 13408486,
+        "remove": 7209271
+      }
+    },
+    {
+      "round": 5,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14887524,
+        "insert": 8211444,
+        "remove": 3787875
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 8121856,
+        "insert": 2174485,
+        "remove": 1796755
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7388427,
+        "insert": 6723799,
+        "remove": 4944798
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3882894,
+        "insert": 1566964,
+        "remove": 1227425
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4544587,
+        "insert": 2246199,
+        "remove": 1546916
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 5404021,
+        "insert": 3850643,
+        "remove": 1848632
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5405773,
+        "insert": 3312823,
+        "remove": 4015423
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 7638248,
+        "insert": 3407892,
+        "remove": 4105953
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3286663,
+        "insert": 2555841,
+        "remove": 3045811
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 7542187,
+        "insert": 2447938,
+        "remove": 2232052
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3852807,
+        "insert": 5305174,
+        "remove": 3472422
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 9283969,
+        "insert": 8560800,
+        "remove": 2824695
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6336222,
+        "insert": 10962892,
+        "remove": 6354706
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 18096882,
+        "insert": 9432588,
+        "remove": 6810462
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4343278,
+        "insert": 8336849,
+        "remove": 2780353
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 14551663,
+        "insert": 6235141,
+        "remove": 4126301
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 13310412,
+        "insert": 3834192,
+        "remove": 2200383
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 20045352,
+        "insert": 22159243,
+        "remove": 3799276
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9275984,
+        "insert": 11939997,
+        "remove": 3567641
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 29623563,
+        "insert": 17607382,
+        "remove": 20214990
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6555233,
+        "insert": 6813228,
+        "remove": 5961317
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 29184919,
+        "insert": 17782181,
+        "remove": 7363310
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 18484429,
+        "insert": 44637234,
+        "remove": 6016140
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 49191538,
+        "insert": 71865797,
+        "remove": 9160296
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 22860008,
+        "insert": 21861402,
+        "remove": 4598687
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 3084123,
+        "insert": 1723698,
+        "remove": 1216715
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5198775,
+        "insert": 2232403,
+        "remove": 1208330
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 1995579,
+        "insert": 945806,
+        "remove": 593024
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3397661,
+        "insert": 2142004,
+        "remove": 1091891
+      }
+    },
+    {
+      "round": 6,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2633868,
+        "insert": 1669916,
+        "remove": 1053379
+      }
+    },
+    {
+      "round": 6,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15515373,
+        "insert": 7868871,
+        "remove": 4332838
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6789202,
+        "insert": 2366294,
+        "remove": 1916810
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3687657,
+        "insert": 6639441,
+        "remove": 3310037
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 11591322,
+        "insert": 7343784,
+        "remove": 4030130
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10403511,
+        "insert": 5967239,
+        "remove": 4590002
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 7526827,
+        "insert": 3917829,
+        "remove": 3583982
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5030219,
+        "insert": 5502635,
+        "remove": 3459628
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13665618,
+        "insert": 5306156,
+        "remove": 3585956
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5603365,
+        "insert": 23177805,
+        "remove": 4036813
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 23201399,
+        "insert": 22691201,
+        "remove": 4812720
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 56002100,
+        "insert": 13079057,
+        "remove": 8357298
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 27587748,
+        "insert": 8753111,
+        "remove": 7225662
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6821052,
+        "insert": 7499607,
+        "remove": 2656039
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 39605812,
+        "insert": 20594323,
+        "remove": 6992654
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12090330,
+        "insert": 8465030,
+        "remove": 3836105
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 59751683,
+        "insert": 74890298,
+        "remove": 9922999
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 26528940,
+        "insert": 26549960,
+        "remove": 4659692
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 50972964,
+        "insert": 21887993,
+        "remove": 21718695
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10354870,
+        "insert": 12835569,
+        "remove": 4581967
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2374731,
+        "insert": 1147385,
+        "remove": 753275
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7803347,
+        "insert": 4846433,
+        "remove": 1370203
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2829815,
+        "insert": 2763641,
+        "remove": 1093013
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7860184,
+        "insert": 4879986,
+        "remove": 1718838
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2631693,
+        "insert": 1337181,
+        "remove": 1333826
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2527017,
+        "insert": 1769454,
+        "remove": 935767
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 6223469,
+        "insert": 2940894,
+        "remove": 1110566
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2761207,
+        "insert": 3767316,
+        "remove": 3495526
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 4789697,
+        "insert": 3250385,
+        "remove": 2030334
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7765175,
+        "insert": 42142997,
+        "remove": 3491318
+      }
+    },
+    {
+      "round": 7,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 7499407,
+        "insert": 2311312,
+        "remove": 4012426
+      }
+    },
+    {
+      "round": 7,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4544226,
+        "insert": 2638796,
+        "remove": 3146310
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 19955583,
+        "insert": 21333110,
+        "remove": 7452058
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15372073,
+        "insert": 27718163,
+        "remove": 6253065
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 21819484,
+        "insert": 8663081,
+        "remove": 6949483
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6485703,
+        "insert": 25271708,
+        "remove": 3299888
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13800121,
+        "insert": 6708701,
+        "remove": 4047883
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10408229,
+        "insert": 5610989,
+        "remove": 2974858
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 59878770,
+        "insert": 71886384,
+        "remove": 8471471
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 21763598,
+        "insert": 39598698,
+        "remove": 10320425
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 38914352,
+        "insert": 23154421,
+        "remove": 22860438
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 16369106,
+        "insert": 58987426,
+        "remove": 5905763
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 32705621,
+        "insert": 14584303,
+        "remove": 10448675
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9326057,
+        "insert": 6396464,
+        "remove": 10108407
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 3666938,
+        "insert": 2389669,
+        "remove": 2090757
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5793853,
+        "insert": 3009563,
+        "remove": 6778302
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2366595,
+        "insert": 1360215,
+        "remove": 1370334
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2350104,
+        "insert": 1668424,
+        "remove": 2853009
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2174955,
+        "insert": 855286,
+        "remove": 588045
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4619978,
+        "insert": 4894714,
+        "remove": 2515816
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 7789702,
+        "insert": 3303866,
+        "remove": 1923063
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 22475656,
+        "insert": 13765556,
+        "remove": 13565771
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4469395,
+        "insert": 3154806,
+        "remove": 1844936
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2967214,
+        "insert": 3960930,
+        "remove": 7402484
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3563123,
+        "insert": 1335067,
+        "remove": 1078085
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3307763,
+        "insert": 2655368,
+        "remove": 1592080
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 9840814,
+        "insert": 9585174,
+        "remove": 3973754
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6610686,
+        "insert": 5816084,
+        "remove": 4742949
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 8334134,
+        "insert": 3858388,
+        "remove": 4150065
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4302852,
+        "insert": 2143086,
+        "remove": 3286824
+      }
+    },
+    {
+      "round": 8,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 7830037,
+        "insert": 2659225,
+        "remove": 2140109
+      }
+    },
+    {
+      "round": 8,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4628644,
+        "insert": 9327510,
+        "remove": 1901832
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 53430788,
+        "insert": 24207028,
+        "remove": 21680873
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 18238687,
+        "insert": 16010963,
+        "remove": 9745576
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 28529256,
+        "insert": 14274692,
+        "remove": 7628909
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7596028,
+        "insert": 16108847,
+        "remove": 2253032
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 64217448,
+        "insert": 72347379,
+        "remove": 9198237
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 22317238,
+        "insert": 17787760,
+        "remove": 4576517
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2341017,
+        "insert": 1642275,
+        "remove": 1281727
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3072622,
+        "insert": 1992442,
+        "remove": 1084366
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2206855,
+        "insert": 1098253,
+        "remove": 642847
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6592954,
+        "insert": 2031125,
+        "remove": 839727
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2742310,
+        "insert": 1558257,
+        "remove": 918245
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6974841,
+        "insert": 2248333,
+        "remove": 1414327
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4963624,
+        "insert": 1865103,
+        "remove": 1634911
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3055009,
+        "insert": 2407873,
+        "remove": 1668194
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3797342,
+        "insert": 1479599,
+        "remove": 1138849
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 18426460,
+        "insert": 5653309,
+        "remove": 5330372
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 4657789,
+        "insert": 3488823,
+        "remove": 1380302
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11221347,
+        "insert": 3536252,
+        "remove": 2283970
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 7484758,
+        "insert": 4104440,
+        "remove": 3924391
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5551617,
+        "insert": 4948384,
+        "remove": 4052833
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 7816722,
+        "insert": 2336208,
+        "remove": 1860444
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9464046,
+        "insert": 3250455,
+        "remove": 11393671
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 10942022,
+        "insert": 9937526,
+        "remove": 2524471
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7076943,
+        "insert": 5554604,
+        "remove": 5371239
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 16717050,
+        "insert": 9246518,
+        "remove": 7958167
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15213676,
+        "insert": 12250981,
+        "remove": 3706952
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 21167889,
+        "insert": 12509386,
+        "remove": 5297991
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6027330,
+        "insert": 5711347,
+        "remove": 1046786
+      }
+    },
+    {
+      "round": 9,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 24021920,
+        "insert": 23502053,
+        "remove": 4339120
+      }
+    },
+    {
+      "round": 9,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12218640,
+        "insert": 12577283,
+        "remove": 9078783
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2169765,
+        "insert": 912124,
+        "remove": 589678
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2911499,
+        "insert": 1976873,
+        "remove": 806134
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2601216,
+        "insert": 1662242,
+        "remove": 1798378
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5426172,
+        "insert": 2382175,
+        "remove": 3289509
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2180605,
+        "insert": 1049682,
+        "remove": 1085218
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2303116,
+        "insert": 1157925,
+        "remove": 768965
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3043767,
+        "insert": 1163675,
+        "remove": 1056074
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5231646,
+        "insert": 2225861,
+        "remove": 1725160
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 6744478,
+        "insert": 3616352,
+        "remove": 1534733
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15383945,
+        "insert": 9167258,
+        "remove": 4577668
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4819964,
+        "insert": 1772439,
+        "remove": 1480581
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4600531,
+        "insert": 1237785,
+        "remove": 2589564
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6449674,
+        "insert": 3024992,
+        "remove": 2033800
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7004566,
+        "insert": 6177763,
+        "remove": 4757435
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 14767788,
+        "insert": 7569779,
+        "remove": 2970519
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6343335,
+        "insert": 6726163,
+        "remove": 5209675
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 8070779,
+        "insert": 3582619,
+        "remove": 6158027
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4113636,
+        "insert": 2571530,
+        "remove": 3765633
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 12487284,
+        "insert": 6623090,
+        "remove": 3821197
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5181372,
+        "insert": 9407991,
+        "remove": 1318026
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 20143164,
+        "insert": 25084846,
+        "remove": 6119294
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 17989599,
+        "insert": 15418570,
+        "remove": 3766574
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 17945556,
+        "insert": 9442827,
+        "remove": 7980109
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8839412,
+        "insert": 10317098,
+        "remove": 3816529
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 29639801,
+        "insert": 13576720,
+        "remove": 7347671
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8919483,
+        "insert": 5231737,
+        "remove": 2774071
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 54813685,
+        "insert": 68409060,
+        "remove": 8263942
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 49873936,
+        "insert": 16297922,
+        "remove": 6856899
+      }
+    },
+    {
+      "round": 10,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 32979624,
+        "insert": 18200986,
+        "remove": 18896001
+      }
+    },
+    {
+      "round": 10,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10182405,
+        "insert": 12312306,
+        "remove": 5806156
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 4788454,
+        "insert": 5663788,
+        "remove": 1568176
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6997563,
+        "insert": 5724101,
+        "remove": 3071689
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4413099,
+        "insert": 2275223,
+        "remove": 2535422
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2446025,
+        "insert": 1681669,
+        "remove": 9800749
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 4118455,
+        "insert": 14552713,
+        "remove": 992885
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8498212,
+        "insert": 2121825,
+        "remove": 1553679
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 9925763,
+        "insert": 6765989,
+        "remove": 2271767
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7600596,
+        "insert": 10016624,
+        "remove": 5206570
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 7475070,
+        "insert": 3570056,
+        "remove": 3779960
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4208615,
+        "insert": 4670402,
+        "remove": 3189039
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 5822045,
+        "insert": 2198890,
+        "remove": 4301159
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4083139,
+        "insert": 4464085,
+        "remove": 5442072
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 25244155,
+        "insert": 25692587,
+        "remove": 5712840
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10403461,
+        "insert": 9767135,
+        "remove": 5456869
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 22551608,
+        "insert": 9532815,
+        "remove": 6898547
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11831492,
+        "insert": 4707132,
+        "remove": 2732352
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13010307,
+        "insert": 7457267,
+        "remove": 3251087
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8845243,
+        "insert": 5698574,
+        "remove": 4224024
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 54270333,
+        "insert": 67290839,
+        "remove": 8908162
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 19068194,
+        "insert": 22493639,
+        "remove": 6375805
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 30581049,
+        "insert": 17973078,
+        "remove": 15563312
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9210670,
+        "insert": 11684126,
+        "remove": 3484645
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 24277980,
+        "insert": 10086976,
+        "remove": 7028721
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9797603,
+        "insert": 7755717,
+        "remove": 3151158
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2652842,
+        "insert": 2018110,
+        "remove": 1034764
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7834686,
+        "insert": 3529369,
+        "remove": 2484907
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2097169,
+        "insert": 1001962,
+        "remove": 983157
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3409374,
+        "insert": 1216064,
+        "remove": 756832
+      }
+    },
+    {
+      "round": 11,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2309297,
+        "insert": 3140419,
+        "remove": 585410
+      }
+    },
+    {
+      "round": 11,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3060839,
+        "insert": 2147925,
+        "remove": 811093
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 8181357,
+        "insert": 3242180,
+        "remove": 3599981
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5273034,
+        "insert": 5537971,
+        "remove": 11839217
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 8571119,
+        "insert": 2369200,
+        "remove": 4876739
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3997518,
+        "insert": 4549926,
+        "remove": 3229816
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 13421359,
+        "insert": 7927099,
+        "remove": 2535953
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5861720,
+        "insert": 12760117,
+        "remove": 6154961
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 16802710,
+        "insert": 8882734,
+        "remove": 7084676
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7913093,
+        "insert": 7298248,
+        "remove": 9046893
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 11577776,
+        "insert": 4797861,
+        "remove": 2953146
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8526796,
+        "insert": 4510151,
+        "remove": 1307405
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 29799020,
+        "insert": 25877805,
+        "remove": 6651153
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 19223135,
+        "insert": 8689250,
+        "remove": 4002517
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 30310821,
+        "insert": 17354355,
+        "remove": 17819609
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 26424672,
+        "insert": 9121542,
+        "remove": 2491149
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 30946505,
+        "insert": 12997904,
+        "remove": 5093807
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11186881,
+        "insert": 5284506,
+        "remove": 5269667
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 58812394,
+        "insert": 79595869,
+        "remove": 11776248
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15065176,
+        "insert": 16361982,
+        "remove": 5163939
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 5207301,
+        "insert": 1226533,
+        "remove": 1196768
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2825467,
+        "insert": 4777303,
+        "remove": 1370214
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 4108126,
+        "insert": 1112029,
+        "remove": 782660
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11435839,
+        "insert": 3503721,
+        "remove": 1145121
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2621163,
+        "insert": 1734167,
+        "remove": 1074528
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7730951,
+        "insert": 2779701,
+        "remove": 1736351
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 9629476,
+        "insert": 2069417,
+        "remove": 1662923
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10491826,
+        "insert": 4530830,
+        "remove": 9097778
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3744463,
+        "insert": 1426921,
+        "remove": 1641143
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4367363,
+        "insert": 5581854,
+        "remove": 4428487
+      }
+    },
+    {
+      "round": 12,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 6991902,
+        "insert": 3478083,
+        "remove": 1550622
+      }
+    },
+    {
+      "round": 12,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 33522183,
+        "insert": 4161487,
+        "remove": 2454981
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13646071,
+        "insert": 6292529,
+        "remove": 3501136
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8123086,
+        "insert": 2861664,
+        "remove": 1832632
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 20718043,
+        "insert": 26738110,
+        "remove": 4757786
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10297360,
+        "insert": 9289428,
+        "remove": 21665463
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 28450346,
+        "insert": 8385550,
+        "remove": 6350899
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10707741,
+        "insert": 7434033,
+        "remove": 3563634
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 26659502,
+        "insert": 12840928,
+        "remove": 9999602
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9285170,
+        "insert": 10370118,
+        "remove": 3010595
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 71125139,
+        "insert": 69511257,
+        "remove": 9555928
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10861310,
+        "insert": 22541077,
+        "remove": 4682595
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 39729120,
+        "insert": 20183369,
+        "remove": 20133675
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15676664,
+        "insert": 9524569,
+        "remove": 4517164
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 4006165,
+        "insert": 1242584,
+        "remove": 715344
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3168631,
+        "insert": 3352657,
+        "remove": 1398858
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 3032316,
+        "insert": 2004164,
+        "remove": 1059250
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5985342,
+        "insert": 5830641,
+        "remove": 6980521
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 4780819,
+        "insert": 1394158,
+        "remove": 1158155
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9650826,
+        "insert": 12192701,
+        "remove": 16339679
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3717492,
+        "insert": 1539602,
+        "remove": 1170018
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3061670,
+        "insert": 2140431,
+        "remove": 2254474
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 6960554,
+        "insert": 4818891,
+        "remove": 1616385
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5371679,
+        "insert": 4098317,
+        "remove": 2794128
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 5210026,
+        "insert": 2160457,
+        "remove": 1714220
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3106374,
+        "insert": 3580014,
+        "remove": 9310908
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 9149655,
+        "insert": 2540712,
+        "remove": 2105725
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5136808,
+        "insert": 13652723,
+        "remove": 2986249
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 12674095,
+        "insert": 8184101,
+        "remove": 2349202
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8594232,
+        "insert": 8528930,
+        "remove": 5247315
+      }
+    },
+    {
+      "round": 13,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 9679440,
+        "insert": 4180662,
+        "remove": 4321407
+      }
+    },
+    {
+      "round": 13,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5572366,
+        "insert": 2852237,
+        "remove": 4114187
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 59064085,
+        "insert": 67752374,
+        "remove": 10226367
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14693577,
+        "insert": 11421201,
+        "remove": 4482890
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 35060802,
+        "insert": 18200785,
+        "remove": 19368668
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6271659,
+        "insert": 6046928,
+        "remove": 8160177
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 31472392,
+        "insert": 11995460,
+        "remove": 7700333
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 18556864,
+        "insert": 7134050,
+        "remove": 3941363
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2998372,
+        "insert": 1920386,
+        "remove": 1649198
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4909190,
+        "insert": 10326275,
+        "remove": 1778069
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2409606,
+        "insert": 1090438,
+        "remove": 1390352
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4624466,
+        "insert": 5215796,
+        "remove": 20124408
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 3922177,
+        "insert": 1062976,
+        "remove": 836772
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5026902,
+        "insert": 3728743,
+        "remove": 1990458
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 7273911,
+        "insert": 3613217,
+        "remove": 1685476
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10808561,
+        "insert": 5723420,
+        "remove": 2484246
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 6262402,
+        "insert": 2185354,
+        "remove": 2078283
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2779751,
+        "insert": 1993864,
+        "remove": 3390618
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3639676,
+        "insert": 1571221,
+        "remove": 1233016
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6615094,
+        "insert": 3402911,
+        "remove": 1680266
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 11896243,
+        "insert": 7988374,
+        "remove": 2696695
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6443282,
+        "insert": 6645091,
+        "remove": 5538843
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 7981601,
+        "insert": 4084381,
+        "remove": 5471556
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8544107,
+        "insert": 4149313,
+        "remove": 3984013
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6798759,
+        "insert": 2481892,
+        "remove": 2096568
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9366141,
+        "insert": 7437890,
+        "remove": 2477874
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 21306658,
+        "insert": 19535531,
+        "remove": 4781050
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 17485381,
+        "insert": 19066992,
+        "remove": 4553602
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 23256090,
+        "insert": 10653039,
+        "remove": 6625163
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8684782,
+        "insert": 12778701,
+        "remove": 3827649
+      }
+    },
+    {
+      "round": 14,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 11875404,
+        "insert": 4982688,
+        "remove": 3826227
+      }
+    },
+    {
+      "round": 14,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7442859,
+        "insert": 3628746,
+        "remove": 1416952
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2291865,
+        "insert": 1193181,
+        "remove": 1132197
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3427338,
+        "insert": 2895468,
+        "remove": 1287799
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2168313,
+        "insert": 941738,
+        "remove": 659309
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3119108,
+        "insert": 1957757,
+        "remove": 745500
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 3034810,
+        "insert": 1839905,
+        "remove": 911983
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8291994,
+        "insert": 3387793,
+        "remove": 1881875
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4727129,
+        "insert": 3541952,
+        "remove": 2138146
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5322677,
+        "insert": 3845352,
+        "remove": 9265432
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3643653,
+        "insert": 1726403,
+        "remove": 1179365
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3026073,
+        "insert": 1637475,
+        "remove": 1370605
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 5874674,
+        "insert": 3509742,
+        "remove": 1706305
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6272601,
+        "insert": 7012421,
+        "remove": 5457200
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 7908324,
+        "insert": 3952634,
+        "remove": 3908881
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5878340,
+        "insert": 1970882,
+        "remove": 5404611
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 11589057,
+        "insert": 2585707,
+        "remove": 2165757
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3386901,
+        "insert": 3334844,
+        "remove": 1746080
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 10111111,
+        "insert": 8016296,
+        "remove": 2234967
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 13388486,
+        "insert": 26404753,
+        "remove": 5345239
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 17733317,
+        "insert": 8616764,
+        "remove": 6462938
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7170077,
+        "insert": 5155764,
+        "remove": 2983423
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13678231,
+        "insert": 6108844,
+        "remove": 3823602
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4976356,
+        "insert": 7922891,
+        "remove": 1930886
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 30633345,
+        "insert": 18953659,
+        "remove": 4364147
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9175023,
+        "insert": 10822297,
+        "remove": 7596668
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 41067573,
+        "insert": 22836521,
+        "remove": 22035276
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9517756,
+        "insert": 4876999,
+        "remove": 5754548
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 29896301,
+        "insert": 8364009,
+        "remove": 7008413
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7794179,
+        "insert": 6562235,
+        "remove": 3308423
+      }
+    },
+    {
+      "round": 15,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 55280727,
+        "insert": 71352593,
+        "remove": 9815175
+      }
+    },
+    {
+      "round": 15,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 48239914,
+        "insert": 20953063,
+        "remove": 4199036
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3412169,
+        "insert": 1500579,
+        "remove": 3037014
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4599890,
+        "insert": 11239519,
+        "remove": 7147675
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 4736717,
+        "insert": 2957786,
+        "remove": 1550091
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5020850,
+        "insert": 3503500,
+        "remove": 1926338
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4273978,
+        "insert": 1714781,
+        "remove": 1597561
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12288890,
+        "insert": 7330388,
+        "remove": 2170396
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6874411,
+        "insert": 3068253,
+        "remove": 2151862
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3594761,
+        "insert": 13206955,
+        "remove": 2666027
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 14674231,
+        "insert": 7724508,
+        "remove": 3626411
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11197541,
+        "insert": 24184633,
+        "remove": 2945192
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 11412255,
+        "insert": 5185649,
+        "remove": 4240174
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3323573,
+        "insert": 6588484,
+        "remove": 3668561
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 14083161,
+        "insert": 4940339,
+        "remove": 3020813
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9182416,
+        "insert": 3845092,
+        "remove": 2494034
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 19087930,
+        "insert": 21988048,
+        "remove": 5410763
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10156035,
+        "insert": 18533850,
+        "remove": 7059098
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 19689470,
+        "insert": 8934751,
+        "remove": 6872999
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4161646,
+        "insert": 3872202,
+        "remove": 2548085
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 29649407,
+        "insert": 12625794,
+        "remove": 7816642
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 37534066,
+        "insert": 5281150,
+        "remove": 3623796
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 48738219,
+        "insert": 71074200,
+        "remove": 9518748
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 30954217,
+        "insert": 17834556,
+        "remove": 5415632
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 33410210,
+        "insert": 21477919,
+        "remove": 18050111
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7887804,
+        "insert": 7083454,
+        "remove": 2492852
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 1820820,
+        "insert": 850658,
+        "remove": 572986
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2585355,
+        "insert": 2052545,
+        "remove": 1063948
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2560479,
+        "insert": 1679946,
+        "remove": 1126206
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6654458,
+        "insert": 2864860,
+        "remove": 2090235
+      }
+    },
+    {
+      "round": 16,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2414836,
+        "insert": 1208139,
+        "remove": 1206456
+      }
+    },
+    {
+      "round": 16,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2318074,
+        "insert": 7527608,
+        "remove": 1311182
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 10065915,
+        "insert": 8050600,
+        "remove": 3001046
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5700817,
+        "insert": 4353587,
+        "remove": 6773011
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 8456854,
+        "insert": 4141168,
+        "remove": 3863727
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2497180,
+        "insert": 4862532,
+        "remove": 2581729
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 7641271,
+        "insert": 2488384,
+        "remove": 2299449
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4505863,
+        "insert": 28908736,
+        "remove": 2618268
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 20864827,
+        "insert": 21679297,
+        "remove": 4461219
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9707813,
+        "insert": 12699883,
+        "remove": 4999540
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 16277502,
+        "insert": 7968777,
+        "remove": 6983777
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6793028,
+        "insert": 4618735,
+        "remove": 3999692
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 12561702,
+        "insert": 6272331,
+        "remove": 3908601
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 17775947,
+        "insert": 4912437,
+        "remove": 1546775
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 53166576,
+        "insert": 78238274,
+        "remove": 9676354
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14089933,
+        "insert": 45677610,
+        "remove": 11183735
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 54867981,
+        "insert": 21817627,
+        "remove": 20580574
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12288901,
+        "insert": 24817952,
+        "remove": 6626916
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 28566553,
+        "insert": 12410599,
+        "remove": 9314935
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9508689,
+        "insert": 7546744,
+        "remove": 3362375
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 3681244,
+        "insert": 1854623,
+        "remove": 1261920
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5739509,
+        "insert": 3456191,
+        "remove": 1775054
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 3418560,
+        "insert": 1351668,
+        "remove": 1279423
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4760912,
+        "insert": 1508814,
+        "remove": 1114142
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2186577,
+        "insert": 1140873,
+        "remove": 748566
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5549122,
+        "insert": 2779170,
+        "remove": 1083646
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 8735907,
+        "insert": 3377904,
+        "remove": 1601848
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6722386,
+        "insert": 9176515,
+        "remove": 2588732
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 7872847,
+        "insert": 1912031,
+        "remove": 1935015
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4197424,
+        "insert": 1634069,
+        "remove": 1062375
+      }
+    },
+    {
+      "round": 17,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3722842,
+        "insert": 1460342,
+        "remove": 1119563
+      }
+    },
+    {
+      "round": 17,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4596223,
+        "insert": 7617196,
+        "remove": 1214030
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 17205875,
+        "insert": 9360049,
+        "remove": 7461504
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5948783,
+        "insert": 40044490,
+        "remove": 5881176
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13394807,
+        "insert": 6228599,
+        "remove": 3795558
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 17585648,
+        "insert": 6250600,
+        "remove": 2212195
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 19591876,
+        "insert": 20264219,
+        "remove": 4515040
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 47924249,
+        "insert": 12954210,
+        "remove": 5393610
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 35492139,
+        "insert": 18348050,
+        "remove": 18392193
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14649555,
+        "insert": 12664576,
+        "remove": 5482857
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 28588003,
+        "insert": 21089719,
+        "remove": 7370332
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12750107,
+        "insert": 45889077,
+        "remove": 3367435
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 59384092,
+        "insert": 82417192,
+        "remove": 10124145
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 15335362,
+        "insert": 15832536,
+        "remove": 3334442
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2230049,
+        "insert": 1112370,
+        "remove": 1146133
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2579074,
+        "insert": 1654518,
+        "remove": 1065151
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2053066,
+        "insert": 872208,
+        "remove": 593475
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2844924,
+        "insert": 2945533,
+        "remove": 1679454
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 5138591,
+        "insert": 2097720,
+        "remove": 1144509
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5813779,
+        "insert": 2581939,
+        "remove": 5564962
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 5567878,
+        "insert": 2539479,
+        "remove": 1896482
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4113425,
+        "insert": 1682901,
+        "remove": 6593885
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3289238,
+        "insert": 1346399,
+        "remove": 1039472
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3170275,
+        "insert": 2340255,
+        "remove": 1505328
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 5951026,
+        "insert": 3912538,
+        "remove": 1746540
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5935789,
+        "insert": 3188759,
+        "remove": 2198269
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 15466959,
+        "insert": 3693917,
+        "remove": 3811037
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7119262,
+        "insert": 5164810,
+        "remove": 3682456
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6980240,
+        "insert": 2486761,
+        "remove": 2070228
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6195746,
+        "insert": 4755011,
+        "remove": 3683458
+      }
+    },
+    {
+      "round": 18,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 9484032,
+        "insert": 7177510,
+        "remove": 4085724
+      }
+    },
+    {
+      "round": 18,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 13306171,
+        "insert": 6415169,
+        "remove": 5133983
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 33445275,
+        "insert": 12658664,
+        "remove": 7274803
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6485411,
+        "insert": 5492215,
+        "remove": 2835476
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 55614592,
+        "insert": 75649090,
+        "remove": 11228018
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11307026,
+        "insert": 13088041,
+        "remove": 3828821
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 56036685,
+        "insert": 20659311,
+        "remove": 22019535
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 30612985,
+        "insert": 6182902,
+        "remove": 4533515
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 1635972,
+        "insert": 796235,
+        "remove": 655401
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2946434,
+        "insert": 3519019,
+        "remove": 1740278
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2299699,
+        "insert": 1479168,
+        "remove": 908125
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 4736105,
+        "insert": 2653794,
+        "remove": 4673537
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 5072888,
+        "insert": 1367619,
+        "remove": 1251029
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 1893736,
+        "insert": 1108171,
+        "remove": 685077
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3343189,
+        "insert": 1344014,
+        "remove": 885654
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3438398,
+        "insert": 3312011,
+        "remove": 1927029
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 4979091,
+        "insert": 3584543,
+        "remove": 1487814
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9330464,
+        "insert": 3744011,
+        "remove": 2233044
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 4765009,
+        "insert": 2118719,
+        "remove": 2030794
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5736704,
+        "insert": 4427015,
+        "remove": 9515721
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 6939904,
+        "insert": 2311712,
+        "remove": 2199401
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3886970,
+        "insert": 4578108,
+        "remove": 2232223
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 10388020,
+        "insert": 9009241,
+        "remove": 2534339
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5223380,
+        "insert": 11444655,
+        "remove": 4303382
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 6803688,
+        "insert": 3184381,
+        "remove": 3366022
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3055128,
+        "insert": 6732575,
+        "remove": 1807946
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 11847270,
+        "insert": 5709333,
+        "remove": 3550929
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7271978,
+        "insert": 8996367,
+        "remove": 2005627
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 20248570,
+        "insert": 19837608,
+        "remove": 4102615
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10768936,
+        "insert": 10466137,
+        "remove": 4647950
+      }
+    },
+    {
+      "round": 19,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 13045562,
+        "insert": 7578824,
+        "remove": 5848183
+      }
+    },
+    {
+      "round": 19,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 13093722,
+        "insert": 2797965,
+        "remove": 2523179
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 3247981,
+        "insert": 1973567,
+        "remove": 1235741
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 18212205,
+        "insert": 15057550,
+        "remove": 2412040
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 2617426,
+        "insert": 1464681,
+        "remove": 1245810
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2676927,
+        "insert": 3118777,
+        "remove": 1440235
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2207676,
+        "insert": 2588702,
+        "remove": 1760777
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10545596,
+        "insert": 2597018,
+        "remove": 850507
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 4245845,
+        "insert": 3044478,
+        "remove": 1448861
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 11161143,
+        "insert": 5163237,
+        "remove": 2247561
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 3847837,
+        "insert": 1825188,
+        "remove": 1500588
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9843978,
+        "insert": 13899405,
+        "remove": 3296572
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3429661,
+        "insert": 1444242,
+        "remove": 1107801
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3390447,
+        "insert": 2568925,
+        "remove": 1748875
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 9777514,
+        "insert": 8005916,
+        "remove": 2463837
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7227745,
+        "insert": 4765590,
+        "remove": 6291386
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 6820550,
+        "insert": 3345073,
+        "remove": 3404775
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6096510,
+        "insert": 5203904,
+        "remove": 4970575
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 8364549,
+        "insert": 2731910,
+        "remove": 1749035
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5737977,
+        "insert": 31564953,
+        "remove": 9847715
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 24516826,
+        "insert": 21324340,
+        "remove": 5201689
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12103893,
+        "insert": 12052556,
+        "remove": 3024690
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 15064824,
+        "insert": 7394868,
+        "remove": 6121067
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9387271,
+        "insert": 20058523,
+        "remove": 4381699
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 13118438,
+        "insert": 6399950,
+        "remove": 3876761
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9770350,
+        "insert": 16198343,
+        "remove": 1842480
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 53061907,
+        "insert": 73114318,
+        "remove": 10127251
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10352974,
+        "insert": 12926488,
+        "remove": 9605400
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 35641810,
+        "insert": 19960128,
+        "remove": 17790673
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 7644036,
+        "insert": 15245523,
+        "remove": 6678793
+      }
+    },
+    {
+      "round": 20,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 31429639,
+        "insert": 13293427,
+        "remove": 7830637
+      }
+    },
+    {
+      "round": 20,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 10845750,
+        "insert": 6533531,
+        "remove": 6051606
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "preact",
+      "size": 128,
+      "ns": {
+        "mount": 6113171,
+        "insert": 2187348,
+        "remove": 1736832
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 3175975,
+        "insert": 1768792,
+        "remove": 2216453
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "vue",
+      "size": 128,
+      "ns": {
+        "mount": 3532745,
+        "insert": 1585809,
+        "remove": 1124181
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9866160,
+        "insert": 2766777,
+        "remove": 2932437
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "react",
+      "size": 128,
+      "ns": {
+        "mount": 5970293,
+        "insert": 3515903,
+        "remove": 2924733
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 128,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9210719,
+        "insert": 6418064,
+        "remove": 4215638
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "preact",
+      "size": 256,
+      "ns": {
+        "mount": 17728386,
+        "insert": 3971819,
+        "remove": 4678838
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5702971,
+        "insert": 10096262,
+        "remove": 7206805
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "vue",
+      "size": 256,
+      "ns": {
+        "mount": 9323250,
+        "insert": 2514883,
+        "remove": 2709438
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5173226,
+        "insert": 2521435,
+        "remove": 2484125
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "react",
+      "size": 256,
+      "ns": {
+        "mount": 11602571,
+        "insert": 8963194,
+        "remove": 2597438
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 256,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 8838109,
+        "insert": 33749285,
+        "remove": 8949829
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "preact",
+      "size": 512,
+      "ns": {
+        "mount": 16670409,
+        "insert": 8954778,
+        "remove": 7627536
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 9048985,
+        "insert": 4541901,
+        "remove": 6620685
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "vue",
+      "size": 512,
+      "ns": {
+        "mount": 12187479,
+        "insert": 6381274,
+        "remove": 4091304
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 12244246,
+        "insert": 4989320,
+        "remove": 2690543
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "react",
+      "size": 512,
+      "ns": {
+        "mount": 23013783,
+        "insert": 27628830,
+        "remove": 5708591
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 512,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 16410160,
+        "insert": 16259858,
+        "remove": 9385027
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "preact",
+      "size": 1024,
+      "ns": {
+        "mount": 43957618,
+        "insert": 20363495,
+        "remove": 26641686
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6918303,
+        "insert": 15400985,
+        "remove": 3330836
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "vue",
+      "size": 1024,
+      "ns": {
+        "mount": 30328430,
+        "insert": 16930046,
+        "remove": 6641323
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14713353,
+        "insert": 10773915,
+        "remove": 2274993
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "react",
+      "size": 1024,
+      "ns": {
+        "mount": 52826274,
+        "insert": 76688119,
+        "remove": 10558109
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 1024,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 14246527,
+        "insert": 18633536,
+        "remove": 3447585
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "preact",
+      "size": 64,
+      "ns": {
+        "mount": 1696296,
+        "insert": 1075090,
+        "remove": 1005849
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "preact",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 6955253,
+        "insert": 7996038,
+        "remove": 1685045
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "vue",
+      "size": 64,
+      "ns": {
+        "mount": 2663783,
+        "insert": 1348643,
+        "remove": 731744
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "vue",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 2769151,
+        "insert": 4242328,
+        "remove": 1123901
+      }
+    },
+    {
+      "round": 21,
+      "engine": "after",
+      "framework": "react",
+      "size": 64,
+      "ns": {
+        "mount": 2623367,
+        "insert": 1846357,
+        "remove": 987955
+      }
+    },
+    {
+      "round": 21,
+      "engine": "chromium",
+      "framework": "react",
+      "size": 64,
+      "version": "145.0.7632.6",
+      "ns": {
+        "mount": 5158148,
+        "insert": 4996625,
+        "remove": 2270955
+      }
+    }
+  ]
+}
