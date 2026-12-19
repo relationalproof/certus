@@ -16,7 +16,7 @@ BOOT = client.ROOT / "js/dom.js"
 NETWORK_BOOT = client.ROOT / "js/network.js"
 MAX_SOURCE = 256 * 1024
 MAX_FRAME = 1024 * 1024
-ARITY = {"create": 1, "create-text": 1, "tag": 1, "children": 1,
+ARITY = {"create": 1, "create-text": 1, "tag": 1, "children": 1, "first-element": 1, "next-element": 1,
          "connected": 1, "lookup": 1, "parent": 1, "text": 1, "attr": 2, "set-text": 2, "set-attr": 3, "remove-attr": 2}
 
 
@@ -123,7 +123,7 @@ class Bridge:
             return list(struct.iter_unpack("<QB", raw))
         if op == "connected":
             return bool(present)
-        if op == "parent":
+        if op in ("parent", "first-element", "next-element"):
             return present
         if op == "attr" and not present:
             return None

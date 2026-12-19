@@ -253,3 +253,28 @@ class DomEdits(unittest.TestCase):
                 throw Error('rollback')""")
         self.assertIsNone(self.js("document.querySelector('div')"))
         self.assertNotIn('hidden', self.op(SNAP)['markdown'])
+
+    def test_element_navigation_skips_text_and_descendants(self):
+        self.op(load('<main>head<p><b>nested</b></p>between<a>end</a></main><aside></aside>'))
+        self.assertEqual(self.js("""const main=document.querySelector('main'), p=main.firstElementChild;
+            const a=p.nextElementSibling;
+            [p.localName,a.localName,a.nextElementSibling,p.firstElementChild.localName,
+             a.firstElementChild,p.firstElementChild.nextElementSibling]"""),
+                         ['p','a',None,'b',None,None])
+        self.assertTrue(self.js("""main.insertBefore(a,p);
+            main.firstElementChild===a && a.nextElementSibling===p"""))
+
+    def test_single_node_navigation_across_snapshot_limit(self):
+        self.op(load('<main></main>'))
+        self.assertTrue(self.js("""const box=document.createElement('ul');
+            for(let i=0;i<1025;i++){
+              const li=document.createElement('li'); li.textContent=i; box.appendChild(li);
+            }
+            document.querySelector('main').appendChild(box);
+            const tail=box.lastChild;
+            box.firstElementChild===box.firstChild &&
+              tail.previousSibling.nextElementSibling===tail && tail.textContent==='1024'"""))
+        with self.assertRaisesRegex(client.CertusError, 'too-many-children'):
+            self.js("box.childNodes.length")
+        with self.assertRaisesRegex(client.CertusError, 'too-many-matches'):
+            self.js("document.querySelectorAll('li').length")

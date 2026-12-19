@@ -120,8 +120,7 @@
     const next = childLists.get(parent);
     if (next === null) childLists.delete(parent);
     if (next) {
-      if (next.length >= 1024) childLists.delete(parent);
-      else if (before) next.splice(next.indexOf(before), 0, child);
+      if (before) next.splice(next.indexOf(before), 0, child);
       else next.push(child);
     }
     // A moved subtree may cross the document boundary at any depth.
@@ -381,7 +380,10 @@
     get ownerDocument() { return document; }
     get parentNode() { return this.parentElement ?? (this.isConnected ? document : null); }
     get childNodes() {
-      if (!childLists.get(this)) {
+      // The public snapshot limit also applies to a locally assembled list.
+      // Single-node navigation can use the existing links without copying it.
+      const known = childLists.get(this);
+      if (!known || known.length > 1024) {
         const children = call("children", this).map(([id, text]) => element(id, text));
         for (const child of children) parents.set(child, this);
         childLists.set(this, children);
@@ -389,11 +391,13 @@
       return childLists.get(this).slice();
     }
     hasChildNodes() { return this.firstChild !== null; }
-    get firstChild() { return this.childNodes[0] ?? null; }
-    get lastChild() { return this.childNodes.at(-1) ?? null; }
+    get firstChild() { return (childLists.get(this) ?? this.childNodes)[0] ?? null; }
+    get lastChild() { return (childLists.get(this) ?? this.childNodes).at(-1) ?? null; }
     #sibling(offset) {
-      const siblings = this.parentElement?.childNodes;
-      return siblings?.[siblings.indexOf(this) + offset] ?? null;
+      const parent = this.parentElement;
+      if (!parent) return null;
+      const siblings = childLists.get(parent) ?? parent.childNodes;
+      return siblings[siblings.indexOf(this) + offset] ?? null;
     }
     get nextSibling() { return this.#sibling(1); }
     get previousSibling() { return this.#sibling(-1); }
@@ -420,6 +424,14 @@
   class Element extends Node {
     get nodeType() { return 1; }
     get nodeValue() { return null; }
+    get firstElementChild() {
+      const id = call("first-element", this);
+      return id ? element(id) : null;
+    }
+    get nextElementSibling() {
+      const id = call("next-element", this);
+      return id ? element(id) : null;
+    }
     get localName() {
       const props = properties(this);
       if (!props.has(null)) props.set(null, call("tag", this).toLowerCase());
