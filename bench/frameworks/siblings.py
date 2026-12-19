@@ -53,9 +53,11 @@ def sample(boot, size):
         if evaluate('__readBridge().calls') or evaluate(MOVE) != 1:
             raise ValueError('unexpected navigation traffic')
         times['edited'] = evaluate('walk(false)')
-        if evaluate('__readBridge().calls') or min(times.values()) <= 0:
-            raise ValueError('invalid walk')
-        if not evaluate("const host = document.querySelectorAll('main > i'); host.length === rows.length && host.every((n,i) => n === rows[i])"):
+        calls = evaluate('__readBridge().calls')
+        if calls or min(times.values()) < 0:
+            raise ValueError(f'invalid walk on {boot} size={size} calls={calls} {times}')
+        if not evaluate("const host = document.querySelectorAll('main > i'); "
+                        "host.length === rows.length && host.every((n,i) => n === rows[i])"):
             raise ValueError('wrong host order')
         return times
 
@@ -79,6 +81,8 @@ def main():
         for i in range(rounds + 1):
             order = ['before', 'after'] if i % 2 else ['after', 'before']
             pair = {name: sample(boots[name], size) for name in order}
+            if any(min(walks.values()) == 0 for walks in pair.values()):
+                raise ValueError(f'no CPU clock advance at size={size}, round={i}, measurements={pair}')
             if i:
                 pairs.append(pair)
         data['cases'].append(dict(rows=size, samples_ns=pairs))
