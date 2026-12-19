@@ -49,7 +49,7 @@ pub fn run(mut budget: u64) -> u8 {
         let mut total = 0usize;
         if staging && matches!(op, "load" | "snapshot" | "click" | "event" | "query") { return 2; }
         if visible > nodes.len() { return 2; }
-        if staging && matches!(op, "append-many" | "build" | "create-text" | "create" | "append" | "replace" | "insert" | "remove" | "set-text" | "set-attr" | "remove-attr") && backup.is_none() {
+        if staging && matches!(op, "append-many" | "edit-many" | "build" | "create-text" | "create" | "append" | "replace" | "insert" | "remove" | "set-text" | "set-attr" | "remove-attr") && backup.is_none() {
             backup = Some((bytes.clone(), nodes.clone(), handles.clone(), visible, last_handle));
         }
         match op {
@@ -86,9 +86,14 @@ pub fn run(mut budget: u64) -> u8 {
                 }
                 backup = None;
             }
-            "append-many" => {
+            "append-many" | "edit-many" => {
                 if !staging { return 2; }
                 let Some(to) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                let removed = if op == "edit-many" {
+                    let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                    if n == 0 { return 2; }
+                    n
+                } else { 0 };
                 let mut group = [0usize; 32];
                 let mut count = 0usize;
                 for item in fields.by_ref() {
@@ -97,8 +102,22 @@ pub fn run(mut budget: u64) -> u8 {
                     group[count] = from;
                     count += 1;
                 }
-                if count == 0 || count > group.len() { return 2; }
-                status = dom::append_many(&bytes, &mut nodes, &mut handles, &mut visible, &mut writes, to, &group[..count]);
+                if count == 0 || count > group.len() || removed > count { return 2; }
+                // Resolve stable handles again after every removal. A later
+                // failure rolls the entire turn back through the same backup.
+                for &from in &group[..removed] {
+                    let Some(target) = dom::resolve(&handles, to) else { status = "detached-element"; break; };
+                    let Some(child) = dom::resolve(&handles, from) else { status = "detached-element"; break; };
+                    let Some(next) = dom::relocate(&bytes, &mut nodes, &mut handles, visible, target, child, false, 0, true) else {
+                        status = "invalid-tree-edit";
+                        break;
+                    };
+                    if target <= visible || child <= visible { writes = writes.saturating_add(1); }
+                    visible = next;
+                }
+                if status == "ok" && removed < count {
+                    status = dom::append_many(&bytes, &mut nodes, &mut handles, &mut visible, &mut writes, to, &group[removed..count]);
+                }
             }
             // The bridge expands up to eight records, each representing at
             // most four elements with a text child and optional attachment.

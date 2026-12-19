@@ -79,9 +79,15 @@ class Bridge:
                 return {**meta, "body": body.decode()}
             except client.CertusError as exc:
                 return {"error": str(exc)}
-        if op == "append-many":
-            if not 2 <= len(args) <= 33 or any(type(n) is not int or not 1 <= n <= 1048576 for n in args):
-                raise client.CertusError("invalid append group")
+        if op in ("append-many", "edit-many"):
+            if op == "edit-many":
+                if len(args) < 3 or type(args[1]) is not int or not 1 <= args[1] <= len(args) - 2:
+                    raise client.CertusError("invalid removal count")
+                handles = [args[0], *args[2:]]
+            else:
+                handles = args
+            if not 2 <= len(handles) <= 33 or any(type(n) is not int or not 1 <= n <= 1048576 for n in handles):
+                raise client.CertusError("invalid edit group")
             self.page.command(" ".join([op, *map(str, args)]))
             return None
         if op in ("append", "replace", "insert", "remove"):
