@@ -86,6 +86,8 @@ In the [JavaScript compatibility benchmark](bench/DYNAMIC.md), Certus matched Ch
 
 In a separate [frontend framework benchmark](bench/FRAMEWORKS.md), Certus went from 0 to **12 of 12** matches with Chromium. Preact, Vue, and React each rendered a counter, handled a click, updated a keyed list, and hydrated matching HTML while preserving the original button and rows. The tests use pinned production bundles and a small offline application.
 
+In the [offline performance benchmark](bench/FRAMEWORK-PERFORMANCE.md), median startup to the first JavaScript result took **60.10 ms in Certus and 163.62 ms in Chromium**. Median process-tree PSS after mounting the counter was **11.14 MiB and 166.38 MiB**, respectively. Chromium mounted eight-row lists faster in all three frameworks. Certus reached its 128-call DOM budget on larger lists.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

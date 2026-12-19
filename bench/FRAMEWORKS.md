@@ -1,6 +1,6 @@
 # Frontend framework compatibility
 
-On December 19, 2026, Certus matched Chromium on **12 of 12** offline scenarios, up from **0 of 12**. Each framework runs the same counter and keyed list using its unmodified production distribution. A match means the observed text, row order, and node identity checks passed. This benchmark measures behavior only.
+On December 19, 2026, Certus matched Chromium on **12 of 12** offline scenarios, up from **0 of 12**. Each framework runs the same counter and keyed list using its unmodified production distribution. A match means the observed text, row order, and node identity checks passed. This benchmark measures behavior only. See the [separate performance measurements](FRAMEWORK-PERFORMANCE.md) for startup, memory, click latency, and list scaling.
 
 | Framework | Initial render | Click update | Keyed list edits | Hydration and click | First run → replay |
 | --- | --- | --- | --- | --- | --- |
