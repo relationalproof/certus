@@ -36,3 +36,41 @@ test('scoring rejects missing checks, lost identity and late exceptions', () => 
   assert.ok(!score(expected, {observations: {...expected, updated: {sameButton:false}}}));
   assert.ok(!score(expected, {observations: expected, failed_at: 'updated', error: 'error'}));
 });
+
+test('the replay keeps the same application, bundles, runners and Chromium observations', () => {
+  const {createHash} = require('node:crypto');
+  const {score} = require('./run.cjs');
+  const baseline = require('./baseline.json');
+  const replay = require('./replay.json');
+  const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  for (const key of ['node', 'chromium', 'playwright', 'versions', 'bundles']) {
+    assert.deepEqual(replay[key], baseline[key], key);
+  }
+  assert.deepEqual(replay.versions, require('./package.json').dependencies);
+  for (const file of Object.values(bundles).flat()) {
+    assert.equal(sha(path.join(__dirname, 'node_modules', file)), replay.bundles[file], file);
+  }
+  for (const file of ['app.cjs', 'run.cjs', 'run.py']) {
+    const key = 'bench/frameworks/' + file;
+    assert.equal(replay.runtime[key], baseline.runtime[key], key);
+    assert.equal(sha(path.join(__dirname, file)), replay.runtime[key], key);
+  }
+  const order = Object.keys(bundles).flatMap(framework => scenarios.map(s => [framework, s]));
+  assert.equal(order.length, 12);
+  for (const report of [baseline, replay]) {
+    assert.deepEqual(report.cases.map(c => [c.framework, c.scenario]), order);
+    for (const row of report.cases) {
+      const steps = plan(row.framework, row.scenario).steps.filter(step => step.expected);
+      assert.deepEqual(row.expected, Object.fromEntries(steps.map(s => [s.name, s.expected])));
+      assert.equal(row.match, score(row.expected, row.actual));
+      assert.equal(row.match, report === replay);
+    }
+  }
+});
+
+for (const {framework, scenario, expected} of require('./replay.json').cases) {
+  test(framework + ' ' + scenario + ' matches recorded Chromium observations', () => {
+    const {certus, program} = require('./run.cjs');
+    assert.deepEqual(certus(program(framework, scenario)), {observations: expected});
+  });
+}

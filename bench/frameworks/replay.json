@@ -1,0 +1,647 @@
+{
+  "utc": "2026-12-19T20:38:17.059Z",
+  "node": "v26.13.1",
+  "chromium": "145.0.7632.6",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "8d96ec2fc2f8c61696871248aa7d8dba0cc7090fc63ad8f52177d0dcb207d809",
+    "bazel-bin/js/certus_js": "b75a85d83a201454ec39bdefd34c7311b8ea58ff55dd2bbfb7e518e969554600",
+    "js/dom.js": "5b8eae446f4244b86478af3b600e587e26ab72bd8432824025a702da5774b5f3",
+    "transport/javascript.py": "f4acf3d259e5336fc0b12464a8dacd3793549f328e34b391c3cf3569b9d3dc02",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.py": "c4ece483de1bd4880345d8e645a4b16e4c66ec2400d7783a0cd2832a67d0ad17",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7"
+  },
+  "cases": [
+    {
+      "framework": "preact",
+      "scenario": "render",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "preact",
+      "scenario": "event",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "updated": {
+          "button": "Count 1",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "updated": {
+            "button": "Count 1",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "preact",
+      "scenario": "list",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "inserted": {
+          "button": "Count 0",
+          "labels": [
+            "B",
+            "C",
+            "A"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "removed": {
+          "button": "Count 0",
+          "labels": [
+            "C",
+            "A"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": null
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "inserted": {
+            "button": "Count 0",
+            "labels": [
+              "B",
+              "C",
+              "A"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "removed": {
+            "button": "Count 0",
+            "labels": [
+              "C",
+              "A"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": null
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "preact",
+      "scenario": "hydration",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "updated": {
+          "button": "Count 1",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "updated": {
+            "button": "Count 1",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "vue",
+      "scenario": "render",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "vue",
+      "scenario": "event",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "updated": {
+          "button": "Count 1",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "updated": {
+            "button": "Count 1",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "vue",
+      "scenario": "list",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "inserted": {
+          "button": "Count 0",
+          "labels": [
+            "B",
+            "C",
+            "A"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "removed": {
+          "button": "Count 0",
+          "labels": [
+            "C",
+            "A"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": null
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "inserted": {
+            "button": "Count 0",
+            "labels": [
+              "B",
+              "C",
+              "A"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "removed": {
+            "button": "Count 0",
+            "labels": [
+              "C",
+              "A"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": null
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "vue",
+      "scenario": "hydration",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "updated": {
+          "button": "Count 1",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "updated": {
+            "button": "Count 1",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "react",
+      "scenario": "render",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "react",
+      "scenario": "event",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "updated": {
+          "button": "Count 1",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "updated": {
+            "button": "Count 1",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "react",
+      "scenario": "list",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "inserted": {
+          "button": "Count 0",
+          "labels": [
+            "B",
+            "C",
+            "A"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "removed": {
+          "button": "Count 0",
+          "labels": [
+            "C",
+            "A"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": null
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "inserted": {
+            "button": "Count 0",
+            "labels": [
+              "B",
+              "C",
+              "A"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "removed": {
+            "button": "Count 0",
+            "labels": [
+              "C",
+              "A"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": null
+          }
+        }
+      },
+      "match": true
+    },
+    {
+      "framework": "react",
+      "scenario": "hydration",
+      "expected": {
+        "initial": {
+          "button": "Count 0",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        },
+        "updated": {
+          "button": "Count 1",
+          "labels": [
+            "A",
+            "B"
+          ],
+          "sameButton": true,
+          "sameA": true,
+          "sameB": true
+        }
+      },
+      "actual": {
+        "observations": {
+          "initial": {
+            "button": "Count 0",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          },
+          "updated": {
+            "button": "Count 1",
+            "labels": [
+              "A",
+              "B"
+            ],
+            "sameButton": true,
+            "sameA": true,
+            "sameB": true
+          }
+        }
+      },
+      "match": true
+    }
+  ]
+}
