@@ -89,6 +89,15 @@ class HTML(unittest.TestCase):
         self.assertEqual(run(page, "query-all", "td > table"), b"10\n")
         self.assertEqual(run(page, "query-all", "th td"), b"")
 
+    def test_paragraph_recovery(self):
+        data = b"<section><p><p>text</p></p><P><b>bold<h2>Title</h2></section>"
+        self.assertEqual(run(data, "query-all", "section > p"), b"2\n3\n5\n6\n")
+        self.assertEqual(run(data, "query-all", "section > h2"), b"9\n")
+        self.assertEqual(run(data, "text"), b"text\nbold\nTitle\n")
+        self.assertEqual(self.tree(b"</p>"), [(0, b"E", b"p")])
+        self.assertEqual(run(b"<p><button><div>x</div></button></p>", "query",
+                             "p > button > div"), b"3\n")
+
     def test_deep(self):
         depth = 8192
         nodes = self.tree(b"<div>" * depth + b"x" + b"</div>" * depth + b"<hr>")
@@ -101,7 +110,9 @@ class HTML(unittest.TestCase):
             expected, parts = [], []
 
             def element(parent, depth):
-                name = rng.choice([b"section", b"p", b"span", b"div", b"my-tag"])
+                # Keep the generated tree explicit. Block children would implicitly
+                # close a paragraph and invalidate this generator's parent oracle.
+                name = rng.choice([b"section", b"article" if depth else b"p", b"span", b"div", b"my-tag"])
                 parts.append(b"<" + name + b" data-a='>'>")
                 expected.append((parent, b"E", name))
                 node = len(expected)
