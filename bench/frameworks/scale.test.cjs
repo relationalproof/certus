@@ -32,3 +32,17 @@ for (const framework of ['vue', 'preact']) {
     assert.deepEqual(Object.keys(result.ns), ['mount', 'insert', 'remove']);
   });
 }
+
+test('an isolated 128-row mount gets its own request budget', () => {
+  const {trace} = require('./scale-calls.cjs');
+  for (const framework of frameworks) {
+    const row = trace(framework, 128);
+    assert.equal(row.size, 128);
+    assert.equal(row.operation, 'mount');
+    assert.equal(row.attempts, Object.values(row.calls).reduce((a, b) => a + b));
+    if (row.blocked) {
+      assert.equal(framework, 'react');
+      assert.equal(row.attempts, 129);
+    } else assert.ok(row.attempts <= 128);
+  }
+});

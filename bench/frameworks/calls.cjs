@@ -21,12 +21,16 @@ function profile(framework) {
     }
     input.steps.push({name: 'close', source: plan.close});
   }
+  return count(input);
+}
+
+function count(input) {
   return JSON.parse(execFileSync('python3', [path.join(__dirname, 'calls.py')], {
     input: JSON.stringify(input), encoding: 'utf8', timeout: 30000,
   }));
 }
 
-module.exports = {profile};
+module.exports = {profile, count};
 if (require.main === module) {
   const profiles = Object.fromEntries(frameworks.map(name => [name, profile(name)]));
   console.log(JSON.stringify(profiles, null, 2));
