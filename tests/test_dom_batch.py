@@ -94,6 +94,20 @@ class NativeGroups(unittest.TestCase):
         self.assertEqual(self.bridge.call(['parent', refs[1]]), refs[0])
         self.assertEqual(self.page.command('commit')[1], 2)
 
+    def test_full_frame_preserves_all_64_handles_and_128_steps(self):
+        labels = [f'{i}雪' for i in range(32)]
+        groups = [['leaves', [['i', label, 1] for label in labels[i:i+4]]]
+                  for i in range(0, 32, 4)]
+        refs = self.bridge.call(['build', groups])
+        self.assertEqual(len(refs), 64)
+        self.assertEqual(len(set(refs)), 64)
+        self.assertEqual(self.bridge.call(['text', 1]), 'old' + ''.join(labels))
+        for i, label in enumerate(labels):
+            element, text = refs[2*i:2*i+2]
+            self.assertEqual(self.bridge.call(['parent', text]), element)
+            self.assertEqual(self.bridge.call(['text', element]), label)
+        self.assertEqual(self.page.command('commit')[1], 32)
+
     def test_rollback_on_late_invalid_attachment(self):
         with self.assertRaisesRegex(client.CertusError, 'invalid-tree-edit'):
             self.bridge.call(['append-many', 1, 3, 1, 2])
