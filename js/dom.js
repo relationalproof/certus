@@ -4,10 +4,52 @@
   const networkTask = globalThis.__networkTask;
   delete globalThis.__networkTask;
   const {parse, stringify} = JSON;
-  const call = (...args) => parse(bridge(stringify(args)));
+  const request = args => parse(bridge(stringify(args)));
   const elements = new Map();
   const handles = new WeakMap();
   const texts = new WeakSet();
+
+  // Negative references only exist inside one construction batch. Flush
+  // before consulting the host or accepting the result of a script turn.
+  const pending = [], created = [];
+  function flush() {
+    if (!pending.length) return;
+    const ids = request(["build", pending]);
+    for (let i = 0; i < created.length; i++) {
+      handles.set(created[i], ids[i]);
+      elements.set(ids[i], created[i]);
+    }
+    pending.length = created.length = 0;
+  }
+  function call(op, node, ...args) {
+    flush();
+    return request([op, handles.get(node), ...args.map(arg =>
+      typeof arg === "string" ? arg : handles.get(arg))]);
+  }
+  function create(value, text) {
+    const op = text ? "create-text" : "create";
+    if (value.length > 4096) {
+      flush();
+      return newNode(element(request([op, value]), text));
+    }
+    if (pending.length === 8) flush();
+    const ref = -1 - created.length;
+    const node = text ? new Text(factory, ref) : new HTMLElement(factory, ref);
+    pending.push([op, value]);
+    created.push(node);
+    return newNode(node);
+  }
+  function append(parent, child) {
+    // Only join disjoint roots when the child has never left this batch.
+    if (pending.length < 8 && handles.get(child) < 0 && child !== parent &&
+        parents.get(child) === null && parents.get(parent) === null && !texts.has(parent)) {
+      pending.push(["append", handles.get(parent), handles.get(child)]);
+    } else {
+      call("append", parent, child);
+    }
+    moved(child, parent);
+  }
+
   // Only this worker can edit the page during its lifetime. A failed turn
   // discards the heap, and navigation starts a new one.
   let metadata = new WeakMap();
@@ -18,7 +60,7 @@
   let parents = new WeakMap(), childLists = new WeakMap(), connected = new WeakMap();
   function parentOf(node) {
     if (!parents.has(node)) {
-      const id = call("parent", handles.get(node));
+      const id = call("parent", node);
       parents.set(node, id ? element(id) : null);
     }
     return parents.get(node);
@@ -41,6 +83,7 @@
     if (previous) previous.splice(previous.indexOf(child), 1);
     parents.set(child, parent);
     const next = childLists.get(parent);
+    if (next === null) childLists.delete(parent);
     if (next) {
       if (next.length >= 1024) childLists.delete(parent);
       else if (before) next.splice(next.indexOf(before), 0, child);
@@ -49,21 +92,23 @@
     // A moved subtree may cross the document boundary at any depth.
     connected = new WeakMap();
   }
-  function replacedContent(node) {
+  function replacedContent(node, value) {
     if (texts.has(node)) return;
     const old = childLists.get(node);
-    if (old && old.every(child => texts.has(child))) {
-      for (const child of old) {
+    if (old === null || (old && old.every(child => texts.has(child)))) {
+      for (const child of old ?? []) {
         parents.delete(child);
         connected.delete(child);
         childLists.delete(child);
       }
-      childLists.delete(node);
-      return;
+    } else {
+      // Descendants retired by textContent must fail on their next host read.
+      resetTree();
+      metadata = new WeakMap();
     }
-    // Descendants retired by textContent must fail on their next host read.
-    resetTree();
-    metadata = new WeakMap();
+    // null means a single, unobserved text child. Fetch its actual handle
+    // only if a caller asks for the children before the next replacement.
+    childLists.set(node, value ? null : []);
   }
   const listeners = new WeakMap();
   const state = new WeakMap();
@@ -250,53 +295,59 @@
 
   const factory = {};
   class Node extends EventTarget {
-    #handle;
     constructor(token, handle) {
       super();
       if (token !== factory) throw new TypeError("Illegal constructor");
-      this.#handle = handle;
       handles.set(this, handle);
     }
     appendChild(child) {
       if (!handles.has(child)) throw new TypeError("expected an element");
-      call("append", this.#handle, handles.get(child));
-      moved(child, this);
+      append(this, child);
       return child;
     }
     insertBefore(child, reference) {
       if (reference === null) return this.appendChild(child);
       if (!handles.has(child) || !handles.has(reference)) throw new TypeError("expected nodes");
-      call("insert", this.#handle, handles.get(child), handles.get(reference));
+      call("insert", this, child, reference);
       moved(child, this, reference);
       return child;
     }
     removeChild(child) {
       if (!handles.has(child)) throw new TypeError("expected a node");
-      call("remove", this.#handle, handles.get(child));
+      call("remove", this, child);
       moved(child, null);
       return child;
     }
     remove() { this.parentElement?.removeChild(this); }
     replaceWith(child) {
       if (arguments.length !== 1 || !handles.has(child)) throw new TypeError("expected one element");
-      call("replace", this.#handle, handles.get(child));
+      call("replace", this, child);
       resetTree();
     }
     get isConnected() {
-      if (!connected.has(this)) connected.set(this, call("connected", this.#handle));
+      if (!connected.has(this)) connected.set(this, call("connected", this));
       return connected.get(this);
     }
     get parentElement() { return parentOf(this); }
-    get textContent() { return call("text", this.#handle); }
+    get textContent() { return call("text", this); }
     set textContent(value) {
-      call("set-text", this.#handle, String(value ?? ""));
-      replacedContent(this);
+      const text = String(value ?? "");
+      // Initial nonempty content on an unparented, empty element is exactly
+      // one new text child. Replacements still retire old handles in Rattle.
+      if (handles.get(this) < 0 && !texts.has(this) && parents.get(this) === null &&
+          childLists.get(this)?.length === 0 && text.length && text.length <= 4096 &&
+          pending.length <= 6 && !["script", "style", "base"].includes(properties(this).get(null))) {
+        append(this, create(text, true));
+        return;
+      }
+      call("set-text", this, text);
+      replacedContent(this, text);
     }
     get ownerDocument() { return document; }
     get parentNode() { return this.parentElement ?? (this.isConnected ? document : null); }
     get childNodes() {
-      if (!childLists.has(this)) {
-        const children = call("children", this.#handle).map(([id, text]) => element(id, text));
+      if (!childLists.get(this)) {
+        const children = call("children", this).map(([id, text]) => element(id, text));
         for (const child of children) parents.set(child, this);
         childLists.set(this, children);
       }
@@ -336,7 +387,7 @@
     get nodeValue() { return null; }
     get localName() {
       const props = properties(this);
-      if (!props.has(null)) props.set(null, call("tag", handles.get(this)).toLowerCase());
+      if (!props.has(null)) props.set(null, call("tag", this).toLowerCase());
       return props.get(null);
     }
     get tagName() { return this.localName.toUpperCase(); }
@@ -345,20 +396,20 @@
       const key = String(name).toLowerCase();
       const props = properties(this);
       if (props.has(key)) return props.get(key);
-      const value = call("attr", handles.get(this), key);
+      const value = call("attr", this, key);
       // Bound retained values and cache misses as well as hits.
       if (props.size < 16 && (value === null || value.length <= 1024)) props.set(key, value);
       return value;
     }
     setAttribute(name, value) {
       const key = String(name).toLowerCase();
-      call("set-attr", handles.get(this), key, String(value));
+      call("set-attr", this, key, String(value));
       metadata.get(this)?.delete(key);
     }
     hasAttribute(name) { return this.getAttribute(name) !== null; }
     removeAttribute(name) {
       const key = String(name).toLowerCase();
-      call("remove-attr", handles.get(this), key);
+      call("remove-attr", this, key);
       metadata.get(this)?.delete(key);
     }
     get id() { return this.getAttribute("id") ?? ""; }
@@ -391,11 +442,13 @@
     return elements.get(id);
   }
   function find(css) {
-    return call("lookup", String(css)).map(id => element(id));
+    const selector = String(css);
+    flush();
+    return request(["lookup", selector]).map(id => element(id));
   }
   const document = Object.assign(new EventTarget(), {
     nodeType: 9, nodeName: "#document", defaultView: globalThis,
-    createTextNode(value) { return newNode(element(call("create-text", String(value)), true)); },
+    createTextNode(value) { return create(String(value), true); },
     createElementNS(namespace, name) {
       if (namespace !== htmlNS) throw new TypeError("unsupported namespace");
       return this.createElement(name);
@@ -403,9 +456,9 @@
     createElement(name) {
       const tag = String(name).toLowerCase();
       if (!/^[a-z][a-z0-9-]{0,127}$/.test(tag)) throw new TypeError("invalid element name");
-      const node = element(call("create", tag));
+      const node = create(tag, false);
       properties(node).set(null, tag);
-      return newNode(node);
+      return node;
     },
     querySelector(css) { return find(css)[0] ?? null; },
     querySelectorAll(css) { return find(css); },
@@ -449,7 +502,11 @@
   }
   // C retains this function, outside the page's globals.
   return function drive(kind, arg) {
-    if (kind === "F") return networkTask();
+    if (kind === "B") return flush();
+    if (kind === "F") {
+      flush();
+      return networkTask();
+    }
     if (kind === "C") return !click(element(arg));
     if (kind === "T") until = now + arg;
     let chosen, key;

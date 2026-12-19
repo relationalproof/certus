@@ -121,10 +121,22 @@ static void checkpoint(JSContext *ctx, JSRuntime *rt) {
     }
 }
 
+// Serialization can invoke getters that create nodes. Publish all queued
+// construction before the host can commit, including pending Promise turns.
+static void flush_dom(JSContext *ctx) {
+    JSValue kind = JS_NewString(ctx, "B");
+    if (JS_IsException(kind)) exception(ctx);
+    JSValue v = JS_Call(ctx, driver, JS_UNDEFINED, 1, &kind);
+    JS_FreeValue(ctx, kind);
+    if (JS_IsException(v)) exception(ctx);
+    JS_FreeValue(ctx, v);
+}
+
 static void result(JSContext *ctx, JSRuntime *rt, JSValue value) {
     switch (JS_PromiseState(ctx, value)) {
     case JS_PROMISE_PENDING:
         JS_FreeValue(ctx, value);
+        flush_dom(ctx);
         send_frame('P', "", 0);
         return;
     case JS_PROMISE_REJECTED:
@@ -143,6 +155,7 @@ static void result(JSContext *ctx, JSRuntime *rt, JSValue value) {
     JS_FreeValue(ctx, value);
     if (JS_IsException(json)) exception(ctx);
     checkpoint(ctx, rt);
+    flush_dom(ctx);
     if (JS_IsUndefined(json)) send_frame('D', "null", 4);
     else {
         size_t n;

@@ -101,3 +101,54 @@ class DomCache(unittest.TestCase):
         self.assertEqual(self.calls['parent'], 1)
         with self.assertRaisesRegex(client.CertusError, 'detached'):
             self.js("t.isConnected")
+
+    def test_unobserved_text_does_not_hide_later_children(self):
+        self.assertEqual(self.js("""const p=document.querySelector('p');
+            p.textContent='old'; p.textContent='new';
+            const b=document.createElement('b'); p.appendChild(b);
+            [p.firstChild.data,p.lastChild===b,p.childNodes.length]"""), ['new', True, 2])
+        self.assertTrue(self.js("p.textContent=''; p.firstChild===null"))
+
+    def test_batch_visibility_and_identity_across_flushes(self):
+        self.assertEqual(self.js("""const main=document.querySelector('main');
+            const holder=document.createElement('ul'), nodes=[];
+            for(let i=0; i<20; i++){
+              const li=document.createElement('li'); li.textContent=String(i);
+              holder.appendChild(li); nodes.push(li);
+            }
+            main.appendChild(holder);
+            const found=document.querySelectorAll('li');
+            [found.length, found.every((n,i)=>n===nodes[i]), holder.lastChild.textContent]"""),
+                         [20, True, '19'])
+        self.assertGreater(self.calls['build'], 1)
+        self.assertLess(sum(self.calls.values()), 40)
+        self.assertTrue(self.js("""const first=nodes[0].firstChild;
+            nodes[0].textContent='changed'; nodes[0].firstChild!==first"""))
+        self.assertIn('changed', self.session.run({'action':'snapshot'})['markdown'])
+
+    def test_pending_promise_and_result_getter_flush_before_commit(self):
+        self.session.run(load('<main></main>'))
+        result = self.session.run(evaluate("""const main=document.querySelector('main');
+            main.parentElement;
+            const a=document.createElement('a'); main.appendChild(a);
+            new Promise(()=>{})"""))
+        self.assertTrue(result['promisePending'])
+        self.assertEqual(result['writes'], 1)
+        result = self.session.run(evaluate("""({get value() {
+            main.appendChild(document.createElement('b')); return 9;
+        }})"""))
+        self.assertEqual((result['value'], result['writes']), ({'value':9}, 1))
+        self.assertTrue(self.js("main.firstChild===a && document.querySelector('b')===main.lastChild"))
+
+    def test_late_batch_failure_aborts_prior_writes(self):
+        snapshot = self.session.run({'action':'snapshot'})
+        with self.assertRaisesRegex(client.CertusError, 'invalid DOM value'):
+            self.js(r"""document.querySelector('a').id='lost';
+                const p=document.createElement('p'); p.textContent='bad\0text'; void 0""")
+        self.assertEqual(self.js("document.querySelector('a').id"), '')
+        self.assertEqual(self.session.run({'action':'snapshot'})['markdown'], snapshot['markdown'])
+
+    def test_batch_limit_cannot_be_bypassed_by_local_creation(self):
+        with self.assertRaisesRegex(client.CertusError, 'DOM call limit'):
+            self.js("for(let i=0;i<1025;i++) document.createElement('p')")
+        self.assertEqual(self.calls['build'], 129)
