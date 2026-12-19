@@ -66,7 +66,7 @@ pub fn set_text(s: &mut Vec<u8>, nodes: &mut Vec<html::Node>, ids: &mut Vec<usiz
     tree.extend_from_slice(&nodes[..id]);
     kept.extend_from_slice(&ids[..id]);
     if !encoded.is_empty() {
-        tree.push((id, true, start, start.saturating_add(encoded.len()), false));
+        tree.push((id, true, start, start.saturating_add(encoded.len()), html::SOURCE));
         kept.push(0);
     }
     let mut end = id;
@@ -92,7 +92,7 @@ pub fn set_attr(s: &mut Vec<u8>, nodes: &mut [html::Node], id: usize, key: &[u8]
     if id == 0 || id > nodes.len() { return false; }
     let node = nodes[id-1];
     let name = html::tag(s, node);
-    if node.4 || name.is_empty() || node.3 > s.len() { return false; }
+    if node.4 != html::SOURCE || name.is_empty() || node.3 > s.len() { return false; }
     if key == b"href" {
         if !name.eq_ignore_ascii_case(b"a") { return false; }
     } else if key != b"class" && key != b"id" && key != b"title" { return false; }
@@ -112,6 +112,6 @@ pub fn set_attr(s: &mut Vec<u8>, nodes: &mut [html::Node], id: usize, key: &[u8]
     tag.push(b'>');
     if start.saturating_add(tag.len()) > 6291456 { return false; }
     s.extend_from_slice(&tag);
-    nodes[id-1] = (node.0, false, start, hi, false);
+    nodes[id-1] = (node.0, false, start, hi, html::SOURCE);
     true
 }

@@ -4,7 +4,7 @@ from RattleGenerated.Prelude use
 from native.List use get_elem?, length
 
 abbrev pub Node : Type 0
-Node = ℕ × Bool × ℕ × ℕ × Bool
+Node = ℕ × Bool × ℕ × ℕ × ℕ
 
 abbrev pub Valid : List Node → ℕ → Type 0
 Valid ns size = (i : ℕ) (n : Node) → get_elem? ns i ≡ Some n →

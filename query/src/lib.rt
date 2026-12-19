@@ -52,7 +52,7 @@ fn attribute(s: &[u8]) -> Option<Attr>
 
 // Parse on demand from the original bytes. The first duplicate wins.
 pub fn attr<'a>(s: &'a [u8], node: html::Node, key: &[u8]) -> Option<&'a [u8]> {
-    if node.1 || node.4 || node.3 > s.len() { return None; }
+    if node.1 || node.4 != html::SOURCE || node.3 > s.len() { return None; }
     let tail = &s[node.3..];
     let bytes = &tail[..html::tag_end(tail)];
     let mut i = 0usize;

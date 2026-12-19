@@ -1,6 +1,6 @@
 # HTML parsing and the DOM arena
 
-The [parser](src/lib.rt) scans a single byte array and emits text, start tags, end tags, self-closing tags, and skipped tokens. It stores text and elements in one append-only vector. Parent links track open elements without recursion. Keep the input buffer to read source spans by offset.
+The [parser](src/lib.rt) scans a single byte array and emits text, start tags, end tags, self-closing tags, and skipped tokens. It stores text and elements in one vector with stable one-based IDs. Parent links track open elements without recursion. Keep the input buffer to read source spans by offset.
 
 ## Local example
 
@@ -27,6 +27,7 @@ The line number is the one-based node ID. Each row lists the parent ID, kind, st
 - `E` marks an element name.
 - `T` marks text.
 - `B` marks an implied `tbody`. Its span points to the opening angle bracket of the first `tr`. Queries see the name `tbody`.
+- `D` marks an implied `body`. Inert parsing moves body content out of a head-level `noscript`. If an explicit body tag follows, its source span and attributes attach to the original body ID. In that case the dump uses `E`, and source offsets can differ from tree order.
 
 [The guard command](../parse/src/main.rt) maps parsed nodes to the [action engine](../engine/src/lib.rt). It takes a snapshot, simulates replacing the node named by the second argument (0 skips replacement), and checks the identity of the first argument. The examples return `deny` and `allow`, respectively. This simulation replaces a single slot. It skips JavaScript, visibility checks, subtree updates, and actual clicks.
 
@@ -39,6 +40,7 @@ Rattle checks the [AnTT specification](specs/Lib.antt), [proofs](proofs/Lib.antt
 | `transition`, `tag_scan`, `tag_end` | Match the recursive specification for the first `>` outside a quoted attribute value, or return the input length. The scanner also proves the final attribute mode. |
 | `next` | From a valid cursor, advance strictly without passing the input end. The returned span lies within the consumed bytes and is nonempty for any token that is kept. |
 | `append` | Reject missing parents and empty or out-of-bounds spans without changing the vector. Success adds exactly one record and preserves existing nodes. |
+| `bind_body` | Binding a later body tag preserves the node count, parent ordering, and span bounds. |
 | `parse` | The node count never exceeds the byte count. Each span is nonempty and in bounds. Parent IDs precede child IDs, ruling out cycles. Every attempted insertion of a parsed node succeeds. |
 
 These structural guarantees leave HTML5 conformance open. The parser preserves raw text and entities, skips comments and declarations, recognizes void elements, and uses simplified text modes for `script`, `style`, `title`, and `textarea`. The [query engine](../query/README.md) parses attributes on demand from the original tags.

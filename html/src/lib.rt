@@ -2,9 +2,12 @@
 #![total]
 
 // One-based node IDs. Zero denotes the document. Spans are half-open byte ranges.
-// Fields are parent, is_text, start, end and implied-tbody flag.
+// Fields are parent, is_text, start, end and implied element kind.
 // An implied tbody is anchored to the opening bracket of its first row.
-pub type Node = (usize, bool, usize, usize, bool);
+pub type Node = (usize, bool, usize, usize, u8);
+pub const SOURCE: u8 = 0;
+pub const IMPLIED_TBODY: u8 = 1;
+pub const IMPLIED_BODY: u8 = 2;
 
 pub fn append(nodes: &mut Vec<Node>, node: Node, size: usize) -> bool
     ensures { (result, nodes.new) ≡ specs.append nodes.old node size }
@@ -208,7 +211,9 @@ fn close(s: &[u8], nodes: &[Node], parent: usize, name: &[u8]) -> usize
     while id > 0 && id <= nodes.len() {
         let (up, _, lo, hi, implied) = nodes[id - 1];
         if up >= id || lo >= hi || hi > s.len() { return parent; }
-        if implied {
+        if implied == IMPLIED_BODY {
+            if name.eq_ignore_ascii_case(b"body") || name.eq_ignore_ascii_case(b"html") { return id; }
+        } else if implied == IMPLIED_TBODY {
             if name.eq_ignore_ascii_case(b"tbody") { return up; }
         } else {
             let open = &s[lo..hi];
@@ -227,7 +232,8 @@ fn close(s: &[u8], nodes: &[Node], parent: usize, name: &[u8]) -> usize
 
 pub fn tag<'a>(s: &'a [u8], node: Node) -> &'a [u8] {
     if node.1 || node.2 >= node.3 || node.3 > s.len() { return b""; }
-    if node.4 { return b"tbody"; }
+    if node.4 == IMPLIED_TBODY { return b"tbody"; }
+    if node.4 == IMPLIED_BODY { return b"body"; }
     &s[node.2..node.3]
 }
 
@@ -354,6 +360,20 @@ fn skip_form(s: &[u8], nodes: &[Node], parent: usize, retired: usize) -> usize
     parent
 }
 
+// A later explicit body supplies attributes to the already inserted node.
+// Keep its ID and all parent links intact.
+fn bind_body(nodes: &mut [Node], id: usize, lo: usize, hi: usize, size: usize)
+    ensures { length nodes.new ≡ length nodes.old }
+    ensures valid { specs.Valid nodes.old size → specs.Valid nodes.new size }
+{
+    if id == 0 || id > nodes.len() || lo >= hi || hi > size { return; }
+    let index = id - 1;
+    let node = nodes[index];
+    if node.4 == IMPLIED_BODY && node.0 <= index {
+        nodes[index] = (node.0, false, lo, hi, SOURCE);
+    }
+}
+
 // Iterative construction uses the parent links as the stack of open elements.
 pub fn parse(s: &[u8]) -> Vec<Node>
     ensures bound { length result ≤ length s.now }
@@ -362,6 +382,8 @@ pub fn parse(s: &[u8]) -> Vec<Node>
     let mut nodes = Vec::new();
     let mut parent = 0usize;
     let mut after_head = false;
+    let mut head_noscript = false;
+    let mut body = 0usize;
     // Avoid walking the ancestor chain on every block start in deep documents.
     let mut paragraph = 0usize;
     let mut anchor = 0usize;
@@ -373,8 +395,28 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         let (kind, lo, hi, end) = next(s, i, raw);
         i = end;
         if kind == SKIP { continue; }
+        if head_noscript && raw.is_empty() {
+            let token = &s[lo..hi];
+            if kind == CLOSE && token.eq_ignore_ascii_case(b"noscript") {
+                head_noscript = false;
+            } else if kind != CLOSE && (if kind == TEXT { !only_space(token) } else { !head_content(token) }) {
+                // Inert parsing moves body content out of a head-level noscript.
+                head_noscript = false;
+                after_head = false;
+                parent = close(s, &nodes, parent, b"head");
+                if !(kind == OPEN && token.eq_ignore_ascii_case(b"body")) && nodes.len() < lo && lo > 0 {
+                    let made = append(&mut nodes, (parent, false, lo - 1, lo, IMPLIED_BODY), s.len());
+                    prove! { made ≡ true };
+                    if made {
+                        parent = nodes.len();
+                        body = parent;
+                    }
+                }
+            }
+        }
+        prove! { length nodes < end };
         if kind == TEXT && !after_head {
-            let text = append(&mut nodes, (parent, true, lo, hi, false), s.len());
+            let text = append(&mut nodes, (parent, true, lo, hi, SOURCE), s.len());
             prove! { text ≡ true };
             continue;
         }
@@ -397,12 +439,16 @@ pub fn parse(s: &[u8]) -> Vec<Node>
                 let up = close(s, &nodes, parent, name);
                 // An unmatched bare </p> creates an empty paragraph at this position.
                 if up == parent && name.eq_ignore_ascii_case(b"p") && end - hi == 1 {
-                    let empty = append(&mut nodes, (parent, false, lo, hi, false), s.len());
+                    let empty = append(&mut nodes, (parent, false, lo, hi, SOURCE), s.len());
                     prove! { empty ≡ true };
                 }
                 parent = skip_form(s, &nodes, up, retired);
             }
             raw = b"";
+            continue;
+        }
+        if kind == OPEN && body != 0 && name.eq_ignore_ascii_case(b"body") {
+            bind_body(&mut nodes, body, lo, hi, s.len());
             continue;
         }
         if form != 0 && kind == OPEN && name.eq_ignore_ascii_case(b"form") { continue; }
@@ -421,7 +467,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
             parent = table_parent(s, &nodes, parent, false);
             if parent > 0 && lo > 0 && nodes.len() < lo
                 && tag(s, nodes[parent - 1]).eq_ignore_ascii_case(b"table") {
-                let inserted = append(&mut nodes, (parent, false, lo - 1, lo, true), s.len());
+                let inserted = append(&mut nodes, (parent, false, lo - 1, lo, IMPLIED_TBODY), s.len());
                 prove! { inserted ≡ true };
                 if inserted { parent = nodes.len(); }
             }
@@ -435,7 +481,11 @@ pub fn parse(s: &[u8]) -> Vec<Node>
             parent = peer_parent(s, &nodes, parent, name);
         }
         parent = skip_form(s, &nodes, parent, retired);
-        let added = append(&mut nodes, (parent, kind == TEXT, lo, hi, false), s.len());
+        if kind == OPEN && name.eq_ignore_ascii_case(b"noscript") && parent > 0
+            && tag(s, nodes[parent - 1]).eq_ignore_ascii_case(b"head") {
+            head_noscript = true;
+        }
+        let added = append(&mut nodes, (parent, kind == TEXT, lo, hi, SOURCE), s.len());
         prove! { added ≡ true };
         if kind == OPEN && name.eq_ignore_ascii_case(b"template") {
             i = after_template(s, i);

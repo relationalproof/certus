@@ -42,7 +42,9 @@ fn main() {
                     p,
                     if text {
                         "T"
-                    } else if implied {
+                    } else if implied == html::IMPLIED_BODY {
+                        "D"
+                    } else if implied == html::IMPLIED_TBODY {
                         "B"
                     } else {
                         "E"

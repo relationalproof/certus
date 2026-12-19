@@ -63,7 +63,8 @@ function arena(input) {
     const [parent, kind, lo, hi] = row.split(' ');
     if (kind === 'T') continue;
     assert.ok(ids.has(+parent) && +lo < +hi && +hi <= input.length, 'Invalid node span or parent');
-    const tag = kind === 'B' ? 'tbody' : input.subarray(+lo, +hi).toString().toLowerCase();
+    const tag = kind === 'B' ? 'tbody' : kind === 'D' ? 'body' :
+      input.subarray(+lo, +hi).toString().toLowerCase();
     tree.push([ids.get(+parent), tag]);
     ids.set(index + 1, tree.length);
   }

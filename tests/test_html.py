@@ -12,16 +12,18 @@ def run(data, *args):
 
 
 class HTML(unittest.TestCase):
-    def tree(self, data):
+    def tree(self, data, *, ordered_spans=True):
         result, end = [], 0
         for line in run(data, "dump").splitlines():
             parent, kind, start, stop = line.split()
             parent, start, stop = int(parent), int(start), int(stop)
             self.assertTrue(0 <= parent <= len(result))
             if parent:
-                self.assertIn(result[parent - 1][1], (b"E", b"B"))
-            self.assertIn(kind, (b"E", b"T", b"B"))
-            self.assertTrue(end <= start < stop <= len(data))
+                self.assertIn(result[parent - 1][1], (b"E", b"B", b"D"))
+            self.assertIn(kind, (b"E", b"T", b"B", b"D"))
+            self.assertTrue(0 <= start < stop <= len(data))
+            if ordered_spans:
+                self.assertLessEqual(end, start)
             result.append((parent, kind, data[start:stop]))
             end = stop
         return result
@@ -133,6 +135,28 @@ class HTML(unittest.TestCase):
         self.assertEqual(run(page, "query-all", "main > form"), b"2\n4\n")
         self.assertEqual(run(page, "query-all", "form > input"), b"3\n5\n")
         self.assertEqual(run(page, "query", "main > hr"), b"6\n")
+
+    def test_head_noscript_moves_content_to_body(self):
+        page = (b'<html><head><noscript><!-- note --><img alt="logo"></noscript>'
+                b'<script>init()</script></head><body class="late"><p>page</p></body></html>')
+        self.assertEqual(self.tree(page, ordered_spans=False)[3], (1, b"E", b"body"))
+        self.assertEqual(run(page, "query-all", "html > body.late"), b"4\n")
+        self.assertEqual(run(page, "query-all", "body > img"), b"5\n")
+        self.assertEqual(run(page, "query-all", "body > script"), b"6\n")
+        self.assertEqual(run(page, "query-all", "body > p"), b"8\n")
+        self.assertEqual(run(page, "text"), b"logo\npage\n")
+
+    def test_head_noscript_without_explicit_body(self):
+        page = b'<html><head><noscript><img alt="icon" id="x"></noscript>'
+        self.assertIn(b"1 D ", run(page, "dump"))
+        self.assertEqual(run(page, "query-all", "body > img#x"), b"5\n")
+        self.assertEqual(run(page, "query-all", "body[id]"), b"")
+        for text in (b"body", b"title", b"content"):
+            data = b"<html><head><noscript>" + text
+            self.assertEqual(self.tree(data)[-1], (4, b"T", text))
+        valid = b"<html><head><noscript> <link></noscript></head><body><noscript><img>"
+        self.assertEqual(run(valid, "query-all", "head noscript > link"), b"5\n")
+        self.assertEqual(run(valid, "query-all", "body noscript > img"), b"8\n")
 
     def test_deep(self):
         depth = 8192
