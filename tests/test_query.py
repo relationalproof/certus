@@ -94,6 +94,16 @@ class Query(unittest.TestCase):
         self.assertEqual(run(page, "query-all", "a"), b"4\n")
         self.assertEqual(run(page, "query-all", "body > script"), b"5\n")
 
+    def test_document_boundaries(self):
+        page = (b"<html><head></head> <script>init()</script><meta name='v'>"
+                b"<body><p>page</p></body></html><script>later()</script><b>end</b>")
+        self.assertEqual(run(page, "query-all", "head > script"), b"4\n")
+        self.assertEqual(run(page, "query-all", "head > meta"), b"6\n")
+        self.assertEqual(run(page, "query-all", "html > body"), b"7\n")
+        self.assertEqual(run(page, "query-all", "body > script"), b"10\n")
+        self.assertEqual(run(page, "text"), b"page\nend\n")
+        self.assertEqual(run(b"<head></head>read <b>more</b>", "text"), b"read more\n")
+
 
 class Extraction(unittest.TestCase):
     def test_markdown(self):

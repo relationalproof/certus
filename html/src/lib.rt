@@ -170,10 +170,12 @@ fn close(s: &[u8], nodes: &[Node], parent: usize, name: &[u8]) -> usize
         if up >= id || lo >= hi || hi > s.len() { return parent; }
         if implied {
             if name.eq_ignore_ascii_case(b"tbody") { return up; }
-        } else if s[lo..hi].eq_ignore_ascii_case(name) {
-            // In after-body mode later content is still inserted into body.
-            if name.eq_ignore_ascii_case(b"body") { return id; }
-            return up;
+        } else {
+            let open = &s[lo..hi];
+            // Content after either document end tag still belongs to the body.
+            if open.eq_ignore_ascii_case(b"body") && (name.eq_ignore_ascii_case(b"body")
+                || name.eq_ignore_ascii_case(b"html")) { return id; }
+            if open.eq_ignore_ascii_case(name) { return up; }
         }
         id = up;
     }
@@ -184,6 +186,22 @@ pub fn tag<'a>(s: &'a [u8], node: Node) -> &'a [u8] {
     if node.1 || node.2 >= node.3 || node.3 > s.len() { return b""; }
     if node.4 { return b"tbody"; }
     &s[node.2..node.3]
+}
+
+// Metadata directly after </head> is still inserted into the preceding head.
+// Keep the head as the insertion point until a body token arrives.
+fn head_content(name: &[u8]) -> bool {
+    name.eq_ignore_ascii_case(b"base") || name.eq_ignore_ascii_case(b"link")
+        || name.eq_ignore_ascii_case(b"meta") || name.eq_ignore_ascii_case(b"script")
+        || name.eq_ignore_ascii_case(b"style") || name.eq_ignore_ascii_case(b"template")
+        || name.eq_ignore_ascii_case(b"title") || name.eq_ignore_ascii_case(b"noframes")
+}
+
+fn only_space(bytes: &[u8]) -> bool {
+    for &b in bytes {
+        if !b.is_ascii_whitespace() { return false; }
+    }
+    true
 }
 
 // The template element stays in the document. Its fragment is inert.
@@ -268,6 +286,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
 {
     let mut nodes = Vec::new();
     let mut parent = 0usize;
+    let mut after_head = false;
     let mut i = 0usize;
     let mut raw: &[u8] = b"";
     while i < s.len() {
@@ -276,9 +295,21 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         if kind == SKIP { continue; }
         let name = &s[lo..hi];
         if kind == CLOSE {
-            parent = close(s, &nodes, parent, name);
+            if name.eq_ignore_ascii_case(b"head") && parent > 0
+                && tag(s, nodes[parent - 1]).eq_ignore_ascii_case(b"head") {
+                after_head = true;
+            } else {
+                parent = close(s, &nodes, parent, name);
+            }
             raw = b"";
             continue;
+        }
+        if after_head && raw.is_empty() {
+            let metadata = if kind == TEXT { only_space(name) } else { head_content(name) };
+            if !metadata {
+                parent = close(s, &nodes, parent, b"head");
+                after_head = false;
+            }
         }
         if kind == OPEN && name.eq_ignore_ascii_case(b"tr") {
             parent = table_parent(s, &nodes, parent, false);
