@@ -158,3 +158,28 @@ class Holdout(unittest.TestCase):
                     self.assertEqual(c["count_mismatch"], [])
                     checked += 1
             self.assertEqual(checked, n)
+
+    def test_dynamic_report_uses_the_same_pages_and_scores_every_turn(self):
+        static = json.loads((BENCH / "holdout-replay.json").read_text())
+        dynamic = json.loads((BENCH / "dynamic-results.json").read_text())
+        for key in ("chromium", "parser_sha256"):
+            self.assertEqual(dynamic[key], static[key])
+        self.assertEqual(list(dynamic["pages"]), list(static["pages"]))
+        for name, result in dynamic["pages"].items():
+            original = static["pages"][name]
+            if "error" in original:
+                self.assertEqual(result, {"error": original["error"]})
+                continue
+            self.assertEqual(result["sha256"], original["sha256"])
+            index = static["selectors"].index("h1")
+            headings = original["comparison"]["chromium_counts"][index]
+            self.assertEqual(result["reference"], {"values": [headings, ["attached", True]], "requests": 0})
+            self.assertTrue(result["match"])
+            self.assertEqual(result["reference"], result["actual"])
+        cases = dynamic["fixtures"]
+        self.assertEqual(len({c["name"] for c in cases}), 12)
+        for group in ("dom", "events", "fetch", "hydration"):
+            outcomes = [c["match"] for c in cases if c["group"] == group]
+            self.assertCountEqual(outcomes, [True, True, False])
+        for case in cases:
+            self.assertEqual(case["match"], case["reference"] == case["actual"])

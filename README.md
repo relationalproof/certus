@@ -82,6 +82,8 @@ In the [100-site holdout](bench/HOLDOUT.md), Certus downloaded 83 pages. All 32 
 
 After the parser fixes, the [regression replay](bench/HOLDOUT.md#replay-after-parser-fixes) matched all 83 cached pages and all 34 [development pages](bench/COMPATIBILITY.md) on the measured properties. Across the 83 pages the median per-page change in parse time was +3.6% in a paired run.
 
+In the [JavaScript compatibility benchmark](bench/DYNAMIC.md), Certus matched Chromium in **8 of 12** offline application scenarios. A separate interaction probe matched on all 83 cached documents with third-party scripts disabled. The application scenarios exposed gaps in `classList`, capture listeners, `Request`, and element creation.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

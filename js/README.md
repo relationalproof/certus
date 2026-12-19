@@ -86,6 +86,10 @@ The [QuickJS worker](worker.c) links only the engine. It omits quickjs-libc, mod
 | Selector | 1,024 matching elements per call |
 | Communication | 64 KiB per CLI or MCP line, 1 MiB per worker message, and 64 KiB each for a single write value and JSON result |
 
+## Compatibility with Chromium
+
+The [JavaScript benchmark](../bench/DYNAMIC.md) checks DOM edits, event dispatch, asynchronous requests, and hydration on server-rendered markup. It also runs a local interaction probe on cached HTML with site scripts disabled.
+
 ## Persistent and fresh workers
 
 Run `python3 bench/events.py`. The [benchmark](../bench/events.py) compares `--js=fresh` and `--js` in the same build using identical HTML and JavaScript on Linux x86-64 with Python 3.14.10 and QuickJS 2026-06-04. After one warm-up per mode, it alternates order over 101 runs and checks each output, write count, worker lifetime, and final snapshot.

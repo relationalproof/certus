@@ -96,7 +96,8 @@ def main():
         (work / "bench").mkdir()
         for name in ("sites.json", "holdout.json", "holdout-results.json",
                      "holdout-replay.json", "compatibility-optimized.json",
-                     "compatibility-post-holdout.json", "capture.py", "compatibility_report.py"):
+                     "compatibility-post-holdout.json", "dynamic-results.json",
+                     "capture.py", "compatibility_report.py"):
             shutil.copy2(ROOT / "bench" / name, work / "bench")
         shutil.copy2(ROOT / "certus", work)
         subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
