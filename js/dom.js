@@ -511,7 +511,21 @@
     set className(value) { this.setAttribute("class", value); }
     click() { click(this); }
   }
+  // Parsed controls follow their value attribute until the first script edit.
+  // Local edits belong to this page heap and do not change serialized markup.
+  const inputValues = new WeakMap();
+  function inputText(value) {
+    return String(value).replace(/[\r\n]/g, "");
+  }
   class HTMLElement extends Element {
+    get value() {
+      if (this.localName !== "input") return undefined;
+      return inputValues.get(this) ?? inputText(this.getAttribute("value") ?? "");
+    }
+    set value(value) {
+      if (this.localName === "input") inputValues.set(this, inputText(value === null ? "" : value));
+      else Object.defineProperty(this, "value", {value, writable: true, enumerable: true, configurable: true});
+    }
     get namespaceURI() { return htmlNS; }
     get style() { return emptyStyle; }
   }
