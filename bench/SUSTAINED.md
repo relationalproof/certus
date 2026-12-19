@@ -32,7 +32,7 @@ The follow-up added 2,135 timed jobs. Across both experiments, **6,716 timed job
 
 The pool completed 12.8% more jobs per second than fresh processes in this run. Its p99 was 18.8% lower. Each worker completed at least 15 jobs, giving the measurements more coverage beyond initial startup. The one-minute load averages at the start of the three runs were 83.27, 85.79, and 102.74, respectively. Reuse ran last under heavier load. This single comparison cannot establish that retaining the session caused the lower throughput.
 
-The pool still had a p99 above 2.6 seconds at 32 workers. Eliminating repeated Python startup alone did not resolve the long delays at this width. Separating CPU scheduling, driver delays, and bridge round trips would help identify what to optimize next.
+The pool still had a p99 above 2.6 seconds at 32 workers. Eliminating repeated Python startup alone did not resolve the long delays at this width. The [follow-up profile](POOL-PROFILE.md) measures CPU scheduling, driver delays, and bridge round trips in the same jobs.
 
 ## Memory and ownership
 

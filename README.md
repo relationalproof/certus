@@ -108,6 +108,8 @@ In the [concurrent session benchmark](bench/CONCURRENCY.md), Certus and Chromium
 
 In the [sustained load experiment](bench/SUSTAINED.md), four prewarmed Python workers with a fresh Rattle session per job completed **25.69 jobs/s** with 326 ms p99 latency. Fresh processes completed 12.62 jobs/s with 587 ms p99 latency. The pool is an offline benchmark prototype. Reusing a session across documents retains cookies and the remaining click budget.
 
+The [pool profile](bench/POOL-PROFILE.md) measured 565 synchronous bridge calls per offline inbox job. At 32 workers those calls occupied **890 ms of the average 1,584 ms** in the slowest 5% of profiled jobs. That interval includes scheduling delays.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

@@ -25,3 +25,31 @@ test('slowest five percent keep their own counters across lanes and runs', () =>
   assert.equal(all.length, 21);
   assert.deepEqual(slow.map(row => [row.ns, row.jsWait]), [[140, 40], [130, 30]]);
 });
+
+const fs = require('node:fs');
+const {report, validate} = require('./pool-profile-report.cjs');
+
+test('published profile results reproduce from all timed jobs', () => {
+  assert.equal(report(require('./pool-profile.json')),
+    fs.readFileSync(__dirname + '/pool-profile-results.md', 'utf8'));
+});
+
+test('incomplete pairs, failures, invalid timing and missing or inconsistent counters are rejected', () => {
+  for (const edit of [
+    d => d.trials.pop(),
+    d => d.trials.reverse(),
+    d => d.trials[0].driver.cpu = 0,
+    d => d.trials[1].elapsed = d.targetNs - 1,
+    d => d.trials[0].samples[0].failures.push({job: 0}),
+    d => d.trials[0].samples[0].profiles = [],
+    d => d.trials[1].samples[0].profiles.pop(),
+    d => d.trials[1].samples[0].profiles[0].calls++,
+    d => d.trials[1].samples[0].durations[0] = 1,
+    d => d.fixture = 'other',
+    d => delete d.runtime['bazel-bin/js/certus_profile'],
+  ]) {
+    const data = structuredClone(require('./pool-profile.json'));
+    edit(data);
+    assert.throws(() => validate(data), assert.AssertionError);
+  }
+});

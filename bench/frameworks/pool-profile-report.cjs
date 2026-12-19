@@ -125,6 +125,18 @@ function report(data) {
     '| Workers | Group | Jobs | Bridge wall | QuickJS CPU outside bridge | Bridge CPU in QuickJS | Python CPU | Rattle CPU | QuickJS wait | Python wait | Rattle wait |',
     '| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
   means(['bridge', 'jsOther', 'bridgeCpu', 'pythonCpu', 'pageCpu', 'jsWait', 'pythonWait', 'pageWait']);
+  lines.push('', '## Variation within each profiled run', '',
+    'Each pair shows mean milliseconds for all jobs and for the slowest 5% selected within that run. Load is the host one-minute load average at the start.', '',
+    '| Workers | Round | Load | Jobs | Total | Bridge | Driver and pipes | QuickJS CPU | QuickJS wait | Python wait |',
+    '| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+  for (const width of widths) {
+    for (const trial of data.trials.filter(t => t.width === width && t.mode === 'profile')) {
+      const pair = groups([trial]);
+      const compare = key => pair.map(rows => ms(sum(rows.map(r => r[key])) / rows.length)).join(' / ');
+      row([width, trial.round + 1, trial.load.toFixed(2), pair[0].length,
+        ...['ns', 'bridge', 'driver', 'jsCpu', 'jsWait', 'pythonWait'].map(compare)]);
+    }
+  }
   return lines.join('\n') + '\n';
 }
 
