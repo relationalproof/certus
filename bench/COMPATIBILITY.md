@@ -1,12 +1,49 @@
 # Real-site compatibility with Chromium
 
-Certus fetched **34 of 36** public pages on December 19, 2026. Replaying the same bytes after the parser updates raised agreement on normalized text from **27 to 34 pages**. All 32 ordered CSS queries, link output, and text agreed together on **32 of 34 pages**, up from 24. The median per-page increase in parsing time was **16.3%** in a paired run.
+Certus fetched **34 of 36** public pages on December 19, 2026. On the latest replay, all **1,088 ordered queries** agreed with Chromium. Element names and parents, ordered link output, and normalized text matched on **34 of 34** pages. Parsing time fell on every page, with a **17.1% median reduction** relative to the previous parser.
 
 This benchmark asks what an agent can extract from the initial HTML. Chromium parsed the exact bytes fetched by Certus in an offline, inert document. Neither implementation executed page JavaScript or loaded subresources. A match can still yield an empty application shell. For example, both parsers found zero links on the crates.io snapshot. The results say nothing about layout, hydration, login flows, or click behavior.
 
 [Site list](sites.json) · [Initial measurements](compatibility-results.json) · [Capture](capture.py) · [Comparator](compatibility.cjs) · [Report generator](compatibility_report.py)
 
-## Parser update
+## Optimized parser
+
+[Latest measurements](compatibility-optimized.json) · [Previous measurements](compatibility-replay.json) · [Paired benchmark instructions](#compare-two-parser-binaries)
+
+The [optimized parser](https://github.com/relationalproof/certus/commit/ed70ad2) used the same 34 cached inputs as the [previous parser](https://github.com/relationalproof/certus/commit/258c29b). The input hashes, Chromium version, and all Chromium selector counts matched. Taiwan's HTTP 403 and Spain's transport failure remain in the download denominator. The replay made no new requests.
+
+| Check | Previous | Optimized |
+| --- | ---: | ---: |
+| Match count | 1,083/1,088 | 1,088/1,088 |
+| First result | 1,082/1,088 | 1,088/1,088 |
+| Ordered results | 1,072/1,088 | 1,088/1,088 |
+| Ordered results excluding 278 shared empty cases | 794/810 | 810/810 |
+| Element tree | 31/34 | 34/34 |
+| Ordered href output | 33/34 | 34/34 |
+| Normalized text | 34/34 | 34/34 |
+| All ordered queries, href output, and text | 32/34 | 34/34 |
+
+Three changes resolved the remaining differences.
+
+- **SQLite** now has 198 elements and 84 links. Certus reconstructs an unclosed anchor across list items and assigns each copy its own node ID.
+- **The Guardian** now has 4,970 elements in the same positions as Chromium. An image inside a head-level `noscript` starts the body early. A later body tag supplies attributes to that node.
+- **The UN** now matches all 1,234 elements and their parents. Closing a form removes it from the open stack while leaving its descendants open.
+
+These exact snapshots guided development. This is a regression benchmark on a fixed sample. Agreement on the [measured properties](#what-counts-as-a-match) gives no estimate of compatibility on unseen sites. The [parser](../html/README.md) handles only a subset of HTML error recovery. The [Chromium tests](compatibility.test.cjs) include small offline examples of each fix.
+
+### Performance on the same inputs
+
+The scanner checks eight bytes at a time for possible tag boundaries and groups raw-text and void element names by length. The comparison includes the tree fixes above. Both Rattle binaries ran on logical CPU 14 for 12 alternating rounds. The baseline binary's SHA-256 matches the previous report. Each percentage is the median of 34 per-page changes.
+
+| Operation | Previous median | Optimized median | Median per-page change | Pages with lower time |
+| --- | ---: | ---: | ---: | ---: |
+| Parse | 85.59 µs | 68.90 µs | −17.1% | 34/34 |
+| Query | 20.22 µs | 19.70 µs | −3.6% | 25/34 |
+| Markdown | 270.65 µs | 256.72 µs | −5.6% | 29/34 |
+
+The largest increases in query and Markdown time were 9.9% and 4.8%, both on Python's homepage. Host load can affect the results. Compare timings within one paired run. The [raw data](compatibility-optimized.json) includes every batch and the per-page medians.
+
+## First parser update
 
 [Replay data](compatibility-replay.json) · [Baseline data](compatibility-results.json) · [Paired benchmark instructions](#compare-two-parser-binaries)
 
@@ -26,11 +63,11 @@ The [updated parser](https://github.com/relationalproof/certus/commit/ff005e6) r
 
 No previously passing query, tree, link, or text check regressed. The improvements came from decoding all 2,125 semicolon-terminated HTML5 names, handling numeric references without a trailing semicolon, distinguishing quoted and unquoted attribute values, and closing elements in context. CERN now yields all 823 elements and 119 links. The tokenizer implements a subset of the [HTML parsing rules](https://html.spec.whatwg.org/multipage/parsing.html#tokenization).
 
-Three pages still differ on at least one check.
+Three pages still differed at this stage.
 
-- **SQLite** has 80 links in Certus and 84 in Chromium. Chromium reconstructs formatting elements after an unclosed anchor. This shifts later element positions and affects ten ordered queries.
-- **The Guardian** has an image inside a head-level `noscript` element. Chromium inserts the body earlier. Six ordered queries differ, although href output and normalized text agree.
-- **The UN** has one remaining parent mismatch. A closing form tag leaves different containers open in the two parsers. All 32 queries, href output, and normalized text agree.
+- **SQLite** had 80 links in Certus and 84 in Chromium. Chromium reconstructs formatting elements after an unclosed anchor. This shifted later element positions and affected ten ordered queries.
+- **The Guardian** had an image inside a head-level `noscript` element. Chromium inserts the body earlier. Six ordered queries differed, although href output and normalized text agreed.
+- **The UN** had one remaining parent mismatch. A closing form tag left different containers open in the two parsers. All 32 queries, href output, and normalized text agreed.
 
 ### Paired timings
 
@@ -88,7 +125,7 @@ Both Rattle binaries ran on logical CPU 14 with the same input bytes. The baseli
 
 ## Initial benchmark
 
-The sections below preserve the original measurements and diagnostic observations before the parser changes. To generate the updated tables, run `python3 bench/compatibility_report.py bench/compatibility-replay.json`.
+The sections below preserve the original measurements and diagnostic observations before the parser changes. To generate the latest tables, run `python3 bench/compatibility_report.py bench/compatibility-optimized.json`.
 
 The sample includes six pages each from software projects, documentation, publishers, public institutions, international government sites, and products. It is a fixed convenience sample. The 34 successful responses contained 8,807,076 bytes. Taiwan's portal returned HTTP 403. The request to Spain's portal failed with a general transport error. Those two attempts count toward fetch success only.
 
@@ -123,7 +160,7 @@ The sample includes six pages each from software projects, documentation, publis
 | Omitted end tags on SQLite | The first tree difference was the parent of a list item. The page also contained unclosed anchors. Chromium produced 84 links and Certus produced 80. |
 | Document structure | On React, Kubernetes, and PostgreSQL, parent relationships differed while all 32 ordered queries agreed. The Guardian, UN, and Vercel had 6, 14, and 1 differing ordered queries, respectively. |
 
-The diagnostic edits above did not affect the scores or timings. These findings guided the [parser update](#parser-update).
+The diagnostic edits above did not affect the scores or timings. These findings guided the [first parser update](#first-parser-update).
 
 ### Initial timings
 
@@ -190,10 +227,10 @@ The parser timers exclude process startup and input and output transfers. Chromi
 To inspect the recorded results, run this command from the repository root. It needs only Python.
 
 ```sh
-python3 bench/compatibility_report.py bench/compatibility-results.json
+python3 bench/compatibility_report.py bench/compatibility-optimized.json
 ```
 
-To collect a new sample, follow the [Rattle setup](../README.md#quick-start) and install [Playwright and Chromium](../README.md#chromium-demo). The test below checks a small inert document and intentionally perturbs the reference to verify that the comparator detects mismatches.
+To collect a new sample, follow the [Rattle setup](../README.md#quick-start) and install [Playwright and Chromium](../README.md#chromium-demo). The test below checks inert documents, including malformed HTML, and intentionally perturbs the reference to verify that the comparator detects mismatches.
 
 ```sh
 ./build.sh
