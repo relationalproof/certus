@@ -100,6 +100,8 @@ In the [execution profile](bench/EXECUTION.md), rotating the same 1,024 React ro
 
 In the [sibling navigation benchmark](bench/SIBLINGS.md), a repeated walk over 1,024 siblings used **0.262 ms** of worker CPU, down from 1.528 ms. Median Preact CPU for a move and insertion fell by 20.7% in one run and 17.6% in a repeat. React took slightly longer in both runs. A separate probe traced 523,776 steps through React's own Fiber tree during that update.
 
+In the [QuickJS and Node V8 experiment](bench/ENGINES.md), QuickJS started faster in all 105 pairs. Node V8 finished five consecutive React rotation cycles at 1,024 rows in **174.573 ms** including startup, compared with 392.190 ms for QuickJS. In a separate run with memory sampling, the Node worker used 5.6 times as much proportional memory after five cycles. V8 is limited to trusted offline benchmarks. Certus uses QuickJS for JavaScript sessions.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

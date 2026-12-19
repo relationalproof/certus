@@ -51,7 +51,7 @@ On this flat keyed list, each search skips the later siblings that also need pla
 
 In the timing runs the inner loop had no counter. Each search had two thread CPU clock reads and a cleanup block. The control ran the original bundle in the same profiling worker. Both measured the synchronous update from just before `listBench.insert()` through its return. Search share is the median fraction of synchronous CPU in the instrumented trials. Probe overhead and run-to-run variation limit attribution, especially for a single short search. The share does not predict a speedup.
 
-Optimizing DOM navigation cannot remove React's internal sibling steps. The difference between the two rotations suggests testing the same renderer work across JavaScript engines before changing the bridge again.
+Optimizing DOM navigation cannot remove React's internal sibling steps. The [engine comparison](ENGINES.md) runs the same React rotations on QuickJS and Node V8 with the same DOM bootstrap and Rattle page host.
 
 ## Regression checks
 
