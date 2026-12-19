@@ -206,3 +206,67 @@ class DomCache(unittest.TestCase):
     def test_uncompressed_creations_still_fit_eight_per_request(self):
         self.js("for(let i=0;i<1024;i++) document.createElement('p')")
         self.assertEqual(self.calls['build'], 128)
+
+    def test_same_parent_moves_observe_order_before_host_flush(self):
+        self.session.run(load('<main><a>A</a><b>B</b><i>I</i><u>U</u></main>'))
+        self.js("""const box=document.querySelector('main'), saved=box.childNodes,
+            [a,b,i,u]=saved, t=a.firstChild; t.isConnected""")
+        self.calls.clear()
+        self.assertTrue(self.js("""box.appendChild(a); box.appendChild(b);
+            const first = box.firstChild === i;
+            box.appendChild(i);
+            const last = box.lastChild === i;
+            box.appendChild(u);
+            const next = u.previousSibling === i && a.nextSibling === b;
+            box.appendChild(a);
+            const rows = box.childNodes;
+            first && last && next && rows.every((v,j)=>v===[b,i,u,a][j]) &&
+              saved[0]===a && saved[3]===u && t.isConnected"""))
+        self.assertEqual(self.calls, {'append-many': 1})
+        self.assertEqual(self.js("box.textContent"), 'BIUA')
+        self.assertTrue(self.js("""box.insertBefore(a,b); t.isConnected"""))
+        self.assertEqual(self.calls['connected'], 0)
+        self.assertFalse(self.js("a.remove(); t.isConnected"))
+        self.assertEqual(self.calls['connected'], 1)
+
+    def test_mixed_runs_across_batches_match_individual_array_edits(self):
+        self.session.run(load('<main>' + '<i></i>' * 80 + '</main>'))
+        self.js("""const box=document.querySelector('main'), items=box.childNodes;
+            const expected=items.slice(), same=xs=>xs.length===expected.length &&
+              xs.every((node,i)=>node===expected[i]); void 0""")
+        self.calls.clear()
+        result = self.session.run(evaluate("""const moves=[...items.slice(4,41), items[4], items[4],
+            items[1], items[79], ...items.slice(45,78)];
+            for(const child of moves){
+              expected.splice(expected.indexOf(child),1);
+              expected.push(child);
+              box.appendChild(child);
+            }
+            same(box.childNodes) && same(document.querySelectorAll('main > i'))"""))
+        self.assertEqual(result['writes'], 74)
+        self.assertTrue(result['value'])
+        self.assertEqual(self.calls, {'append-many': 3, 'lookup': 1})
+
+    def test_mix_cached_moves_and_detached_appends_in_one_request(self):
+        self.js("""const box=document.createElement('div'), [a,b,c,d]=
+            Array.from('abcd',name=>document.createElement(name));
+            box.appendChild(a); box.appendChild(b); box.appendChild(c);
+            a.isConnected""")
+        self.calls.clear()
+        self.assertTrue(self.js("""box.appendChild(a); box.appendChild(b); box.appendChild(d);
+            box.appendChild(c);
+            box.childNodes.every((node,i)=>node===[a,b,d,c][i]) && !a.isConnected"""))
+        self.assertEqual(self.calls['append-many'], 1)
+        self.assertTrue(self.js("""document.querySelector('main').appendChild(box);
+            a.isConnected && box.firstElementChild===a && b.nextElementSibling===d"""))
+
+    def test_uncached_parent_list_and_failure_after_a_flushed_run(self):
+        self.session.run(load('<main><a>A</a><b>B</b><i>I</i></main>'))
+        self.assertTrue(self.js("""const a=document.querySelector('a'), box=a.parentElement;
+            box.appendChild(a); box.firstChild.localName==='b' && box.lastChild===a"""))
+        with self.assertRaisesRegex(client.CertusError, 'invalid-tree-edit'):
+            self.js("""const [b,i]=box.childNodes;
+                box.appendChild(b); box.appendChild(i);
+                if (box.textContent!=='ABI') throw Error('wrong order');
+                a.appendChild(box)""")
+        self.assertEqual(self.js("document.querySelector('main').textContent"), 'BIA')

@@ -14,6 +14,7 @@
   const pending = [], created = [], appends = [];
   function flush() {
     if (appends.length) {
+      applyMoves();
       request(["append-many", ...appends]);
       appends.length = 0;
     }
@@ -79,6 +80,13 @@
           (appends.length && appends[0] !== handles.get(parent))) flush();
       if (!appends.length) appends.push(handles.get(parent));
       appends.push(ref);
+      if (!separate) {
+        // A direct child stays under the same parent. Its entire subtree
+        // keeps the same connectivity, even while the parent is detached.
+        queueMove(childLists.get(parent), child);
+        return;
+      }
+      applyMoves();
     } else {
       call("append", parent, child);
     }
@@ -111,10 +119,34 @@
     childLists = new WeakMap();
     connected = new WeakMap();
   }
+  // At most one contiguous run can be pending within the current 32-child
+  // append request. A local read can finish the run without host traffic.
+  let moves = null;
+  function applyMoves() {
+    if (!moves) return;
+    const {list, start, count} = moves;
+    moves = null;
+    if (start + count !== list.length) list.push(...list.splice(start, count));
+  }
+  function queueMove(list, child) {
+    if (!list) return;
+    if (moves && moves.list === list && list[moves.start + moves.count] === child) {
+      moves.count++;
+      return;
+    }
+    applyMoves();
+    moves = {list, start: list.indexOf(child), count: 1};
+  }
+  function knownChildren(node) {
+    const list = childLists.get(node);
+    if (moves && list === moves.list) applyMoves();
+    return list;
+  }
   function moved(child, parent, before = null) {
     if (child === before) return;
     // Every cached list has a matching back link for each child.
-    const previous = childLists.get(parents.get(child));
+    const oldParent = parents.get(child);
+    const previous = childLists.get(oldParent);
     if (previous) previous.splice(previous.indexOf(child), 1);
     parents.set(child, parent);
     const next = childLists.get(parent);
@@ -123,8 +155,8 @@
       if (before) next.splice(next.indexOf(before), 0, child);
       else next.push(child);
     }
-    // A moved subtree may cross the document boundary at any depth.
-    connected = new WeakMap();
+    // Only a change of parent can cross the document boundary.
+    if (oldParent !== parent) connected = new WeakMap();
   }
   function replacedContent(node, value) {
     if (texts.has(node)) return;
@@ -382,7 +414,7 @@
     get childNodes() {
       // The public snapshot limit also applies to a locally assembled list.
       // Single-node navigation can use the existing links without copying it.
-      const known = childLists.get(this);
+      const known = knownChildren(this);
       if (!known || known.length > 1024) {
         const children = call("children", this).map(([id, text]) => element(id, text));
         for (const child of children) parents.set(child, this);
@@ -391,12 +423,12 @@
       return childLists.get(this).slice();
     }
     hasChildNodes() { return this.firstChild !== null; }
-    get firstChild() { return (childLists.get(this) ?? this.childNodes)[0] ?? null; }
-    get lastChild() { return (childLists.get(this) ?? this.childNodes).at(-1) ?? null; }
+    get firstChild() { return (knownChildren(this) ?? this.childNodes)[0] ?? null; }
+    get lastChild() { return (knownChildren(this) ?? this.childNodes).at(-1) ?? null; }
     #sibling(offset) {
       const parent = this.parentElement;
       if (!parent) return null;
-      const siblings = childLists.get(parent) ?? parent.childNodes;
+      const siblings = knownChildren(parent) ?? parent.childNodes;
       return siblings[siblings.indexOf(this) + offset] ?? null;
     }
     get nextSibling() { return this.#sibling(1); }
