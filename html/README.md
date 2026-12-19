@@ -27,7 +27,8 @@ The line number is the one-based node ID. Each row lists the parent ID, kind, st
 - `E` marks an element name.
 - `T` marks text.
 - `B` marks an implied `tbody`. Its span points to the opening angle bracket of the first `tr`. Queries see the name `tbody`.
-- `D` marks an implied `body`. Inert parsing moves body content out of a head-level `noscript`. If an explicit body tag follows, its source span and attributes attach to the original body ID. In that case the dump uses `E`, and source offsets can differ from tree order.
+- `H` marks an implied `head` when metadata precedes the explicit head in an HTML document.
+- `D` marks an implied `body`. Body content can close an open head or a head-level `noscript`. If an explicit body tag follows, its source span and attributes attach to the original body ID. In that case the dump uses `E`, and source offsets can differ from tree order.
 
 [The guard command](../parse/src/main.rt) maps parsed nodes to the [action engine](../engine/src/lib.rt). It takes a snapshot, simulates replacing the node named by the second argument (0 skips replacement), and checks the identity of the first argument. The examples return `deny` and `allow`, respectively. This simulation replaces a single slot. It skips JavaScript, visibility checks, subtree updates, and actual clicks.
 

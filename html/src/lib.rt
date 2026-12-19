@@ -8,6 +8,7 @@ pub type Node = (usize, bool, usize, usize, u8);
 pub const SOURCE: u8 = 0;
 pub const IMPLIED_TBODY: u8 = 1;
 pub const IMPLIED_BODY: u8 = 2;
+pub const IMPLIED_HEAD: u8 = 3;
 
 pub fn append(nodes: &mut Vec<Node>, node: Node, size: usize) -> bool
     ensures { (result, nodes.new) ≡ specs.append nodes.old node size }
@@ -212,14 +213,16 @@ fn close(s: &[u8], nodes: &[Node], parent: usize, name: &[u8]) -> usize
         let (up, _, lo, hi, implied) = nodes[id - 1];
         if up >= id || lo >= hi || hi > s.len() { return parent; }
         if implied == IMPLIED_BODY {
-            if name.eq_ignore_ascii_case(b"body") || name.eq_ignore_ascii_case(b"html") { return id; }
+            if name.eq_ignore_ascii_case(b"body") || name.eq_ignore_ascii_case(b"html") { return parent; }
+        } else if implied == IMPLIED_HEAD {
+            if name.eq_ignore_ascii_case(b"head") { return up; }
         } else if implied == IMPLIED_TBODY {
             if name.eq_ignore_ascii_case(b"tbody") { return up; }
         } else {
             let open = &s[lo..hi];
-            // Content after either document end tag still belongs to the body.
+            // Neither document end tag pops open descendants of the body.
             if open.eq_ignore_ascii_case(b"body") && (name.eq_ignore_ascii_case(b"body")
-                || name.eq_ignore_ascii_case(b"html")) { return id; }
+                || name.eq_ignore_ascii_case(b"html")) { return parent; }
             if open.eq_ignore_ascii_case(name) { return up; }
             if name.eq_ignore_ascii_case(b"p") && (open.eq_ignore_ascii_case(b"button")
                 || open.eq_ignore_ascii_case(b"td") || open.eq_ignore_ascii_case(b"th")
@@ -234,6 +237,7 @@ pub fn tag<'a>(s: &'a [u8], node: Node) -> &'a [u8] {
     if node.1 || node.2 >= node.3 || node.3 > s.len() { return b""; }
     if node.4 == IMPLIED_TBODY { return b"tbody"; }
     if node.4 == IMPLIED_BODY { return b"body"; }
+    if node.4 == IMPLIED_HEAD { return b"head"; }
     &s[node.2..node.3]
 }
 
@@ -398,7 +402,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
     let mut nodes = Vec::new();
     let mut parent = 0usize;
     let mut root = 0usize;
-    let mut after_head = false;
+    let mut head = 0usize;
     let mut head_noscript = false;
     let mut body = 0usize;
     // Avoid walking the ancestor chain on every block start in deep documents.
@@ -414,14 +418,29 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         let (kind, lo, hi, end) = next(s, i, raw);
         i = end;
         if kind == SKIP { continue; }
-        if head_noscript && raw.is_empty() {
+        // Metadata before an explicit head starts the head immediately.
+        if head == 0 && root != 0 && parent == root && (kind == OPEN || kind == EMPTY)
+            && head_content(&s[lo..hi]) && lo > 0 && nodes.len() < lo {
+            let made_head = append(&mut nodes, (parent, false, lo - 1, lo, IMPLIED_HEAD), s.len());
+            prove! { made_head ≡ true };
+            if made_head {
+                head = nodes.len();
+                parent = head;
+            }
+        }
+        prove! { parent ≤ length nodes };
+        prove! { length nodes < end };
+        prove! { specs.Valid nodes (length s.now) };
+        if (head_noscript || (head != 0 && parent == head)) && raw.is_empty() {
             let token = &s[lo..hi];
             if kind == CLOSE && token.eq_ignore_ascii_case(b"noscript") {
                 head_noscript = false;
-            } else if kind != CLOSE && (if kind == TEXT { !only_space(token) } else { !head_content(token) }) {
-                // Inert parsing moves body content out of a head-level noscript.
+            } else if kind != CLOSE && (if kind == TEXT { !only_space(token) } else {
+                !head_content(token) && !token.eq_ignore_ascii_case(b"noscript")
+                    && !token.eq_ignore_ascii_case(b"head") && !token.eq_ignore_ascii_case(b"html")
+            }) {
+                // Body content closes the head even without an explicit end tag.
                 head_noscript = false;
-                after_head = false;
                 parent = close(s, &nodes, parent, b"head");
                 if !(kind == OPEN && token.eq_ignore_ascii_case(b"body")) && nodes.len() < lo && lo > 0 {
                     let made = append(&mut nodes, (parent, false, lo - 1, lo, IMPLIED_BODY), s.len());
@@ -466,7 +485,8 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         }
         prove! { length nodes < end };
         prove! { parent ≤ length nodes };
-        if kind == TEXT && !after_head {
+        prove! { specs.Valid nodes (length s.now) };
+        if kind == TEXT {
             let text = append(&mut nodes, (parent, true, lo, hi, SOURCE), s.len());
             prove! { text ≡ true };
             continue;
@@ -494,10 +514,8 @@ pub fn parse(s: &[u8]) -> Vec<Node>
                 }
                 continue;
             }
-            if name.eq_ignore_ascii_case(b"head") && parent > 0
-                && tag(s, nodes[parent - 1]).eq_ignore_ascii_case(b"head") {
-                after_head = true;
-            } else {
+            // Keep the insertion point for trailing metadata until body content.
+            if !(name.eq_ignore_ascii_case(b"head") && parent == head) {
                 let up = close(s, &nodes, parent, name);
                 if up < anchor && up > 0 && name.eq_ignore_ascii_case(b"li") {
                     let container = tag(s, nodes[up - 1]);
@@ -523,12 +541,9 @@ pub fn parse(s: &[u8]) -> Vec<Node>
             continue;
         }
         if form != 0 && kind == OPEN && name.eq_ignore_ascii_case(b"form") { continue; }
-        if after_head && raw.is_empty() {
-            let metadata = if kind == TEXT { only_space(name) } else { head_content(name) };
-            if !metadata {
-                parent = close(s, &nodes, parent, b"head");
-                after_head = false;
-            }
+        if kind == OPEN && name.eq_ignore_ascii_case(b"head") {
+            if head != 0 { continue; }
+            head = nodes.len() + 1;
         }
         if paragraph != 0 && kind != TEXT && ends_paragraph(name) {
             parent = close(s, &nodes, parent, b"p");
@@ -566,6 +581,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
             i = after_template(s, i);
         } else if added && kind == OPEN && !is_void(name) {
             parent = nodes.len();
+            if name.eq_ignore_ascii_case(b"body") { body = parent; }
             if name.eq_ignore_ascii_case(b"form") { form = parent; }
             if name.eq_ignore_ascii_case(b"p") { paragraph = parent; }
             if anchor == 0 && name.eq_ignore_ascii_case(b"a") { anchor = parent; }

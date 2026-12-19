@@ -134,6 +134,7 @@ fn main() -> u8 {
             let tree = html::parse(&input);
             for &(parent, text, lo, hi, implied) in tree.as_slice() {
                 if text { println!("{} T {} {}", parent, lo, hi); }
+                else if implied == html::IMPLIED_HEAD { println!("{} H {} {}", parent, lo, hi); }
                 else if implied == html::IMPLIED_BODY { println!("{} D {} {}", parent, lo, hi); }
                 else if implied == html::IMPLIED_TBODY { println!("{} B {} {}", parent, lo, hi); }
                 else { println!("{} E {} {}", parent, lo, hi); }

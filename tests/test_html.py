@@ -19,8 +19,8 @@ class HTML(unittest.TestCase):
             parent, start, stop = int(parent), int(start), int(stop)
             self.assertTrue(0 <= parent <= len(result))
             if parent:
-                self.assertIn(result[parent - 1][1], (b"E", b"B", b"D"))
-            self.assertIn(kind, (b"E", b"T", b"B", b"D"))
+                self.assertIn(result[parent - 1][1], (b"E", b"B", b"D", b"H"))
+            self.assertIn(kind, (b"E", b"T", b"B", b"D", b"H"))
             self.assertTrue(0 <= start < stop <= len(data))
             if ordered_spans:
                 self.assertLessEqual(end, start)
@@ -169,6 +169,31 @@ class HTML(unittest.TestCase):
         page = b"<p>one</br></BR>two</p><script></br></script>"
         self.assertEqual(run(page, "query-all", "p > br"), b"3\n4\n")
         self.assertEqual(run(page, "text"), b"one\ntwo\n")
+
+    def test_early_metadata_and_late_head(self):
+        page = b'<html><meta id="a"><head><title>title</title></head><body>ok'
+        self.assertEqual(self.tree(page)[1], (1, b"H", b"<"))
+        self.assertEqual(run(page, "query-all", "html > head"), b"2\n")
+        self.assertEqual(run(page, "query-all", "head > meta#a"), b"3\n")
+        self.assertEqual(run(page, "query-all", "head[id]"), b"")
+        self.assertEqual(run(page, "text"), b"ok\n")
+
+    def test_embedded_document_boundaries_keep_open_container(self):
+        page = (b'<html><meta/><head></head><body><section><html><head></head>'
+                b'<body><span>inside</span></body></html><p>after</p></section>')
+        self.assertEqual(run(page, "query-all", "head > meta"), b"3\n")
+        self.assertEqual(run(page, "query-all", "body"), b"4\n")
+        self.assertEqual(run(page, "query", "section > p"), b"8\n")
+
+    def test_body_start_implicitly_closes_head(self):
+        for tag in [b"div", b"svg"]:
+            page = b"<html><head><script>init()</script><" + tag + b"></" + tag + b">"
+            page += b'</head><body id="main">ok'
+            self.assertEqual(run(page, "query-all", "html > body#main"), b"5\n")
+            self.assertEqual(run(page, "query-all", "body > " + tag.decode()), b"6\n")
+        page = b'<html><head><meta><body>ok'
+        self.assertEqual(self.tree(page)[3], (1, b"E", b"body"))
+        self.assertEqual(run(page, "text"), b"ok\n")
 
     def test_head_noscript_moves_content_to_body(self):
         page = (b'<html><head><noscript><!-- note --><img alt="logo"></noscript>'

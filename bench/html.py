@@ -52,8 +52,8 @@ def compare(data):
         p, lo, hi = int(parent), int(lo), int(hi)
         if p not in ids or not 0 <= lo < hi <= len(data):
             raise ValueError(f"Invalid arena record {row!r}")
-        if kind in (b"E", b"B", b"D"):
-            tag = {b"B": b"tbody", b"D": b"body"}.get(kind, data[lo:hi].lower())
+        if kind in (b"E", b"B", b"D", b"H"):
+            tag = {b"B": b"tbody", b"D": b"body", b"H": b"head"}.get(kind, data[lo:hi].lower())
             elements.append((ids[p], tag))
             ids[index] = len(elements)
     output = subprocess.check_output([BASELINE, "reference"], input=data)
