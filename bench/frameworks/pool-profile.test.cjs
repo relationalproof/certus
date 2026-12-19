@@ -33,3 +33,33 @@ test('a complete profile covers nested bridge calls and resets after retirement'
 test('pool probes cannot change the lifecycle under study', () => {
   for (const mode of ['fresh', 'reuse']) assert.throws(() => slot(mode, 0, () => {}));
 });
+
+const {schedule, trial, widths, rounds} = require('./pool-profile.cjs');
+
+test('each width gets balanced adjacent profile and control pairs', () => {
+  const orders = Array.from({length: rounds}, (_, r) => schedule(r));
+  for (const width of widths) {
+    const pairs = orders.map(order => {
+      const index = order.findIndex(t => t.width === width);
+      assert.notEqual(index, -1);
+      assert.equal(order[index + 1].width, width);
+      return order.slice(index, index + 2).map(t => t.mode).join('/');
+    });
+    for (const order of ['control/profile', 'profile/control']) {
+      assert.equal(pairs.filter(pair => pair === order).length, rounds / 2);
+    }
+  }
+});
+
+test('only measured profile jobs carry counters, in per-lane completion order', async () => {
+  for (const mode of ['control', 'profile']) {
+    const run = await trial(plan(240), {width: 2, mode}, 1, 6);
+    assert.equal(run.samples.flatMap(lane => lane.durations).length, 6);
+    assert.ok(run.driver.cpu > 0 && run.driver.wait >= 0);
+    for (const lane of run.samples) {
+      assert.deepEqual(lane.failures, []);
+      if (mode === 'control') assert.equal(lane.profiles, undefined);
+      else assert.equal(lane.profiles.length, lane.durations.length);
+    }
+  }
+});
