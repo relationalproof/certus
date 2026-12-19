@@ -1,9 +1,10 @@
 """Check the frozen benchmark inputs without contacting any site."""
 from contextlib import redirect_stdout
-import io
 import hashlib
+import io
 import json
 from pathlib import Path
+from statistics import median
 import tempfile
 import unittest
 from unittest.mock import call, patch
@@ -88,3 +89,46 @@ class Holdout(unittest.TestCase):
         self.assertIn("| offline | 0/1 | n/a | 0/1 (0.0%) | n/a |", tables)
         for key, value in (("all_mismatch", [0]), ("same_hrefs", False), ("same_text", False)):
             self.assertFalse(compatibility_report.combined(dict(score, **{key: value})))
+
+    def test_first_run_matches_frozen_inputs_and_raw_batches(self):
+        raw = (BENCH / "holdout.json").read_bytes()
+        data = json.loads((BENCH / "holdout-results.json").read_text())
+        self.assertEqual(data["sites_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(data["parser_sha256"],
+                         "299bc0073757e91f30de3809fbdfcf855444e08b32822d284cbec19b9fa55764")
+        expected = [(name, group, url) for group, sites in json.loads(raw).items()
+                    for name, url in sites.items()]
+        self.assertEqual([(name, p["group"], p["url"]) for name, p in data["pages"].items()],
+                         expected)
+        width = len(data["selectors"])
+        self.assertEqual(width, 32)
+        scores = []
+        for name, page in data["pages"].items():
+            with self.subTest(page=name):
+                if "error" in page:
+                    self.assertNotIn("comparison", page)
+                    self.assertNotIn("timing", page)
+                    continue
+                self.assertRegex(page["sha256"], r"^[a-f0-9]{64}$")
+                c = page["comparison"]
+                scores.append(c)
+                counts = c["certus_counts"], c["chromium_counts"]
+                for values in counts:
+                    self.assertEqual(len(values), width)
+                self.assertEqual(c["both_empty"], [i for i, pair in enumerate(zip(*counts))
+                                                   if pair == (0, 0)])
+                self.assertEqual(c["count_mismatch"], [i for i, (x, y) in enumerate(zip(*counts))
+                                                       if x != y])
+                self.assertTrue(set(c["count_mismatch"]) <= set(c["all_mismatch"]))
+                self.assertTrue(set(c["first_mismatch"]) <= set(c["all_mismatch"]))
+                self.assertEqual(c["same_tree"], c["first_tree_diff"] is None)
+                self.assertEqual(set(page["timing"]), {"bench", "bench-query", "bench-markdown"})
+                for timing in page["timing"].values():
+                    batches = timing["batches_ns"]
+                    self.assertEqual(len(batches), 9)
+                    self.assertGreater(min(batches), 0)
+                    self.assertAlmostEqual(median(batches) / timing["iterations"],
+                                           timing["median_ns"], delta=0.5)
+        self.assertEqual(len(scores), 83)
+        self.assertEqual(sum(map(compatibility_report.combined, scores)), 75)
+        self.assertEqual(sum(len(c["all_mismatch"]) for c in scores), 94)
