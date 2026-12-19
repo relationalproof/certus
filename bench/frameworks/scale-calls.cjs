@@ -1,22 +1,29 @@
-// Fresh sessions match scale.cjs. Observe the mount only, without a timer.
+// Fresh sessions match scale.cjs. Count operations without a timer.
 const {count} = require('./calls.cjs');
 const {program} = require('./run.cjs');
 const {listPlan} = require('./list.cjs');
 const {frameworks} = require('./perf.cjs');
 const {sizes} = require('./scale.cjs');
 
-function trace(framework, size) {
+function traceEdits(framework, size, mountOnly = false) {
   const input = program(framework, 'event');
   const plan = listPlan(framework, size);
   input.steps = input.steps.filter(step => step.name.startsWith('load '));
-  input.steps.push({name: 'setup', source: plan.setup},
-    {name: 'mount', size, source: plan.operations[0].source});
-  const [mount] = count(input);
-  return {framework, ...mount};
+  input.steps.push({name: 'setup', source: plan.setup});
+  for (const {name, source} of plan.operations) {
+    input.steps.push({name, size, source});
+    if (mountOnly) break;
+  }
+  return count(input).map(row => ({framework, ...row}));
 }
 
-module.exports = {trace};
+function trace(framework, size) {
+  return traceEdits(framework, size, true)[0];
+}
+
+module.exports = {trace, traceEdits};
 if (require.main === module) {
-  const rows = frameworks.flatMap(f => sizes.map(size => trace(f, size)));
+  const mountOnly = process.argv[2] !== '--edits';
+  const rows = frameworks.flatMap(f => sizes.flatMap(size => traceEdits(f, size, mountOnly)));
   console.log(JSON.stringify(rows, null, 2));
 }

@@ -11,6 +11,28 @@ const sizes = [64, 128, 256, 512, 1024];
 // Keep validation outside the timed render. Read labels in groups of 64 so
 // the observer never consumes the render's request budget.
 async function verify(evaluate, expected) {
+  if (expected.labels.length > 1024) {
+    // The extra keyed row exceeds a single selector result. Walk the actual
+    // host tree, checking element type, order, identity and the exact end.
+    await evaluate(`globalThis.scaleCursor = document.querySelector('#list-bench > ul').firstElementChild;
+      globalThis.scaleRefs ??= new Map(); void 0`);
+    for (let start = 0; start < expected.labels.length; start += 32) {
+      const values = await evaluate(`(() => {
+        const results = [];
+        for (let i = 0; i < 32 && scaleCursor; i++) {
+          const label = scaleCursor.textContent;
+          const retained = !scaleRefs.has(label) || scaleRefs.get(label) === scaleCursor;
+          results.push([scaleCursor.localName, label, retained]);
+          scaleRefs.set(label, scaleCursor);
+          scaleCursor = scaleCursor.nextElementSibling;
+        }
+        return results;
+      })()`);
+      assert.deepEqual(values, expected.labels.slice(start, start + 32).map(label => ['li', label, true]));
+    }
+    assert.equal(await evaluate('scaleCursor === null'), true);
+    return;
+  }
   const count = await evaluate(`globalThis.scaleRows = Array.from(
     document.querySelectorAll('#list-bench > ul > li'));
     globalThis.scaleRefs ??= new Map();
@@ -74,24 +96,29 @@ function schedule(round) {
 }
 
 async function main() {
-  const before = process.argv[2];
-  if (!before) throw Error('Supply the path to the baseline certus_html executable');
+  const replay = process.argv[2] === '--replay';
+  const before = replay ? null : process.argv[2];
+  if (!replay && !before) throw Error('Use --replay or supply a protocol-compatible baseline executable');
   const smoke = process.argv[3] === '--smoke';
   const report = metadata(smoke ? 1 : 21, ['scale.cjs']);
   report.sizes = sizes;
   delete report.iterations;
-  report.before = createHash('sha256').update(fs.readFileSync(before)).digest('hex');
-  assert.notEqual(report.before, report.runtime['bazel-bin/parse/certus_html']);
+  if (before) {
+    report.before = createHash('sha256').update(fs.readFileSync(before)).digest('hex');
+    assert.notEqual(report.before, report.runtime['bazel-bin/parse/certus_html']);
+  }
   for (let round = 0; round <= report.rounds; round++) {
     const counts = {};
     for (const {engine, framework, size} of schedule(round)) {
+      if (replay && engine === 'before') continue;
       const row = await trial(engine, framework, size, before);
       if (round) report.trials.push({round, ...row});
       if (row.blocked) counts[engine] = (counts[engine] || 0) + 1;
     }
     console.log(round, 'blocked', counts);
   }
-  const dest = path.resolve(__dirname, '../../.work', smoke ? 'scale-smoke.json' : 'scale.json');
+  const name = 'scale' + (replay ? '-replay' : '') + (smoke ? '-smoke' : '') + '.json';
+  const dest = path.resolve(__dirname, '../../.work', name);
   fs.mkdirSync(path.dirname(dest), {recursive: true});
   fs.writeFileSync(dest, JSON.stringify(report, null, 2) + '\n');
   console.log('Wrote', dest);
