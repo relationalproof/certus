@@ -90,7 +90,7 @@ def test_frameworks(work):
                     ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
     subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
                    cwd=folder, check=True)
-    subprocess.run(["node", "--test", "app.test.cjs"], cwd=folder, check=True)
+    subprocess.run(["node", "--test"], cwd=folder, check=True)
 
 
 def main():
