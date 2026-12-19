@@ -1,0 +1,10 @@
+{
+  "name": "certus-framework-benchmark",
+  "private": true,
+  "dependencies": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  }
+}

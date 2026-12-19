@@ -3,3 +3,4 @@ bazel-*
 __pycache__/
 bench/parser/target/
 mutant_*/
+/bench/frameworks/node_modules/
