@@ -270,3 +270,22 @@ class DomCache(unittest.TestCase):
                 if (box.textContent!=='ABI') throw Error('wrong order');
                 a.appendChild(box)""")
         self.assertEqual(self.js("document.querySelector('main').textContent"), 'BIA')
+
+    def test_pending_moves_on_oversized_list_keep_single_node_reads_local(self):
+        self.js("""const box=document.createElement('div'), items=[];
+            for (let i=0; i<1025; i++) {
+              const row=document.createElement('i');
+              row.textContent=String(i);
+              items.push(row);
+              box.appendChild(row);
+            }
+            document.querySelector('main').appendChild(box); void 0""")
+        self.calls.clear()
+        self.assertTrue(self.js("""for(let i=0;i<33;i++) box.appendChild(items[i]);
+            box.firstChild===items[33] && box.lastChild===items[32] &&
+              items[0].previousSibling===items[1024]"""))
+        self.assertEqual(self.calls, {'append-many': 2})
+        self.assertTrue(self.js("box.firstElementChild===items[33]"))
+        with self.assertRaisesRegex(client.CertusError, 'too-many-children'):
+            self.js("box.appendChild(items[33]); box.childNodes")
+        self.assertEqual(self.js("document.querySelector('div').firstElementChild.textContent"), '33')
