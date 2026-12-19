@@ -8,6 +8,8 @@ const operations = ['mount', 'insert', 'remove'];
 const names = {preact: 'Preact', vue: 'Vue', react: 'React',
   before: 'Certus before', after: 'Certus after', chromium: 'Chromium'};
 
+const duration = n => assert.ok(Number.isSafeInteger(n) && n > 0);
+
 function validatePairs(arena, data) {
   for (const rounds of [arena.rounds, data.rounds]) assert.ok(Number.isInteger(rounds) && rounds > 0);
   assert.equal(arena.sha256.before, data.before);
@@ -15,7 +17,6 @@ function validatePairs(arena, data) {
   assert.notEqual(arena.sha256.before, arena.sha256.after);
   assert.deepEqual(data.sizes, sizes);
   assert.deepEqual(arena.cases.map(row => row.rows), sizes);
-  const duration = n => assert.ok(Number.isSafeInteger(n) && n > 0);
   for (const row of arena.cases) {
     assert.equal(row.samples_ns.length, arena.rounds);
     row.samples_ns.forEach((pair, i) => {
@@ -24,6 +25,10 @@ function validatePairs(arena, data) {
       duration(pair.after);
     });
   }
+  validateTrials(data);
+}
+
+function validateTrials(data) {
   let index = 0;
   for (let round = 1; round <= data.rounds; round++) {
     for (const expected of schedule(round)) {
@@ -110,7 +115,7 @@ function report(arena, data, calls) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = {report, validate, validatePairs};
+module.exports = {report, validate, validatePairs, validateTrials};
 if (require.main === module) {
   const inputs = process.argv.slice(2).map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
   process.stdout.write(report(...inputs));
