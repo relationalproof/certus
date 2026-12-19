@@ -86,6 +86,7 @@ def build_quickjs(work):
 
 def test_frameworks(work):
     folder = work / "bench/frameworks"
+    shutil.copy2(ROOT / "bench/append-results.json", work / "bench")
     shutil.copytree(ROOT / "bench/frameworks", folder,
                     ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
     subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],

@@ -88,6 +88,8 @@ In a separate [frontend framework benchmark](bench/FRAMEWORKS.md), Certus went f
 
 In the [offline performance replay](bench/FRAMEWORK-PERFORMANCE.md), median startup to the first JavaScript result took **60.12 ms in Certus and 140.58 ms in Chromium**. Median process-tree PSS after mounting the counter was **11.00 MiB and 167.54 MiB**, respectively. With DOM caching and batched construction, all three frameworks completed the 64-row list test within the 128-request budget. Chromium mounted those lists faster.
 
+The [append benchmark](bench/APPEND.md) measured 1,024 adjacent rows built directly in the Rattle arena at **0.156 ms**, down from 33.061 ms. In separate framework trials, Preact and Vue completed 128 rows and React completed 64. Larger sampled lists reached the bridge request limit in both Certus builds.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

@@ -1,5 +1,7 @@
 # Offline framework performance
 
+See the [later append benchmark](APPEND.md) for paired Certus builds and independent framework trials up to 1,024 rows.
+
 ## Replay after DOM caching and batching
 
 Certus completed every list size through **64 rows** in all 63 Certus sessions on December 19, 2026. The [replay](https://github.com/relationalproof/certus/commit/5eec310) used the original framework bundles, timing driver, host, and alternating order. Both engines ran another 21 sessions per framework. All label, row identity, and counter checks passed.

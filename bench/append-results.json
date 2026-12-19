@@ -1,0 +1,459 @@
+{
+  "utc": "2026-12-19T21:07:55.451999+00:00",
+  "cpu": 14,
+  "linux": "7.2.15-1-omarchy",
+  "model": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "sha256": {
+    "before": "aa5c08ad78ff59450daaab9542c1308579873e551428194beaa5a2cd9e07aaee",
+    "after": "3fb745e82d534432c5c8a3c3d0901a1a3a62360d4377aac1bf0f661bc9781fa8"
+  },
+  "rounds": 21,
+  "warmups": 1,
+  "cases": [
+    {
+      "rows": 64,
+      "samples_ns": [
+        {
+          "before": 223619,
+          "after": 26269
+        },
+        {
+          "after": 22502,
+          "before": 241734
+        },
+        {
+          "before": 177403,
+          "after": 25929
+        },
+        {
+          "after": 28464,
+          "before": 518503
+        },
+        {
+          "before": 216306,
+          "after": 27842
+        },
+        {
+          "after": 23464,
+          "before": 256472
+        },
+        {
+          "before": 249999,
+          "after": 30357
+        },
+        {
+          "after": 27973,
+          "before": 245531
+        },
+        {
+          "before": 226384,
+          "after": 29325
+        },
+        {
+          "after": 27883,
+          "before": 250941
+        },
+        {
+          "before": 244408,
+          "after": 28864
+        },
+        {
+          "after": 28583,
+          "before": 264476
+        },
+        {
+          "before": 264456,
+          "after": 32911
+        },
+        {
+          "after": 24887,
+          "before": 277621
+        },
+        {
+          "before": 252944,
+          "after": 28093
+        },
+        {
+          "after": 23524,
+          "before": 288050
+        },
+        {
+          "before": 371227,
+          "after": 28123
+        },
+        {
+          "after": 26380,
+          "before": 263735
+        },
+        {
+          "before": 270377,
+          "after": 29906
+        },
+        {
+          "after": 25037,
+          "before": 455695
+        },
+        {
+          "before": 270848,
+          "after": 31759
+        }
+      ]
+    },
+    {
+      "rows": 128,
+      "samples_ns": [
+        {
+          "before": 450105,
+          "after": 37881
+        },
+        {
+          "after": 33092,
+          "before": 539081
+        },
+        {
+          "before": 745679,
+          "after": 35997
+        },
+        {
+          "after": 34835,
+          "before": 666160
+        },
+        {
+          "before": 494438,
+          "after": 34405
+        },
+        {
+          "after": 35266,
+          "before": 510919
+        },
+        {
+          "before": 716714,
+          "after": 34264
+        },
+        {
+          "after": 33573,
+          "before": 488717
+        },
+        {
+          "before": 482836,
+          "after": 32872
+        },
+        {
+          "after": 33923,
+          "before": 487876
+        },
+        {
+          "before": 477676,
+          "after": 34004
+        },
+        {
+          "after": 32832,
+          "before": 513353
+        },
+        {
+          "before": 506340,
+          "after": 35126
+        },
+        {
+          "after": 36699,
+          "before": 536757
+        },
+        {
+          "before": 492274,
+          "after": 31869
+        },
+        {
+          "after": 33483,
+          "before": 518843
+        },
+        {
+          "before": 505208,
+          "after": 34445
+        },
+        {
+          "after": 38392,
+          "before": 515337
+        },
+        {
+          "before": 2389844,
+          "after": 33923
+        },
+        {
+          "after": 35096,
+          "before": 519384
+        },
+        {
+          "before": 484880,
+          "after": 34344
+        }
+      ]
+    },
+    {
+      "rows": 256,
+      "samples_ns": [
+        {
+          "before": 1464638,
+          "after": 50314
+        },
+        {
+          "after": 49062,
+          "before": 1549527
+        },
+        {
+          "before": 1507639,
+          "after": 50765
+        },
+        {
+          "after": 47119,
+          "before": 1412611
+        },
+        {
+          "before": 2073471,
+          "after": 54252
+        },
+        {
+          "after": 51677,
+          "before": 3715402
+        },
+        {
+          "before": 2805685,
+          "after": 61907
+        },
+        {
+          "after": 161322,
+          "before": 1775030
+        },
+        {
+          "before": 1475368,
+          "after": 54372
+        },
+        {
+          "after": 50786,
+          "before": 2949344
+        },
+        {
+          "before": 1557472,
+          "after": 56115
+        },
+        {
+          "after": 50815,
+          "before": 1739885
+        },
+        {
+          "before": 1497800,
+          "after": 60824
+        },
+        {
+          "after": 50765,
+          "before": 1709487
+        },
+        {
+          "before": 1418962,
+          "after": 56386
+        },
+        {
+          "after": 58219,
+          "before": 2553040
+        },
+        {
+          "before": 1562862,
+          "after": 56226
+        },
+        {
+          "after": 54442,
+          "before": 1787214
+        },
+        {
+          "before": 2155554,
+          "after": 49643
+        },
+        {
+          "after": 49553,
+          "before": 1912148
+        },
+        {
+          "before": 1016287,
+          "after": 54602
+        }
+      ]
+    },
+    {
+      "rows": 512,
+      "samples_ns": [
+        {
+          "before": 5685298,
+          "after": 106380
+        },
+        {
+          "after": 123512,
+          "before": 9177851
+        },
+        {
+          "before": 6391032,
+          "after": 92524
+        },
+        {
+          "after": 88126,
+          "before": 6253865
+        },
+        {
+          "before": 5822946,
+          "after": 93145
+        },
+        {
+          "after": 57247,
+          "before": 4598598
+        },
+        {
+          "before": 4046332,
+          "after": 505088
+        },
+        {
+          "after": 94587,
+          "before": 10047973
+        },
+        {
+          "before": 10299666,
+          "after": 138660
+        },
+        {
+          "after": 86943,
+          "before": 9859119
+        },
+        {
+          "before": 11084849,
+          "after": 67667
+        },
+        {
+          "after": 163507,
+          "before": 9293178
+        },
+        {
+          "before": 10209556,
+          "after": 77015
+        },
+        {
+          "after": 65242,
+          "before": 8719751
+        },
+        {
+          "before": 9348030,
+          "after": 84448
+        },
+        {
+          "after": 83236,
+          "before": 9814105
+        },
+        {
+          "before": 10763025,
+          "after": 90981
+        },
+        {
+          "after": 82595,
+          "before": 7936111
+        },
+        {
+          "before": 9272829,
+          "after": 93065
+        },
+        {
+          "after": 90730,
+          "before": 7100403
+        },
+        {
+          "before": 7874024,
+          "after": 91071
+        }
+      ]
+    },
+    {
+      "rows": 1024,
+      "samples_ns": [
+        {
+          "before": 21222611,
+          "after": 146334
+        },
+        {
+          "after": 146024,
+          "before": 23782845
+        },
+        {
+          "before": 28642674,
+          "after": 163096
+        },
+        {
+          "after": 156684,
+          "before": 32021012
+        },
+        {
+          "before": 39721331,
+          "after": 145122
+        },
+        {
+          "after": 166633,
+          "before": 35904820
+        },
+        {
+          "before": 37588750,
+          "after": 170570
+        },
+        {
+          "after": 153358,
+          "before": 46599647
+        },
+        {
+          "before": 48024040,
+          "after": 148359
+        },
+        {
+          "after": 105508,
+          "before": 36254256
+        },
+        {
+          "before": 36486071,
+          "after": 158337
+        },
+        {
+          "after": 149841,
+          "before": 33061174
+        },
+        {
+          "before": 32723220,
+          "after": 171051
+        },
+        {
+          "after": 154860,
+          "before": 28149258
+        },
+        {
+          "before": 28431878,
+          "after": 152255
+        },
+        {
+          "after": 150522,
+          "before": 27000061
+        },
+        {
+          "before": 30713028,
+          "after": 159440
+        },
+        {
+          "after": 157716,
+          "before": 34531584
+        },
+        {
+          "before": 41439766,
+          "after": 199494
+        },
+        {
+          "after": 155802,
+          "before": 39697526
+        },
+        {
+          "before": 32140206,
+          "after": 156493
+        }
+      ]
+    }
+  ]
+}

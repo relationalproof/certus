@@ -1,0 +1,166 @@
+[
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 64,
+    "attempts": 34,
+    "calls": {
+      "build": 32,
+      "append": 2
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 128,
+    "attempts": 66,
+    "calls": {
+      "build": 64,
+      "append": 2
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 256,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 128,
+      "append": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 512,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 128,
+      "append": 1
+    }
+  },
+  {
+    "framework": "preact",
+    "operation": "mount",
+    "size": 1024,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 128,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 64,
+    "attempts": 34,
+    "calls": {
+      "build": 32,
+      "append": 2
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 128,
+    "attempts": 66,
+    "calls": {
+      "build": 64,
+      "append": 2
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 256,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 128,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 512,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 128,
+      "append": 1
+    }
+  },
+  {
+    "framework": "vue",
+    "operation": "mount",
+    "size": 1024,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 128,
+      "append": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 64,
+    "attempts": 112,
+    "calls": {
+      "build": 22,
+      "set-text": 22,
+      "append": 65,
+      "lookup": 2,
+      "tag": 1
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 128,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 43,
+      "set-text": 42,
+      "append": 44
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 256,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 65,
+      "set-text": 64
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 512,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 65,
+      "set-text": 64
+    }
+  },
+  {
+    "framework": "react",
+    "operation": "mount",
+    "size": 1024,
+    "blocked": true,
+    "attempts": 129,
+    "calls": {
+      "build": 65,
+      "set-text": 64
+    }
+  }
+]
