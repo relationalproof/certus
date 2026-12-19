@@ -1,0 +1,491 @@
+{
+  "utc": "2026-12-19T23:49:29.651Z",
+  "commit": "6ddb70f8cb562ada787c7db490e2f663e4f6c87d",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "14",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "5199b45f3e335be822f04c9711f5acca5d5dfbb513c65de62e934a46fa22aaa2",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "f1ab5f96a883028df2c57f76ba9ad41dfce22778e55c4082e6f873df60c542f4",
+    "transport/javascript.py": "7b739062b4950412068c8968e9490f67c28f60bd09ebf5bd67d506f4ec5957b2",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "bebdd443110653702ca059e5f4d116c63c6540d7ff31f899daa0566bba771828",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/bridge_cpu.py": "b4e843e7c29a3395b6d697e61e0f453c5e80e3d4e1e04610acc4fad34c6a0ac3",
+    "bench/frameworks/bridge-cpu.cjs": "1618514e9c25fc81f521aa76131d6dc00a69a25f48ddc1dd7f4681c14a794368",
+    "bench/frameworks/bridge.cjs": "1ece0d0ba70eb10b5cb2c024935736c9b3a2277e6adfaade101aef0bb6448e32",
+    "bench/frameworks/pool.cjs": "bbfd783cbf1901026f486c80568e195c90fc8b92cf081c3f705d53705f4e8db1",
+    "bench/frameworks/pool_worker.py": "50f4741c6addfde43c155502f6290ece6fbabcd15912913bfb79202188fe54f5",
+    "bench/frameworks/spa.cjs": "16f4997622fbd69e135710bb05e7fe5b01ae1ecb97772593385affedb108e310",
+    "bench/frameworks/spa-bench.cjs": "c0cba2f28b63880f7b74eaeac6b96055226a038d3691e37056731b91e19b8a48",
+    "bench/frameworks/concurrency.cjs": "726eb01a7396721afb05650e2eafa47d50b9764f1b6a5deba28a6e2f6f7fc2b4",
+    "bench/frameworks/execution.cjs": "e401cc56fc85275f4c0feff137da6f5f8aa779b478d31132ab04792f86ac0064"
+  },
+  "rounds": 40,
+  "warmups": 1,
+  "trials": [
+    {
+      "first": "before",
+      "before": {
+        "adapter": 14374566,
+        "children": 39345000
+      },
+      "after": {
+        "adapter": 12606650,
+        "children": 39878000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 13807528,
+        "children": 44516000
+      },
+      "before": {
+        "adapter": 15481429,
+        "children": 43332000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 13237606,
+        "children": 38970000
+      },
+      "after": {
+        "adapter": 15040838,
+        "children": 47940000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 14201808,
+        "children": 42335000
+      },
+      "before": {
+        "adapter": 15849067,
+        "children": 44049000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 15252935,
+        "children": 46003000
+      },
+      "after": {
+        "adapter": 14700926,
+        "children": 43499000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 11572385,
+        "children": 33865000
+      },
+      "before": {
+        "adapter": 12928548,
+        "children": 34966000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 13398660,
+        "children": 36454000
+      },
+      "after": {
+        "adapter": 12602132,
+        "children": 38362000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 11797696,
+        "children": 34166000
+      },
+      "before": {
+        "adapter": 13529606,
+        "children": 36004000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 12259219,
+        "children": 33705000
+      },
+      "after": {
+        "adapter": 9805637,
+        "children": 30656000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 11777668,
+        "children": 35267000
+      },
+      "before": {
+        "adapter": 12661607,
+        "children": 33719000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 15385950,
+        "children": 38040000
+      },
+      "after": {
+        "adapter": 10395028,
+        "children": 32291000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 11977316,
+        "children": 33590000
+      },
+      "before": {
+        "adapter": 19609012,
+        "children": 49066000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 15381846,
+        "children": 43108000
+      },
+      "after": {
+        "adapter": 10613328,
+        "children": 37762000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 10049796,
+        "children": 31855000
+      },
+      "before": {
+        "adapter": 10602994,
+        "children": 30943000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 20065559,
+        "children": 52104000
+      },
+      "after": {
+        "adapter": 15638640,
+        "children": 46072000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 9130497,
+        "children": 29746000
+      },
+      "before": {
+        "adapter": 10531472,
+        "children": 31163000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 10443651,
+        "children": 32584000
+      },
+      "after": {
+        "adapter": 9952128,
+        "children": 33613000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 10560697,
+        "children": 35659000
+      },
+      "before": {
+        "adapter": 11139706,
+        "children": 32659000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 13186214,
+        "children": 37060000
+      },
+      "after": {
+        "adapter": 11840093,
+        "children": 36287000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 11278184,
+        "children": 35036000
+      },
+      "before": {
+        "adapter": 14923930,
+        "children": 39342000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 15284105,
+        "children": 43553000
+      },
+      "after": {
+        "adapter": 12414085,
+        "children": 35668000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 12423719,
+        "children": 37177000
+      },
+      "before": {
+        "adapter": 18965252,
+        "children": 51163000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 14706500,
+        "children": 40612000
+      },
+      "after": {
+        "adapter": 13050676,
+        "children": 38136000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 11971818,
+        "children": 36794000
+      },
+      "before": {
+        "adapter": 13375020,
+        "children": 36827000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 13243379,
+        "children": 37382000
+      },
+      "after": {
+        "adapter": 12216305,
+        "children": 35444000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 12580245,
+        "children": 38791000
+      },
+      "before": {
+        "adapter": 15751812,
+        "children": 43122000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 13686408,
+        "children": 36418000
+      },
+      "after": {
+        "adapter": 11652839,
+        "children": 35164000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 12798570,
+        "children": 37793000
+      },
+      "before": {
+        "adapter": 14504444,
+        "children": 42444000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 12400847,
+        "children": 34687000
+      },
+      "after": {
+        "adapter": 11441763,
+        "children": 34286000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 10886742,
+        "children": 32623000
+      },
+      "before": {
+        "adapter": 11650781,
+        "children": 31632000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 11151753,
+        "children": 30812000
+      },
+      "after": {
+        "adapter": 11468030,
+        "children": 33449000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 10860550,
+        "children": 31970000
+      },
+      "before": {
+        "adapter": 12264842,
+        "children": 32783000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 12400475,
+        "children": 33160000
+      },
+      "after": {
+        "adapter": 12168108,
+        "children": 34230000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 10814235,
+        "children": 31885000
+      },
+      "before": {
+        "adapter": 12197948,
+        "children": 32597000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 11775015,
+        "children": 31591000
+      },
+      "after": {
+        "adapter": 11113000,
+        "children": 32660000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 10580906,
+        "children": 31119000
+      },
+      "before": {
+        "adapter": 12066706,
+        "children": 31941000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 12651695,
+        "children": 33860000
+      },
+      "after": {
+        "adapter": 11817519,
+        "children": 34890000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 12234646,
+        "children": 38157000
+      },
+      "before": {
+        "adapter": 14148750,
+        "children": 42020000
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 13823685,
+        "children": 39299000
+      },
+      "after": {
+        "adapter": 11177623,
+        "children": 34308000
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 10757633,
+        "children": 32381000
+      },
+      "before": {
+        "adapter": 12140102,
+        "children": 32591000
+      }
+    }
+  ],
+  "before": "ddd60e64d99336793421f71991570c9d0ec6845cf28ea64f2ede07192880389d",
+  "tickets": 4800,
+  "fixture": "e0e616d82999fb68f833f8c68015a4bb32f42930ef6f8e0eadc8bfe0a5027161"
+}

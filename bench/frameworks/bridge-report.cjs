@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {order} = require('./bridge.cjs');
+const {order, expand} = require('./bridge.cjs');
 const {plan} = require('./spa.cjs');
 const {digest} = require('./spa-bench.cjs');
 const {tickets} = require('./concurrency.cjs');
@@ -21,6 +21,31 @@ function counts(data, version, op) {
     return op ? record[op] ?? 0 : sum(Object.values(record));
   });
   return [...result, sum(result)];
+}
+
+function validateEdits(data, input) {
+  const groups = ['isolation', ...input.loads.map(() => 'application'), 'application',
+    ...input.steps.flatMap(() => ['application', 'checks']), 'isolation'];
+  for (const v of versions) {
+    const rows = data.turns[v];
+    assert.equal(rows?.length, groups.length);
+    let epoch = 1;
+    const counts = {application: {}, checks: {}, isolation: {}};
+    for (const [i, turn] of rows.entries()) {
+      assert.equal(turn.group, groups[i]);
+      assert.equal(turn.budget, 32);
+      positive(turn.nodes);
+      assert.ok(Number.isSafeInteger(turn.writes) && turn.writes >= 0);
+      if (turn.writes) epoch++;
+      assert.equal(turn.epoch, epoch);
+      assert.ok(turn.requests.length <= 128);
+      const record = counts[turn.group];
+      for (const [op] of turn.requests) record[op] = (record[op] || 0) + 1;
+    }
+    assert.deepEqual(counts, data.counts[v]);
+  }
+  assert.deepEqual(expand(data.turns.before), expand(data.turns.after),
+    'the order, arguments, or per-turn effects changed');
 }
 
 function validate(data) {
@@ -47,9 +72,13 @@ function validate(data) {
       }
     }
   }
-  for (const op of ops) {
-    if (!['lookup', 'lookup-text', 'text'].includes(op)) {
-      assert.deepEqual(counts(data, 'before', op), counts(data, 'after', op));
+  if (data.turns) {
+    validateEdits(data, input);
+  } else {
+    for (const op of ops) {
+      if (!['lookup', 'lookup-text', 'text'].includes(op)) {
+        assert.deepEqual(counts(data, 'before', op), counts(data, 'after', op));
+      }
     }
   }
   let index = 0;
@@ -101,8 +130,9 @@ function validateCpu(data, cpu) {
 
 function report(data, cpu) {
   const ops = validate(data);
-  const lines = ['# DOM read comparison', '',
-    '[Method and interpretation](../BRIDGE.md) · [Raw samples](bridge.json)', '',
+  const name = data.turns ? 'edits' : 'bridge';
+  const lines = [data.turns ? '# Sibling edit comparison' : '# DOM read comparison', '',
+    '[Method and interpretation](../' + name.toUpperCase() + '.md) · [Raw samples](' + name + '.json)', '',
     '## Requests per job', '',
     'Two separate untimed replays per version had identical counts. Application includes setup, hydration, and eleven interactions. Checks are the twelve inbox inspections. Isolation covers the two job marker probes.', '',
     '| Operation | Application before | Checks before | Isolation before | Total before | Application after | Checks after | Isolation after | Total after |',
@@ -111,6 +141,20 @@ function report(data, cpu) {
   const ms = n => (n / 1e6).toFixed(2);
   for (const op of [...ops, undefined]) {
     row([op || '**Total**', ...versions.flatMap(v => counts(data, v, op))]);
+  }
+  if (data.turns) {
+    lines.push('', '## Transactions with sibling edits', '',
+      'Each row compares the same evaluation. The two request columns include all operations in the turn. Removals and appends count individual actions after expanding groups. Writes include other connected edits, such as text changes.', '',
+      '| Turn | Requests before | Requests after | Removals | Appends | Writes | Epoch |',
+      '| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+    const input = plan(tickets);
+    const names = ['start', 'react', 'react-dom', 'setup',
+      ...input.steps.flatMap(step => [step.name, 'check']), 'finish'];
+    for (const [i, turn] of expand(data.turns.after).entries()) {
+      const count = op => turn.requests.filter(r => r[0] === op).length;
+      if (count('remove') || count('append')) row([names[i], data.turns.before[i].requests.length,
+        data.turns.after[i].requests.length, count('remove'), count('append'), turn.writes, turn.epoch]);
+    }
   }
   const runs = (width, v) => data.trials.filter(t => t.width === width && t.version === v);
   lines.push('', '## Closed-loop throughput and latency', '',
@@ -136,7 +180,7 @@ function report(data, cpu) {
   }
   validateCpu(data, cpu);
   lines.push('', '## Single-CPU pairs', '',
-    'Median CPU milliseconds in 40 alternating [job pairs](bridge-cpu.json). The paired column takes the median of after minus before. The total adds both costs within each job before taking medians.', '',
+    'Median CPU milliseconds in 40 alternating [job pairs](' + name + '-cpu.json). The paired column takes the median of after minus before. The total adds both costs within each job before taking medians.', '',
     '| Process | Before | After | Paired difference | Lower after |',
     '| --- | ---: | ---: | ---: | ---: |');
   for (const [label, value] of [

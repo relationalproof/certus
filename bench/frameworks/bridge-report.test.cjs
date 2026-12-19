@@ -44,3 +44,29 @@ test('CPU control requires the same fixture and binaries with alternating order'
     assert.throws(() => validateCpu(data, copy), assert.AssertionError);
   }
 });
+
+test('the edit comparison derives counts from equivalent operation streams', () => {
+  const edits = require('./edits.json');
+  assert.deepEqual(counts(edits, 'before'), [240, 112, 5, 357]);
+  assert.deepEqual(counts(edits, 'after'), [167, 112, 5, 284]);
+  assert.equal(report(edits, require('./edits-cpu.json')),
+    fs.readFileSync(__dirname + '/edits-results.md', 'utf8'));
+});
+
+test('the edit comparison rejects reordered handles and divergent transaction effects', () => {
+  const edits = require('./edits.json');
+  for (const change of [
+    (row, request) => [request[3], request[4]] = [request[4], request[3]],
+    (row, request) => request[2]--,
+    row => row.writes++,
+    row => row.nodes++,
+    row => row.epoch++,
+    row => row.budget--,
+    row => row.requests.pop(),
+  ]) {
+    const copy = structuredClone(edits);
+    const row = copy.turns.after.find(t => t.requests.some(r => r[0] === 'edit-many'));
+    change(row, row.requests.find(r => r[0] === 'edit-many'));
+    assert.throws(() => validate(copy), assert.AssertionError);
+  }
+});
