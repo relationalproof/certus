@@ -1,0 +1,50 @@
+{
+  "projects": {
+    "python": "https://www.python.org/",
+    "rust": "https://rust-lang.org/",
+    "go": "https://go.dev/",
+    "node": "https://nodejs.org/en",
+    "sqlite": "https://sqlite.org/",
+    "postgresql": "https://www.postgresql.org/"
+  },
+  "docs": {
+    "rust-book": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "mdn": "https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector",
+    "python-docs": "https://docs.python.org/3/library/html.parser.html",
+    "react": "https://react.dev/learn",
+    "kubernetes": "https://kubernetes.io/docs/concepts/overview/",
+    "w3c": "https://www.w3.org/TR/WCAG22/"
+  },
+  "publishing": {
+    "hacker-news": "https://news.ycombinator.com/",
+    "bbc": "https://www.bbc.com/news",
+    "guardian": "https://www.theguardian.com/international",
+    "npr": "https://www.npr.org/",
+    "arxiv": "https://arxiv.org/",
+    "wordpress": "https://wordpress.org/news/"
+  },
+  "public": {
+    "nasa": "https://www.nasa.gov/",
+    "govuk": "https://www.gov.uk/",
+    "usa": "https://www.usa.gov/",
+    "europa": "https://european-union.europa.eu/index_en",
+    "un": "https://www.un.org/en/",
+    "cern": "https://home.cern/"
+  },
+  "international": {
+    "taiwan": "https://www.gov.tw/",
+    "japan": "https://www.digital.go.jp/",
+    "france": "https://www.service-public.fr/",
+    "germany": "https://www.bundesregierung.de/breg-de",
+    "spain": "https://www.lamoncloa.gob.es/",
+    "brazil": "https://www.gov.br/pt-br"
+  },
+  "products": {
+    "github": "https://github.com/",
+    "pypi": "https://pypi.org/",
+    "npm": "https://www.npmjs.com/",
+    "crates": "https://crates.io/",
+    "mozilla": "https://www.mozilla.org/en-US/",
+    "vercel": "https://vercel.com/"
+  }
+}

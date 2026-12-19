@@ -1,0 +1,79 @@
+"""Summarize a live-site capture without downloading pages or launching Chromium."""
+import argparse
+import json
+from math import ceil
+from pathlib import Path
+from statistics import median
+
+
+def ratio(hits, total):
+    return f"{hits:,}/{total:,} ({hits / total:.1%})" if total else "n/a"
+
+
+def distribution(values):
+    ordered = sorted(values)
+    return f"{median(ordered):,.2f} | {ordered[ceil(0.95 * len(ordered)) - 1]:,.2f}"
+
+
+def report(data):
+    pages = data["pages"]
+    available = [p for p in pages.values() if "error" not in p]
+    scores = [p["comparison"] for p in available]
+    if not scores:
+        raise ValueError("No successful downloads")
+    n = len(scores)
+    width = len(data["selectors"])
+    total = width * n
+    empty = sum(len(c["both_empty"]) for c in scores)
+    nonempty = total - empty
+    for score in scores:
+        if len(score["certus_counts"]) != width or len(score["chromium_counts"]) != width:
+            raise ValueError("Selector count mismatch")
+
+    def cases(key):
+        return total - sum(len(c[key]) for c in scores)
+
+    def page_ratio(check):
+        return ratio(sum(check(c) for c in scores), n)
+
+    print("| Check | Agreement or success |")
+    print("| --- | ---: |")
+    print("| Download |", ratio(n, len(pages)), "|")
+    for key, label in [("count_mismatch", "Match count"), ("first_mismatch", "First result"),
+                       ("all_mismatch", "Ordered results")]:
+        print(f"| {label} | {ratio(cases(key), total)} |")
+    print("| Ordered results, excluding shared empty sets |", ratio(cases("all_mismatch") - empty, nonempty), "|")
+    print("| All selectors on a page |", page_ratio(lambda c: not c["all_mismatch"]), "|")
+    print("| Element tree |", page_ratio(lambda c: c["same_tree"]), "|")
+    print("| Ordered href output |", page_ratio(lambda c: c["same_hrefs"]), "|")
+    print("| Normalized text |", page_ratio(lambda c: c["same_text"]), "|")
+    print("| All selectors, href output, and text |",
+          page_ratio(lambda c: not c["all_mismatch"] and c["same_hrefs"] and c["same_text"]), "|")
+    print()
+    print("| Operation | Median | p95 |")
+    print("| --- | ---: | ---: |")
+    print("| Download (ms) |", distribution(p["fetch_ns"] / 1e6 for p in available), "|")
+    for mode, label in [("bench", "Parse"), ("bench-query", "Query"), ("bench-markdown", "Markdown")]:
+        print(f"| {label} (µs) |", distribution(p["timing"][mode]["median_ns"] / 1000 for p in available), "|")
+
+    def mark(same):
+        return "Yes" if same else "No"
+
+    print()
+    print("| Page | Fetch (ms) | Parse (µs) | Ordered queries | Tree | Hrefs | Text |")
+    print("| --- | ---: | ---: | ---: | --- | --- | --- |")
+    for name, p in pages.items():
+        label = f"[{name}]({p['url']})"
+        if "error" in p:
+            print(f"| {label} | Failed | — | — | — | — | — |")
+            continue
+        c = p["comparison"]
+        parse = p["timing"]["bench"]["median_ns"] / 1000
+        print(f"| {label} | {p['fetch_ns'] / 1e6:.1f} | {parse:.1f} | {width - len(c['all_mismatch'])}/{width} |",
+              mark(c["same_tree"]), "|", mark(c["same_hrefs"]), "|", mark(c["same_text"]), "|")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("results", type=Path, nargs="?", default=Path(".work/compatibility-results.json"))
+    report(json.loads(parser.parse_args().results.read_text()))

@@ -49,6 +49,8 @@ The tree builder can insert `tbody`, close a previous row, skip template content
 
 ## Real-page benchmarks
 
+For wider coverage, see the [36-site comparison with Chromium](../bench/COMPATIBILITY.md). It records download failures, selector agreement, link and text extraction, and offline timings. The five-page study below focuses on parser implementations.
+
 The [measurements and input hashes](../bench/html-results.json) cover five public pages totaling 160,198 bytes. Times are median microseconds per page over 15 rounds. The last two columns compare elements by preorder index, ASCII-lowercased tag name, and parent element index. They exclude text and attributes.
 
 | Page | Certus Rattle | Rust, same algorithm | html5ever + RcDom | Elements, Certus / RcDom | Same element tree |

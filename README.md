@@ -78,6 +78,8 @@ Run `python3 demo/resources.py` for an offline example that loads an external sc
 
 ## Components and benchmarks
 
+In the [36-site compatibility benchmark](bench/COMPATIBILITY.md), Certus fetched 34 pages. On the same static HTML, Certus and Chromium agreed on 763 of 810 ordered CSS queries where either parser found a match (94.2%). All 32 queries, link output, and normalized text agreed together on 24 of 34 pages. The comparison excludes page JavaScript and layout.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

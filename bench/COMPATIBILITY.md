@@ -1,0 +1,127 @@
+# Real-site compatibility with Chromium
+
+On December 19, 2026, Certus fetched **34 of 36** public pages. The two parsers agreed on **763 of 810 ordered selector results (94.2%)** after excluding cases where neither found a match. On **24 of 34 pages (70.6%)**, all 32 ordered queries, the link output, and the normalized text agreed together.
+
+This benchmark asks what an agent can extract from the initial HTML. Chromium parsed the exact bytes fetched by Certus in an offline, inert document. Neither implementation executed page JavaScript or loaded subresources. A match can still yield an empty application shell. For example, both parsers found zero links on the crates.io snapshot. The results say nothing about layout, hydration, login flows, or click behavior.
+
+[Site list](sites.json) · [Raw measurements](compatibility-results.json) · [Capture](capture.py) · [Comparator](compatibility.cjs) · [Report generator](compatibility_report.py)
+
+## Compatibility
+
+The sample includes six pages each from software projects, documentation, publishers, public institutions, international government sites, and products. It is a fixed convenience sample. The 34 successful responses contained 8,807,076 bytes. Taiwan's portal returned HTTP 403. The request to Spain's portal failed with a general transport error. Those two attempts count toward fetch success only.
+
+| Check | Agreement or success |
+| --- | ---: |
+| Download | 34/36 (94.4%) |
+| Match count | 1,063/1,088 (97.7%) |
+| First result | 1,077/1,088 (99.0%) |
+| Ordered results | 1,041/1,088 (95.7%) |
+| Ordered results, excluding shared empty sets | 763/810 (94.2%) |
+| All selectors on a page | 29/34 (85.3%) |
+| Element tree | 26/34 (76.5%) |
+| Ordered href output | 32/34 (94.1%) |
+| Normalized text | 27/34 (79.4%) |
+| All selectors, href output, and text | 24/34 (70.6%) |
+
+### What counts as a match
+
+- **Selectors.** The [32 selectors](compatibility.cjs) cover tags, attributes, classes, IDs, descendants, and direct children. For each page and selector, Certus runs `query` and `query-all` independently. Chromium uses `querySelectorAll` and the first item in that list. The reference contains 1,088 cases. Both engines returned empty lists in 278 cases. The nonempty metric keeps every case where either engine found anything.
+- **Identity.** The two parsers can split text nodes differently. The comparator maps each element to its one-based position in document order and its lowercased tag name. One extra element can shift later positions even when the visible text agrees. Equal positions and tags alone cannot distinguish two same-tag elements that exchanged content.
+- **Tree.** Every lowercased element name and parent position must agree. The tree check ignores attributes and text. A parent mismatch can leave every tested selector unchanged.
+- **Links.** The number of `a[href]` elements and the entire newline-delimited `matches-attr` output must equal Chromium's ordered `getAttribute('href')` values with one newline appended per value. Relative URLs stay relative. This directly checks the CLI format, which cannot distinguish every possible placement of embedded newlines. On 33 pages with links in either parser, 31 matched.
+- **Text.** The reference walks Chromium's DOM, skipping `head`, `script`, `style`, `template`, `iframe`, hidden elements, and subtrees with `aria-hidden="true"`. It includes image alt text and separators for the [extractor's block and table rules](../parse/src/extract.rt). Both outputs collapse whitespace and trim the ends. This measures static extraction without CSS visibility or layout.
+- **Combined result.** A page passes when all ordered selector results, the href output, and normalized text agree. Tree equality is reported separately. A failed comparison stays in the report. A tool crash, changed input hash, or invalid node ID stops the benchmark.
+
+## Where results diverged
+
+| Observation | Impact |
+| --- | --- |
+| Named character references | The first text differences on Python, Rust, PostgreSQL, NPR, WordPress, and the UN involved unresolved references such as `&trade;`, `&mdash;`, or `&middot;`. A diagnostic pass decoding remaining named references in Certus output resolved five pages. NPR still differed. |
+| Malformed SVG attribute on CERN | A stray quote caused Certus to treat the rest of the page as text. Certus found 373 elements and 62 links. Chromium found 823 elements and 119 links. Removing the extra quote in a local copy restored text agreement. |
+| Omitted end tags on SQLite | The first tree difference was the parent of a list item. The page also contained unclosed anchors. Chromium produced 84 links and Certus produced 80. |
+| Document structure | On React, Kubernetes, and PostgreSQL, parent relationships differed while all 32 ordered queries agreed. The Guardian, UN, and Vercel had 6, 14, and 1 differing ordered queries, respectively. |
+
+The diagnostic edits above did not affect the scores or timings. Improving quoted-attribute recovery would address the largest observed loss of content. Broader character reference decoding would help the most pages with text mismatches.
+
+## Timing
+
+| Operation | Median | p95 |
+| --- | ---: | ---: |
+| Download (ms) | 369.73 | 1,614.60 |
+| Parse (µs) | 66.32 | 558.60 |
+| Query (µs) | 14.15 | 156.46 |
+| Markdown (µs) | 194.67 | 1,966.29 |
+
+Each successful page contributes one observation to each row. Download time measures one [Certus client](../transport/client.py) call per URL, including worker startup, DNS, policy checks, TLS, redirects, transfer, decompression, and interprocess communication. There were no application-level retries. Network conditions and page sizes vary by site.
+
+The offline benchmark runs the Rattle O3 parser after closing Chromium. Each mode gets a warm-up probe, then nine timed batches with execution order rotated. The probe selects a batch size targeting about 10 ms. The per-page observation is the median batch time divided by its iteration count. The table reports the median and nearest-rank p95 across pages. The p95 describes variation across the sample. Each site has only one download measurement.
+
+- `bench` measures parsing, tree construction, and deallocation in memory.
+- `bench-query` collects all `a[href]` matches on a prebuilt tree.
+- `bench-markdown` generates full-page Markdown on a prebuilt tree. Only the plain-text output is checked against the reference.
+
+The parser timers exclude process startup and input and output transfers. Chromium serves as the correctness reference only. The measurements used an AMD Ryzen AI Max+ 395, logical CPU 14 for offline work, Linux x86-64, Node.js 26.13.1, Playwright 1.58.2, and Chromium 145.0.7632.6. The [raw report](compatibility-results.json) records the Rattle revision, parser digest, input hashes, batch sizes, and durations. Other workloads shared the host. An earlier run on the same bytes had a median parse time of 85.58 µs and identical compatibility results.
+
+## Results by page
+
+| Page | Fetch (ms) | Parse (µs) | Ordered queries | Tree | Hrefs | Text |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| [python](https://www.python.org/) | 167.4 | 47.1 | 32/32 | Yes | Yes | No |
+| [rust](https://rust-lang.org/) | 184.5 | 13.4 | 32/32 | Yes | Yes | No |
+| [go](https://go.dev/) | 286.2 | 42.2 | 32/32 | Yes | Yes | Yes |
+| [node](https://nodejs.org/en) | 212.3 | 168.5 | 32/32 | Yes | Yes | Yes |
+| [sqlite](https://sqlite.org/) | 383.6 | 9.4 | 22/32 | No | No | Yes |
+| [postgresql](https://www.postgresql.org/) | 1327.6 | 19.6 | 32/32 | No | Yes | No |
+| [rust-book](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html) | 215.7 | 34.1 | 32/32 | Yes | Yes | Yes |
+| [mdn](https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector) | 299.6 | 108.7 | 32/32 | Yes | Yes | Yes |
+| [python-docs](https://docs.python.org/3/library/html.parser.html) | 171.0 | 60.3 | 32/32 | Yes | Yes | Yes |
+| [react](https://react.dev/learn) | 348.9 | 163.6 | 32/32 | No | Yes | Yes |
+| [kubernetes](https://kubernetes.io/docs/concepts/overview/) | 392.5 | 392.7 | 32/32 | No | Yes | Yes |
+| [w3c](https://www.w3.org/TR/WCAG22/) | 408.4 | 412.1 | 32/32 | Yes | Yes | Yes |
+| [hacker-news](https://news.ycombinator.com/) | 307.6 | 42.1 | 32/32 | Yes | Yes | Yes |
+| [bbc](https://www.bbc.com/news) | 313.7 | 158.8 | 32/32 | Yes | Yes | Yes |
+| [guardian](https://www.theguardian.com/international) | 303.9 | 558.6 | 26/32 | No | Yes | Yes |
+| [npr](https://www.npr.org/) | 455.1 | 697.8 | 32/32 | Yes | Yes | No |
+| [arxiv](https://arxiv.org/) | 198.8 | 28.4 | 32/32 | Yes | Yes | Yes |
+| [wordpress](https://wordpress.org/news/) | 646.8 | 72.4 | 32/32 | Yes | Yes | No |
+| [nasa](https://www.nasa.gov/) | 398.7 | 200.1 | 32/32 | Yes | Yes | Yes |
+| [govuk](https://www.gov.uk/) | 1281.2 | 49.1 | 32/32 | Yes | Yes | Yes |
+| [usa](https://www.usa.gov/) | 476.7 | 30.6 | 32/32 | Yes | Yes | Yes |
+| [europa](https://european-union.europa.eu/index_en) | 952.5 | 55.0 | 32/32 | Yes | Yes | Yes |
+| [un](https://www.un.org/en/) | 389.0 | 92.9 | 18/32 | No | Yes | No |
+| [cern](https://home.cern/) | 1614.6 | 117.2 | 16/32 | No | No | No |
+| [taiwan](https://www.gov.tw/) | Failed | — | — | — | — | — |
+| [japan](https://www.digital.go.jp/) | 366.4 | 58.9 | 32/32 | Yes | Yes | Yes |
+| [france](https://www.service-public.fr/) | 2606.5 | 46.1 | 32/32 | Yes | Yes | Yes |
+| [germany](https://www.bundesregierung.de/breg-de) | 1205.4 | 172.8 | 32/32 | Yes | Yes | Yes |
+| [spain](https://www.lamoncloa.gob.es/) | Failed | — | — | — | — | — |
+| [brazil](https://www.gov.br/pt-br) | 1375.8 | 82.5 | 32/32 | Yes | Yes | Yes |
+| [github](https://github.com/) | 353.7 | 244.4 | 32/32 | Yes | Yes | Yes |
+| [pypi](https://pypi.org/) | 95.7 | 19.8 | 32/32 | Yes | Yes | Yes |
+| [npm](https://www.npmjs.com/) | 373.1 | 13.7 | 32/32 | Yes | Yes | Yes |
+| [crates](https://crates.io/) | 312.9 | 3.4 | 32/32 | Yes | Yes | Yes |
+| [mozilla](https://www.mozilla.org/en-US/) | 466.4 | 78.5 | 32/32 | Yes | Yes | Yes |
+| [vercel](https://vercel.com/) | 295.9 | 212.3 | 31/32 | No | Yes | Yes |
+
+## Reproduce the benchmark
+
+To inspect the recorded results, run this command from the repository root. It needs only Python.
+
+```sh
+python3 bench/compatibility_report.py bench/compatibility-results.json
+```
+
+To collect a new sample, follow the [Rattle setup](../README.md#quick-start) and install [Playwright and Chromium](../README.md#chromium-demo). The test below checks a small inert document and intentionally perturbs the reference to verify that the comparator detects mismatches.
+
+```sh
+./build.sh
+export NODE_PATH="$PWD/.work/node_modules"
+node --test bench/compatibility.test.cjs
+python3 bench/capture.py --live
+node bench/compatibility.cjs
+python3 bench/compatibility_report.py
+```
+
+Only the capture step contacts the listed sites. It makes one stateless fetch per URL, follows allowed redirects, and replaces the local manifest in `.work/compatibility/`. Page bodies remain local. Reuse the last two commands to compare the same inputs offline. To match the recorded CPU affinity, use `taskset -c 14 node bench/compatibility.cjs` if CPU 14 is available.
+
+The offline comparator verifies each body against its manifest and writes `.work/compatibility-results.json`. In each page's `comparison` object, the count arrays follow the top-level selector list. The mismatch and shared-empty arrays contain zero-based selector indices. Compare SHA-256 digests across captures before attributing changes to a parser revision. Public pages change over time.
