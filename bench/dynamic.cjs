@@ -194,6 +194,8 @@ async function main() {
       utc: new Date().toISOString(), node: process.version,
       chromium: browser.version(), playwright: require('playwright/package.json').version,
       parser_sha256: digest('bazel-bin/parse/certus_html'), worker_sha256: digest('bazel-bin/js/certus_js'),
+      runtime_sha256: Object.fromEntries(['js/dom.js', 'js/network.js', 'transport/javascript.py']
+        .map(file => [file, digest(file)])),
       fixtures: await fixtures(browser),
     };
     if (holdout) report.pages = await snapshots(browser);
@@ -211,5 +213,5 @@ async function main() {
   }
 }
 
-module.exports = { fixtures, probe };
+module.exports = { certus, fixtures, probe };
 if (require.main === module) main().catch(err => { console.error(err); process.exitCode = 1; });
