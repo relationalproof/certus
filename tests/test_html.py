@@ -33,11 +33,30 @@ class HTML(unittest.TestCase):
             (1, b"E", b"br"), (1, b"T", b"!")])
 
     def test_raw_text(self):
-        for tag in [b"script", b"style", b"textarea", b"title", b"iframe"]:
+        for tag in [b"script", b"style", b"textarea", b"title", b"iframe", b"xmp", b"noembed", b"noframes"]:
             text = b'if (x < y) "<b></' + tag + b'-other>"'
             data = b"<" + tag + b">" + text + b"</" + tag.upper() + b"><img/>"
             self.assertEqual(self.tree(data), [(0, b"E", tag), (1, b"T", text),
                                                (0, b"E", b"img")])
+
+    def test_text_scan_at_word_boundaries(self):
+        # Exercise every byte lane, short tails and adjacent '<' and '=' bytes.
+        for n in range(33):
+            prefix = (b"=\xff\x00\x80" * 8)[:n]
+            text = prefix + b"<=</scriptX>" + prefix
+            data = prefix + b"<script>" + text + b"</script><b>ok</b>" + prefix
+            expected = [(0, b"T", prefix)] if prefix else []
+            expected += [(0, b"E", b"script"), (len(expected) + 1, b"T", text),
+                         (0, b"E", b"b"), (len(expected) + 3, b"T", b"ok")]
+            if prefix:
+                expected.append((0, b"T", prefix))
+            self.assertEqual(self.tree(data), expected)
+
+    def test_void_elements(self):
+        tags = b"br hr img col wbr meta link area base input embed track param source".split()
+        data = b"".join(b"<" + tag.upper() + b">" for tag in tags) + b"<span>ok</span>"
+        self.assertEqual(self.tree(data), [(0, b"E", tag.upper()) for tag in tags] +
+                         [(0, b"E", b"span"), (len(tags) + 1, b"T", b"ok")])
 
     def test_stray_quotes_do_not_hide_following_elements(self):
         data = b"""<svg><path stroke="red"" width="2" /></svg><a href='/docs'>Docs</a>"""

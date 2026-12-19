@@ -100,6 +100,21 @@ fn comment_end(s: &[u8], start: usize) -> usize
     i
 }
 
+// XOR makes each '<' byte zero. A zero byte sets a high bit after the
+// subtraction. Borrow propagation can only flag later bytes, so use the first
+// set bit in little-endian order. An empty mask skips the whole word.
+fn angle_offset(s: &[u8], i: usize) -> usize
+    requires { i + 8 ≤ length s.now }
+    ensures { result ≤ 8 }
+{
+    let word = u64::from_le_bytes([s[i], s[i+1], s[i+2], s[i+3],
+        s[i+4], s[i+5], s[i+6], s[i+7]]);
+    let x = word ^ 0x3c3c3c3c3c3c3c3c;
+    let mask = x.wrapping_sub(0x0101010101010101) & !x & 0x8080808080808080;
+    if mask == 0 { return 8; }
+    (mask.trailing_zeros() / 8) as usize
+}
+
 // Stop at a possible tag. Inside raw text only a matching end tag counts.
 fn data_end(s: &[u8], start: usize, raw: &[u8]) -> usize
     requires { start ≤ length s.now }
@@ -107,6 +122,11 @@ fn data_end(s: &[u8], start: usize, raw: &[u8]) -> usize
 {
     let mut i = start;
     while i < s.len() {
+        if s.len() - i >= 8 {
+            let skip = angle_offset(s, i);
+            i += skip;
+            if skip == 8 { continue; }
+        }
         if s[i] == b'<' {
             if raw.is_empty() { return i; }
             if s.len() - i >= 3 && s[i + 1] == b'/' && raw.len() < s.len() - i - 2 {
@@ -125,7 +145,7 @@ pub fn next(s: &[u8], start: usize, raw: &[u8]) -> Token
     ensures nonempty { result.0 ≢ 0 → result.1 < result.2 }
     ensures span { (start ≤ result.1) × (result.1 ≤ result.2) × (result.2 ≤ result.3) }
 {
-    let stop = data_end(s, start, raw);
+    let stop = if s[start] == b'<' && raw.is_empty() { start } else { data_end(s, start, raw) };
     if stop > start { return (TEXT, start, stop, stop); }
     let n = s.len();
     let mut lo = start + 1;
@@ -144,6 +164,9 @@ pub fn next(s: &[u8], start: usize, raw: &[u8]) -> Token
         return (TEXT, start, start + 1, start + 1);
     }
     let hi = name_end(s, lo);
+    if hi < n && s[hi] == b'>' {
+        return (if closing { CLOSE } else { OPEN }, lo, hi, hi + 1);
+    }
     let (width, mode) = tag_scan(&s[hi..]);
     let end = hi + width;
     if end == n { return (TEXT, start, n, n); }
@@ -153,20 +176,28 @@ pub fn next(s: &[u8], start: usize, raw: &[u8]) -> Token
 }
 
 fn is_void(name: &[u8]) -> bool {
-    name.eq_ignore_ascii_case(b"br") || name.eq_ignore_ascii_case(b"hr")
-        || name.eq_ignore_ascii_case(b"img") || name.eq_ignore_ascii_case(b"input")
-        || name.eq_ignore_ascii_case(b"meta") || name.eq_ignore_ascii_case(b"link")
-        || name.eq_ignore_ascii_case(b"area") || name.eq_ignore_ascii_case(b"base")
-        || name.eq_ignore_ascii_case(b"col") || name.eq_ignore_ascii_case(b"embed")
-        || name.eq_ignore_ascii_case(b"source") || name.eq_ignore_ascii_case(b"track")
-        || name.eq_ignore_ascii_case(b"wbr") || name.eq_ignore_ascii_case(b"param")
+    match name.len() {
+        2 => name.eq_ignore_ascii_case(b"br") || name.eq_ignore_ascii_case(b"hr"),
+        3 => name.eq_ignore_ascii_case(b"img") || name.eq_ignore_ascii_case(b"col")
+            || name.eq_ignore_ascii_case(b"wbr"),
+        4 => name.eq_ignore_ascii_case(b"meta") || name.eq_ignore_ascii_case(b"link")
+            || name.eq_ignore_ascii_case(b"area") || name.eq_ignore_ascii_case(b"base"),
+        5 => name.eq_ignore_ascii_case(b"input") || name.eq_ignore_ascii_case(b"embed")
+            || name.eq_ignore_ascii_case(b"track") || name.eq_ignore_ascii_case(b"param"),
+        6 => name.eq_ignore_ascii_case(b"source"),
+        _ => false,
+    }
 }
 
 fn is_raw(name: &[u8]) -> bool {
-    name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
-        || name.eq_ignore_ascii_case(b"title") || name.eq_ignore_ascii_case(b"textarea")
-        || name.eq_ignore_ascii_case(b"iframe") || name.eq_ignore_ascii_case(b"xmp")
-        || name.eq_ignore_ascii_case(b"noembed") || name.eq_ignore_ascii_case(b"noframes")
+    match name.len() {
+        3 => name.eq_ignore_ascii_case(b"xmp"),
+        5 => name.eq_ignore_ascii_case(b"style") || name.eq_ignore_ascii_case(b"title"),
+        6 => name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"iframe"),
+        7 => name.eq_ignore_ascii_case(b"noembed"),
+        8 => name.eq_ignore_ascii_case(b"textarea") || name.eq_ignore_ascii_case(b"noframes"),
+        _ => false,
+    }
 }
 
 // An unmatched closing tag leaves the current parent alone.
@@ -327,6 +358,11 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         let (kind, lo, hi, end) = next(s, i, raw);
         i = end;
         if kind == SKIP { continue; }
+        if kind == TEXT && !after_head {
+            let text = append(&mut nodes, (parent, true, lo, hi, false), s.len());
+            prove! { text ≡ true };
+            continue;
+        }
         let name = &s[lo..hi];
         if anchor > parent { anchor = 0; }
         if paragraph > parent { paragraph = 0; }
