@@ -19,7 +19,11 @@ const iterations = 10;
 const clock = process.hrtime.bigint;
 
 async function certusPage(html, binary) {
-  const proc = spawn('python3', [path.join(__dirname, 'worker.py'), ...(binary ? [binary] : [])], {stdio: ['pipe', 'pipe', 'inherit']});
+  return pythonPage(html, 'worker.py', binary ? [binary] : []);
+}
+
+async function pythonPage(html, adapter, args) {
+  const proc = spawn('python3', [path.join(__dirname, adapter), ...args], {stdio: ['pipe', 'pipe', 'inherit']});
   const exit = once(proc, 'exit');
   const lines = createInterface({input: proc.stdout})[Symbol.asyncIterator]();
   async function request(message) {
@@ -212,5 +216,5 @@ async function main() {
   console.log('Wrote', out);
 }
 
-module.exports = {browserPage, certusPage, metadata, timed, measureList, order, sizes, iterations, frameworks, engines};
+module.exports = {browserPage, certusPage, pythonPage, metadata, timed, measureList, order, sizes, iterations, frameworks, engines};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
