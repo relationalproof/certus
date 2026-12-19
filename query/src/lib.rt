@@ -50,6 +50,22 @@ fn attribute(s: &[u8]) -> Option<Attr>
     Some((lo, hi, value, end, end))
 }
 
+// Preserve the spelling and quoting of unrelated attributes. Remove every
+// duplicate so deleting the first occurrence never exposes a shadow value.
+pub fn without_attr(bytes: &[u8], key: &[u8], out: &mut Vec<u8>) {
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let rest = &bytes[i..];
+        let Some((a, b, _, _, next)) = attribute(rest) else {
+            out.extend_from_slice(rest);
+            return;
+        };
+        if rest[a..b].eq_ignore_ascii_case(key) { out.push(b' '); }
+        else { out.extend_from_slice(&rest[..next]); }
+        i += next;
+    }
+}
+
 // Parse on demand from the original bytes. The first duplicate wins.
 pub fn attr<'a>(s: &'a [u8], node: html::Node, key: &[u8]) -> Option<&'a [u8]> {
     if node.1 || node.4 != html::SOURCE || node.3 > s.len() { return None; }

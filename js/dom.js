@@ -266,6 +266,8 @@
     get nodeName() { return this.tagName; }
     getAttribute(name) { return call("attr", handles.get(this), String(name).toLowerCase()); }
     setAttribute(name, value) { call("set-attr", handles.get(this), String(name).toLowerCase(), String(value)); }
+    hasAttribute(name) { return this.getAttribute(name) !== null; }
+    removeAttribute(name) { call("remove-attr", handles.get(this), String(name).toLowerCase()); }
     get id() { return this.getAttribute("id") ?? ""; }
     set id(value) { this.setAttribute("id", value); }
     get classList() { return classList(this); }

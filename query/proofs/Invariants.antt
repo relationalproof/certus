@@ -1,7 +1,7 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.query.crate.given use numeric-given, named-given, query_selector_all-given, has_word-given, step-given, collect-given, compile-given, ident-given, decode_refs-given, run-given, attr-given
+from Rattle.query.crate.given use numeric-given, named-given, query_selector_all-given, has_word-given, step-given, collect-given, compile-given, ident-given, decode_refs-given, run-given, attr-given, without_attr-given
 from Rattle.query.specs use picked, run as prefix
 from RattleGenerated.Prelude use ⊤, length, ◌≤◌, ◌<◌, ◌-◌, ◌+◌, ◌≡◌, ◌++◌
 
@@ -77,4 +77,10 @@ abbrev pub numeric {𝓁} : numeric-given {𝓁, _}
 numeric = record {
   loop-i = λ now. (0 < now.i) × (now.i ≤ length now.s.now);
   loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub without_attr {𝓁} : without_attr-given {𝓁, _}
+without_attr = record {
+  loop-i = λ now. now.i ≤ length now.bytes.now;
+  loop-i-measure = λ now. length now.bytes - now.i;
 }

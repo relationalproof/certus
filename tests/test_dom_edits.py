@@ -197,3 +197,23 @@ class DomEdits(unittest.TestCase):
             p.oninput=()=>false;
             [log, p.onclick, p.dispatchEvent(new Event('input',{cancelable:true}))]"""),
                          [["fn", "fn", "fn"], None, False])
+
+    def test_attribute_removal_drops_duplicates_and_preserves_neighbors(self):
+        self.op(load("""<p disabled DATA-state='old>value' data-state=fallback v-cloak id=x title="a > b">T</p>"""))
+        result = self.op(evaluate("""const p=document.querySelector('p');
+            p.removeAttribute('data-STATE'); p.removeAttribute('v-cloak');
+            [p.hasAttribute('data-state'),p.hasAttribute('disabled'),p.id,p.getAttribute('title'),
+             document.querySelector('[v-cloak]')]"""))
+        self.assertEqual(result["writes"], 2)
+        self.assertEqual(result["value"], [False, True, "x", "a > b", None])
+        self.assertEqual(self.op(evaluate("p.removeAttribute('v-cloak')"))["writes"], 0)
+        self.assertEqual(self.js("""p.setAttribute('data-x','<b>&"'); p.setAttribute('data-y','');
+            [p.getAttribute('data-x'),p.hasAttribute('data-y'),p.getAttribute('data-y')]"""),
+                         ['<b>&"', True, ""])
+
+    def test_attribute_removal_rolls_back_on_restricted_edit(self):
+        self.op(load('<p title="saved"></p><script type="application/json">{}</script>'))
+        with self.assertRaisesRegex(client.CertusError, "unsupported"):
+            self.js("""document.querySelector('p').removeAttribute('title');
+                document.querySelector('script').removeAttribute('type')""")
+        self.assertEqual(self.js("document.querySelector('p').getAttribute('title')"), "saved")
