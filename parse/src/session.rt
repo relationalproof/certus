@@ -1,0 +1,193 @@
+// A page owns all source spans for its lifetime. No network or URL handling here.
+use std::io::{self, Read, Write};
+use crate::extract;
+use crate::dom;
+
+#[unconfined]
+fn read_bytes(n: usize) -> Option<Vec<u8>> {
+    let mut bytes = vec![0u8; n];
+    io::stdin().read_exact(&mut bytes).ok()?;
+    Some(bytes)
+}
+
+fn href(bytes: &[u8], tree: &[html::Node], id: usize, tag: &[u8]) -> Option<Vec<u8>> {
+    if id == 0 || id > tree.len() { return None; }
+    let node = tree[id - 1];
+    if node.1 || !html::tag(bytes, node).eq_ignore_ascii_case(tag) { return None; }
+    let raw = query::attr(bytes, node, b"href")?;
+    Some(query::decode(raw))
+}
+
+// Header followed by exactly size bytes. Payload may contain arbitrary newlines.
+#[unconfined]
+pub fn run(mut budget: u64) -> u8 {
+    let mut bytes = Vec::new();
+    let mut nodes = Vec::new();
+    let mut live = Vec::new();
+    let mut frozen = Vec::new();
+    let mut epoch = 0u64;
+    let mut ready = false;
+    let mut staging = false;
+    let mut backup: Option<(Vec<u8>, Vec<html::Node>, Vec<usize>)> = None;
+    let mut handles = Vec::new();
+    let mut writes = 0usize;
+    loop {
+        let mut line = String::new();
+        match io::stdin().read_line(&mut line) {
+            Ok(0) => return 0,
+            Ok(_) => {}
+            Err(_) => return 1,
+        }
+        let mut fields = line.split_ascii_whitespace();
+        let Some(op) = fields.next() else { return 2; };
+        let mut status = "ok";
+        let mut out = Vec::new();
+        let mut total = 0usize;
+        if staging && matches!(op, "load" | "snapshot" | "click" | "event" | "query") { return 2; }
+        match op {
+            "begin" => {
+                if epoch == 0 { status = "no-page"; }
+                else if staging { return 2; }
+                else {
+                    if handles.is_empty() { handles = dom::handles(&nodes); }
+                    staging = true;
+                    writes = 0;
+                }
+            }
+            "abort" | "commit" => {
+                if !staging { return 2; }
+                staging = false;
+                if op == "abort" {
+                    if let Some((old_bytes, old_nodes, old_handles)) = backup.take() {
+                        bytes = old_bytes;
+                        nodes = old_nodes;
+                        handles = old_handles;
+                    }
+                } else if writes > 0 {
+                    let Some(next) = engine::advance(epoch) else { return 2; };
+                    epoch = next;
+                    ready = false;
+                    live = vec![0u64; nodes.len()];
+                    frozen = vec![0u64; nodes.len()];
+                    total = writes;
+                    if let Some(Some(id)) = query::query_selector(&bytes, &nodes, b"base[href]") {
+                        if let Some(base) = href(&bytes, &nodes, id, b"base") { out = base; }
+                    }
+                }
+                backup = None;
+            }
+            "lookup" => {
+                let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                if !staging || n > 4096 { return 2; }
+                let Some(css) = read_bytes(n) else { return 1; };
+                status = dom::lookup(&bytes, &nodes, &handles, &css, &mut out);
+            }
+            "text" | "attr" | "set-text" | "set-attr" | "parent" => {
+                if !staging { return 2; }
+                let Some(handle) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                let Some(key) = fields.next() else { return 2; };
+                let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                if n > 65536 { return 2; }
+                let Some(data) = read_bytes(n) else { return 1; };
+                if let Some(id) = dom::resolve(&handles, handle) {
+                    if id == 0 || id > nodes.len() { return 2; }
+                    if op == "parent" {
+                        let parent = nodes[id-1].0;
+                        if parent > 0 && parent <= handles.len() { total = handles[parent-1]; }
+                    } else if op == "text" { out = dom::text(&bytes, &nodes, id); }
+                    else if op == "attr" {
+                        if let Some(raw) = query::attr(&bytes, nodes[id-1], key.as_bytes()) {
+                            out = query::decode(raw);
+                            total = 1;
+                        }
+                    } else {
+                        // A read-only turn needs no rollback copy. Preserve all
+                        // three tables immediately before its first edit.
+                        if backup.is_none() {
+                            backup = Some((bytes.clone(), nodes.clone(), handles.clone()));
+                        }
+                        let ok = if op == "set-text" {
+                            dom::set_text(&mut bytes, &mut nodes, &mut handles, id, &data)
+                        } else { dom::set_attr(&mut bytes, &mut nodes, id, key.as_bytes(), &data) };
+                        if ok { writes = writes.saturating_add(1); }
+                        else { status = "unsupported-or-oversized-edit"; }
+                    }
+                } else { status = "detached-element"; }
+            }
+            "load" => {
+                let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                if n > 4194304 { return 2; }
+                let Some(raw) = read_bytes(n) else { return 1; };
+                let Some(next) = engine::advance(epoch) else { return 2; };
+                let tree = html::parse(&raw);
+                if tree.len() > 1048576 {
+                    status = "too-many-nodes";
+                } else {
+                    bytes = raw;
+                    nodes = tree;
+                    handles = Vec::new();
+                    live = vec![0u64; nodes.len()];
+                    frozen = vec![0u64; nodes.len()];
+                    epoch = next;
+                    ready = false;
+                    if let Some(Some(id)) = query::query_selector(&bytes, &nodes, b"base[href]") {
+                        if let Some(base) = href(&bytes, &nodes, id, b"base") { out = base; }
+                    }
+                }
+            }
+            "snapshot" => {
+                if epoch == 0 {
+                    status = "no-page";
+                } else {
+                    let Some(next) = engine::snapshot(&live, &mut frozen, epoch) else { return 2; };
+                    epoch = next;
+                    ready = true;
+                    out = extract::render(&bytes, &nodes, 0, true);
+                }
+            }
+            "query" => {
+                let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                if n > 4096 { return 2; }
+                let Some(css) = read_bytes(n) else { return 1; };
+                if !ready {
+                    status = "snapshot-required";
+                } else if let Some(ids) = query::query_selector_all(&bytes, &nodes, &css) {
+                    total = ids.len();
+                    for &id in ids.as_slice() {
+                        if out.len() == 800 { break; }
+                        out.extend_from_slice(&id.to_le_bytes());
+                    }
+                } else { status = "invalid-selector"; }
+            }
+            "click" | "event" => {
+                let Some(requested) = fields.next().and_then(|v| v.parse::<u64>().ok()) else { return 2; };
+                let Some(id) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                if !ready { status = "snapshot-required"; }
+                else if requested != epoch { status = "stale-snapshot"; }
+                else if id == 0 || id > nodes.len() || nodes[id-1].1 { status = "not-a-link"; }
+                else if op == "event" {
+                    if id > handles.len() || handles[id-1] == 0 { status = "invalid-node"; }
+                    else if !engine::dispatch(&live, &frozen, epoch, requested, id - 1, &mut budget) {
+                        status = "click-denied";
+                    } else {
+                        total = handles[id-1];
+                        // A leading byte distinguishes an empty href from no link.
+                        if let Some(link) = href(&bytes, &nodes, id, b"a") {
+                            out.push(1);
+                            out.extend_from_slice(&link);
+                        }
+                    }
+                }
+                else if let Some(link) = href(&bytes, &nodes, id, b"a") {
+                    if !engine::dispatch(&live, &frozen, epoch, requested, id - 1, &mut budget) {
+                        status = "click-denied";
+                    } else { out = link; }
+                } else { status = "not-a-link"; }
+            }
+            _ => return 2,
+        }
+        if fields.next().is_some() { return 2; }
+        println!("{} {} {} {} {} {}", status, epoch, budget, nodes.len(), total, out.len());
+        if io::stdout().write_all(&out).is_err() || io::stdout().flush().is_err() { return 1; }
+    }
+}

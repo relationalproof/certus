@@ -1,0 +1,93 @@
+"""Check arena structure and byte spans, independently of the Rust baseline."""
+from pathlib import Path
+import random
+import subprocess
+import unittest
+
+BINARY = Path(__file__).resolve().parents[1] / "bazel-bin/parse/certus_html"
+
+
+def run(data, *args):
+    return subprocess.check_output([BINARY, *args], input=data, timeout=10)
+
+
+class HTML(unittest.TestCase):
+    def tree(self, data):
+        result, end = [], 0
+        for line in run(data, "dump").splitlines():
+            parent, kind, start, stop = line.split()
+            parent, start, stop = int(parent), int(start), int(stop)
+            self.assertTrue(0 <= parent <= len(result))
+            if parent:
+                self.assertIn(result[parent - 1][1], (b"E", b"B"))
+            self.assertIn(kind, (b"E", b"T", b"B"))
+            self.assertTrue(end <= start < stop <= len(data))
+            result.append((parent, kind, data[start:stop]))
+            end = stop
+        return result
+
+    def test_quotes_comments_and_bytes(self):
+        data = """<!doctype html><!-- > <fake> --><P a='>' b="x>y">嗨&lt;<br>!</p>""".encode()
+        self.assertEqual(self.tree(data), [
+            (0, b"E", b"P"), (1, b"T", "嗨&lt;".encode()),
+            (1, b"E", b"br"), (1, b"T", b"!")])
+
+    def test_raw_text(self):
+        for tag in [b"script", b"style", b"textarea", b"title", b"iframe"]:
+            text = b'if (x < y) "<b></' + tag + b'-other>"'
+            data = b"<" + tag + b">" + text + b"</" + tag.upper() + b"><img/>"
+            self.assertEqual(self.tree(data), [(0, b"E", tag), (1, b"T", text),
+                                               (0, b"E", b"img")])
+
+    def test_malformed(self):
+        self.assertEqual(self.tree(b""), [])
+        self.assertEqual(self.tree(b"<div><p>x</div></other>y<!--eof"), [
+            (0, b"E", b"div"), (1, b"E", b"p"), (2, b"T", b"x"), (0, b"T", b"y")])
+        for data in [b"<", b"<p a='>", b"\xff\x00"]:
+            self.assertEqual(self.tree(data), [(0, b"T", data)])
+
+    def test_static_tree_semantics(self):
+        # B is anchored to the opening bracket of the first tr.
+        self.assertEqual(self.tree(b"<table><tr></tr></table><template><i/></template>"), [
+            (0, b"E", b"table"), (1, b"B", b"<"), (2, b"E", b"tr"),
+            (0, b"E", b"template")])
+
+    def test_deep(self):
+        depth = 8192
+        nodes = self.tree(b"<div>" * depth + b"x" + b"</div>" * depth + b"<hr>")
+        self.assertEqual(len(nodes), depth + 2)
+        self.assertEqual(nodes[-2:], [(depth, b"T", b"x"), (0, b"E", b"hr")])
+
+    def test_generated_documents(self):
+        for seed in range(32):
+            rng = random.Random(seed)
+            expected, parts = [], []
+
+            def element(parent, depth):
+                name = rng.choice([b"section", b"p", b"span", b"div", b"my-tag"])
+                parts.append(b"<" + name + b" data-a='>'>")
+                expected.append((parent, b"E", name))
+                node = len(expected)
+                if depth:
+                    for _ in range(rng.randint(1, 3)):
+                        element(node, depth - 1)
+                else:
+                    parts.append(b"text<!--<ignored>--><img />")
+                    expected.extend([(node, b"T", b"text"), (node, b"E", b"img")])
+                parts.append(b"</" + name.upper() + b">")
+
+            element(0, 5)
+            self.assertEqual(self.tree(b"".join(parts)), expected)
+
+    def test_arbitrary_bytes(self):
+        rng = random.Random(91)
+        for _ in range(64):
+            data = b"".join(rng.choice([b"</", b"<!--", b"-->", b"'", b"<p", b">",
+                                       b"</q>", b"<script>", rng.randbytes(8)]) for _ in range(100))
+            self.tree(data)
+
+    def test_guard(self):
+        page = b"<main><button>Buy</button><button>Next</button></main>"
+        for target, changed, expected in [(2, 0, b"allow"), (2, 2, b"deny"), (4, 2, b"allow"),
+                                          (3, 0, b"deny"), (0, 0, b"deny"), (6, 0, b"deny")]:
+            self.assertEqual(run(page, "guard", str(target), str(changed)).strip(), expected)

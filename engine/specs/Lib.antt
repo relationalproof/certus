@@ -1,0 +1,36 @@
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, cond, eqb, false, ltb, true, ℕ, ◌&&◌, ◌+◌, ◌-◌
+from native.List use get_elem?, set, length
+
+abbrev pub Token : Type 0
+Token = ℕ × ℕ × ℕ
+
+abbrev pub issue : List ℕ → ℕ → ℕ → Option Token
+issue ns e i = elim (get_elem? ns i) [
+    None ↦ None
+  | Some g ↦ Some (e, i, g)
+  ]
+
+abbrev pub replace : List ℕ → ℕ → Bool × List ℕ
+replace ns i = elim (get_elem? ns i) [
+    None ↦ (false, ns)
+  | Some g ↦ cond (ltb g 18446744073709551615) (true, set ns i (g + 1)) (false, ns)
+  ]
+
+abbrev pub click : List ℕ → ℕ → Token → ℕ → Bool × ℕ
+click ns e t b = elim (get_elem? ns t.1) [
+    None ↦ (false, b)
+  | Some g ↦ cond (eqb e t.0 && eqb g t.2 && ltb 0 b) (true, b - 1) (false, b)
+  ]
+
+
+abbrev pub snapshot : List ℕ → List ℕ → ℕ → Option ℕ × List ℕ
+snapshot ns old e = cond (eqb (length ns) (length old) && ltb e 18446744073709551615)
+    (Some (e + 1), ns) (None, old)
+
+abbrev pub dispatch : List ℕ → List ℕ → ℕ → ℕ → ℕ → ℕ → Bool × ℕ
+dispatch ns frozen e requested i b = cond (eqb e 0) (false, b)
+    (elim (issue frozen requested i) [
+        None ↦ (false, b)
+      | Some t ↦ click ns e t b
+      ])

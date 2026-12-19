@@ -1,0 +1,117 @@
+// The page keeps stable element IDs across committed transactions. Inserted text
+// has no public handle. Detached descendants cannot resolve to a new element.
+pub fn handles(nodes: &[html::Node]) -> Vec<usize> {
+    let mut ids = Vec::new();
+    for (i, _) in nodes.iter().enumerate() { ids.push(i.saturating_add(1)); }
+    ids
+}
+
+pub fn resolve(ids: &[usize], handle: usize) -> Option<usize> {
+    if handle == 0 { return None; }
+    for (i, &value) in ids.iter().enumerate() {
+        if value == handle { return Some(i.saturating_add(1)); }
+    }
+    None
+}
+
+pub fn lookup(s: &[u8], nodes: &[html::Node], handles: &[usize], css: &[u8], out: &mut Vec<u8>) -> &'static str {
+    let Some(ids) = query::query_selector_all(s, nodes, css) else { return "invalid-selector"; };
+    if ids.len() > 1024 { return "too-many-matches"; }
+    for &id in ids.as_slice() {
+        if id == 0 || id > handles.len() { return "invalid-node"; }
+        out.extend_from_slice(&handles[id - 1].to_le_bytes());
+    }
+    "ok"
+}
+
+pub fn text(s: &[u8], nodes: &[html::Node], id: usize) -> Vec<u8> {
+    let mut out = Vec::new();
+    if id == 0 || id > nodes.len() { return out; }
+    // Preorder makes a subtree contiguous. The next sibling has parent < id.
+    for &(parent, is_text, lo, hi, _) in &nodes[id..] {
+        if parent < id { break; }
+        if is_text && lo < hi && hi <= s.len() {
+            if parent > 0 && parent <= nodes.len() && html::tag(s, nodes[parent-1]).eq_ignore_ascii_case(b"script") {
+                out.extend_from_slice(&s[lo..hi]);
+            } else { out.extend_from_slice(&query::decode(&s[lo..hi])); }
+        }
+    }
+    out
+}
+
+fn escape(value: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    for &c in value {
+        match c {
+            b'&' => out.extend_from_slice(b"&amp;"),
+            b'<' => out.extend_from_slice(b"&lt;"),
+            b'>' => out.extend_from_slice(b"&gt;"),
+            b'"' => out.extend_from_slice(b"&quot;"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+pub fn set_text(s: &mut Vec<u8>, nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>, id: usize, value: &[u8]) -> bool {
+    if id == 0 || id > nodes.len() || ids.len() != nodes.len() { return false; }
+    let name = html::tag(s, nodes[id-1]);
+    if name.is_empty() || name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
+        || name.eq_ignore_ascii_case(b"base") { return false; }
+    let encoded = escape(value);
+    let start = s.len();
+    if start.saturating_add(encoded.len()) > 6291456 { return false; }
+    let mut tree = Vec::new();
+    let mut kept = Vec::new();
+    tree.extend_from_slice(&nodes[..id]);
+    kept.extend_from_slice(&ids[..id]);
+    if !encoded.is_empty() {
+        tree.push((id, true, start, start.saturating_add(encoded.len()), false));
+        kept.push(0);
+    }
+    let mut end = id;
+    while end < nodes.len() && nodes[end].0 >= id { end += 1; }
+    let after = tree.len();
+    for (i, &(p, t, lo, hi, implied)) in nodes.iter().enumerate() {
+        if i >= end && i < ids.len() {
+            let parent = if p > end { after.saturating_add(p - end) } else { p };
+            tree.push((parent, t, lo, hi, implied));
+            kept.push(ids[i]);
+        }
+    }
+    if tree.len() > 1048576 { return false; }
+    s.extend_from_slice(&encoded);
+    *nodes = tree;
+    *ids = kept;
+    true
+}
+
+// Copy only the start tag, putting the new attribute first. The existing
+// attribute scanner resolves the first occurrence. Values remain inert data.
+pub fn set_attr(s: &mut Vec<u8>, nodes: &mut [html::Node], id: usize, key: &[u8], value: &[u8]) -> bool {
+    if id == 0 || id > nodes.len() { return false; }
+    let node = nodes[id-1];
+    let name = html::tag(s, node);
+    if node.4 || name.is_empty() || node.3 > s.len() { return false; }
+    if key == b"href" {
+        if !name.eq_ignore_ascii_case(b"a") { return false; }
+    } else if key != b"class" && key != b"id" && key != b"title" { return false; }
+    let tail = &s[node.3..];
+    let end = html::tag_end(tail);
+    if end >= tail.len() { return false; }
+    let mut tag = Vec::new();
+    tag.extend_from_slice(name);
+    let start = s.len();
+    let hi = start.saturating_add(tag.len());
+    tag.push(b' ');
+    tag.extend_from_slice(key);
+    tag.extend_from_slice(b"=\"");
+    tag.extend_from_slice(&escape(value));
+    tag.push(b'"');
+    tag.extend_from_slice(&tail[..end]);
+    tag.push(b'>');
+    if start.saturating_add(tag.len()) > 6291456 { return false; }
+    s.extend_from_slice(&tag);
+    nodes[id-1] = (node.0, false, start, hi, false);
+    true
+}

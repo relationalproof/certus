@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Run Certus from this checkout."""
+import argparse
+import json
+import os
+import sys
+
+from transport import client
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="certus", description="Read static HTML with Certus")
+    sub = parser.add_subparsers(dest="command", required=True)
+    fetch = sub.add_parser("fetch", help="GET a public HTML page")
+    fetch.add_argument("url")
+    fetch.add_argument("--select", metavar="CSS", help="extract matching subtrees in document order")
+    mode = fetch.add_mutually_exclusive_group()
+    for name, help_text in [("text", "plain text (default)"), ("markdown", "simple Markdown"),
+                            ("html", "original UTF-8 HTML"), ("ids", "matching node IDs")]:
+        mode.add_argument("--" + name, dest="format", action="store_const", const=name, help=help_text)
+    mode.add_argument("--attr", metavar="NAME", help="one attribute from each matching element")
+    fetch.add_argument("--json", action="store_true", help="include final URL, status and redirect count")
+    mcp = sub.add_parser("mcp", help="serve MCP over stdio")
+    mcp.add_argument("--session", action="store_true", help="enable stateful certus_session")
+    session = sub.add_parser("session", help="browse static pages over JSON lines on stdio")
+    session.add_argument("--budget", type=int, default=32, help="authorized clicks per session (default 32)")
+    for command in (session, mcp):
+        command.add_argument("--js", nargs="?", const="page", choices=["page", "fresh"],
+                             help="enable QuickJS per page (default when enabled) or per call (fresh)")
+        command.add_argument("--js-network", action="store_true",
+                             help="allow same-origin JS GETs and classic scripts with --js")
+    html = sub.add_parser("html", help="read HTML from stdin")
+    html.add_argument("args", nargs=argparse.REMAINDER, help="dump, query, query-all, attr, text, markdown or guard")
+    sub.add_parser("replay", help="replay an offline action trace from stdin")
+    args = parser.parse_args()
+    if args.command in ("mcp", "session"):
+        from transport import mcp, session
+        if args.js_network and not args.js:
+            parser.error("--js-network requires --js")
+        try:
+            if args.command == "session":
+                session.serve(sys.stdin.buffer, sys.stdout.buffer, args.budget, args.js, args.js_network)
+            elif args.session:
+                with session.Session(js=args.js, network=args.js_network) as context:
+                    mcp.serve(sys.stdin.buffer, sys.stdout.buffer, context)
+            elif args.js:
+                parser.error("mcp --js requires --session")
+            else:
+                mcp.serve(sys.stdin.buffer, sys.stdout.buffer)
+            return 0
+        except ValueError as error:
+            parser.error(str(error))
+        except client.CertusError as error:
+            print(f"certus: {error}", file=sys.stderr)
+            return 1
+    if args.command in ("replay", "html"):
+        path = client.REPLAY if args.command == "replay" else client.HTML
+        try:
+            os.execv(path, [str(path), *getattr(args, "args", [])])
+        except OSError:
+            parser.error("missing Certus binary, run ./build.sh first")
+    fmt = "attribute" if args.attr is not None else args.format or "text"
+    try:
+        result = client.fetch(args.url, fmt, args.select, args.attr)
+    except ValueError as error:
+        parser.error(str(error))
+    except client.CertusError as error:
+        print(f"certus: {error}", file=sys.stderr)
+        return 1
+    text = json.dumps(result, ensure_ascii=False) + "\n" if args.json else result["content"]
+    sys.stdout.buffer.write(text.encode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

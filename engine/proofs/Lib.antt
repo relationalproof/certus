@@ -1,0 +1,86 @@
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use has_some, at_bound, at_set_same, at_set_other
+from native.List use get_elem?, get_elem?-eq-none, length
+from RattleGenerated.Prelude use
+    List, Some, [], ◌∷◌, false, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌, inl, inr
+from Rattle.engine.specs use issue, replace, click, Token, dispatch, snapshot
+
+pub ruleset default_tactic = (auto, get_elem?-eq-none)
+
+-- These laws compose the exact specifications used by the executable.
+pub fresh : (ns : List ℕ) (e i b : ℕ) (t : Token) →
+    issue ns e i ≡ Some t → 0 < b → click ns e t b ≡ (true, b - 1)
+fresh ns e i b t snapshot positive = grind
+
+pub stale_snapshot : (ns : List ℕ) (e b : ℕ) (t : Token) →
+    t.0 ≢ e → click ns e t b ≡ (false, b)
+stale_snapshot ns e b t changed = grind
+
+pub stale_slot : (ns after : List ℕ) (e i b : ℕ) (t : Token) →
+    issue ns e i ≡ Some t → replace ns i ≡ (true, after) →
+    click after e t b ≡ (false, b)
+stale_slot ns after e i b t snapshot replaced = grind (at_bound, at_set_same)
+
+pub independent : (ns after : List ℕ) (e i j b : ℕ) (t : Token) →
+    issue ns e i ≡ Some t → replace ns j ≡ (true, after) → i ≢ j →
+    click after e t b ≡ click ns e t b
+independent ns after e i j b t snapshot replaced distinct = grind (at_set_other)
+
+pub exhausted : (ns : List ℕ) (e : ℕ) (t : Token) →
+    click ns e t 0 ≡ (false, 0)
+exhausted ns e t = grind
+
+-- Apply an arbitrary list of replacement attempts, including failed ones.
+abbrev pub edits : List ℕ → List ℕ → List ℕ
+edits ns [] = ns
+edits ns (j ∷ js) = edits (replace ns j).1 js
+
+pub monotone : (ns js : List ℕ) (i g : ℕ) → get_elem? ns i ≡ Some g →
+    (h : ℕ) × (get_elem? (edits ns js) i ≡ Some h) × (g ≤ h)
+monotone ns [] i g found = (g, found, grind)
+monotone ns (j ∷ js) i g found =
+    let step : (get_elem? (replace ns j).1 i ≡ Some g) ⊎
+               (get_elem? (replace ns j).1 i ≡ Some (g + 1)) =
+          grind (at_bound, at_set_same, at_set_other)
+    in elim step [
+        inl same ↦ monotone (replace ns j).1 js i g same
+      | inr changed ↦
+          let rest = monotone (replace ns j).1 js i (g + 1) changed
+          in (rest.0, rest.1, omega rest.2)
+      ]
+
+-- Even reusing a slot many times cannot bring a stale public handle back.
+pub no_revival : (ns after js : List ℕ) (e i g b : ℕ) →
+    get_elem? ns i ≡ Some g → replace ns i ≡ (true, after) →
+    dispatch (edits after js) ns e e i b ≡ (false, b)
+no_revival ns after js e i g b found replaced =
+    let next : get_elem? after i ≡ Some (g + 1) = grind (at_bound, at_set_same)
+    in let rest = monotone after js i (g + 1) next
+    in grind (rest.1, rest.2)
+
+pub renewed : (ns old frozen : List ℕ) (e next i b : ℕ) →
+    snapshot ns old e ≡ (Some next, frozen) →
+    dispatch ns frozen next e i b ≡ (false, b)
+renewed ns old frozen e next i b captured = grind
+
+pub exact_target : (ns frozen : List ℕ) (e r i b left : ℕ) →
+    dispatch ns frozen e r i b ≡ (true, left) →
+    (left + 1 ≡ b) × (e ≡ r) × (0 < e) × (0 < b) × (i < length ns) ×
+    (get_elem? ns i ≡ get_elem? frozen i)
+exact_target ns frozen e r i b left accepted = grind (at_bound)
+
+pub denied : (ns frozen : List ℕ) (e r i b left : ℕ) →
+    dispatch ns frozen e r i b ≡ (false, left) → left ≡ b
+denied ns frozen e r i b left rejected = grind
+
+pub available : (ns old frozen : List ℕ) (e next i b : ℕ) →
+    snapshot ns old e ≡ (Some next, frozen) → i < length ns → 0 < b →
+    dispatch ns frozen next next i b ≡ (true, b - 1)
+available ns old frozen e next i b captured valid positive =
+    let node = has_some ns i valid in grind node.1
+
+-- A document commit advances its epoch. The new arena and the snapshot
+-- may be arbitrary, even when both reuse every old slot and generation.
+pub after_document_edit : (live frozen : List ℕ) (old current slot budget : ℕ) →
+    old < current → dispatch live frozen current old slot budget ≡ (false, budget)
+after_document_edit live frozen old current slot budget advanced = grind

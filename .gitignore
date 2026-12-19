@@ -1,0 +1,5 @@
+bazel-*
+.work/
+__pycache__/
+bench/parser/target/
+mutant_*/

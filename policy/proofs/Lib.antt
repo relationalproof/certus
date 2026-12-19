@@ -1,0 +1,17 @@
+from RattleGenerated.Prelude use
+    Bool, List, Some, [], true, ℕ, ◌∷◌, ◌≡◌, ◌≤◌
+from Rattle.policy.specs use allow, address, all
+from native.List use get_elem?
+from Prim.Native.Nat use suc, zero
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub no_downgrade : (s p hops : ℕ) (ips : List (ℕ × ℕ)) →
+    allow s p true hops ips ≡ true → (s ≡ 2) × (p ≡ 443) × (hops ≤ 5)
+no_downgrade s p hops ips ok = grind
+
+pub every_address : (ips : List (ℕ × ℕ)) (i : ℕ) (ip : ℕ × ℕ) →
+    all ips ≡ true → get_elem? ips i ≡ Some ip → address ip ≡ true
+every_address [] _ _ _ found = absurd (grind only found)
+every_address (x ∷ xs) zero ip valid found = grind
+every_address (x ∷ xs) (suc i) ip valid found = every_address xs i ip grind found

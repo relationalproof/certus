@@ -1,0 +1,10 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+exports_files(["quickjs.BUILD"])
+
+cc_binary(
+    name = "certus_js",
+    srcs = ["worker.c"],
+    copts = ["-O2", "-Wall"],
+    deps = ["@quickjs//:engine"],
+)

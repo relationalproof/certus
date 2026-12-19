@@ -1,0 +1,64 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.query.crate.given use query_selector_all-given, has_word-given, step-given, collect-given, compile-given, ident-given, decode-given, run-given, attr-given
+from Rattle.query.specs use picked, run as prefix
+from RattleGenerated.Prelude use ⊤, length, ◌≤◌, ◌<◌, ◌-◌, ◌+◌, ◌≡◌, ◌++◌
+
+abbrev pub run {𝓁} : run-given {𝓁, _}
+run = record {
+  loop-b = λ now. (now.i + length now.b-iterator ≡ length now.s.now) ×
+      (now.i + prefix now.mode now.b-iterator ≡ prefix now.mode now.s.now);
+}
+
+abbrev pub attr {𝓁} : attr-given {𝓁, _}
+attr = record {
+  loop-i = λ now. ⊤;
+  loop-i-measure = λ now. length now.bytes - now.i;
+}
+
+abbrev pub decode {𝓁} : decode-given {𝓁, _}
+decode = record {
+
+  loop-i = λ now. ⊤;
+  loop-i-measure = λ now. length now.s - now.i;
+
+  loop-j = λ now. now.i < now.j;
+  loop-j-measure = λ now. length now.s - now.j;
+}
+
+abbrev pub ident {𝓁} : ident-given {𝓁, _}
+ident = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.s.now);
+  loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub compile {𝓁} : compile-given {𝓁, _}
+compile = record {
+  loop-i = λ now. ⊤;
+  loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub has_word {𝓁} : has_word-given {𝓁, _}
+has_word = record {
+  loop-i = λ now. ⊤;
+  loop-i-measure = λ now. length now.value - now.i;
+  loop-i-2 = λ now. (now.start < now.i) × (now.i ≤ length now.value.now);
+  loop-i-2-measure = λ now. length now.value - now.i;
+}
+
+abbrev pub step {𝓁} : step-given {𝓁, _}
+step = record {
+  loop-node = λ now. length now.out + length now.node-iterator ≡ length now.nodes.now;
+}
+
+abbrev pub collect {𝓁} : collect-given {𝓁, _}
+collect = record {
+  loop-yes = λ now. (now.i + length now.yes-iterator ≡ length now.flags.now) ×
+      (now.out ++ picked now.i now.yes-iterator ≡ picked 0 now.flags.now);
+}
+
+abbrev pub query_selector_all {𝓁} : query_selector_all-given {𝓁, _}
+query_selector_all = record {
+  loop-test = λ now. length now.flags ≡ length now.nodes.now;
+}

@@ -1,0 +1,172 @@
+# Certus
+
+**Verifiable Browser Runtime for AI Agents**
+
+[![Status: Research PoC](https://img.shields.io/badge/status-research_PoC-b45309)](#why-snapshots-matter)
+[![Core: Rattle](https://img.shields.io/badge/core-Rattle-0e7490)](https://github.com/anthropics/rattle)
+[![Proofs: AnTT](https://img.shields.io/badge/proofs-AnTT-6d28d9)](#action-engine-proofs)
+[![JavaScript: QuickJS](https://img.shields.io/badge/JavaScript-QuickJS-2563eb)](js/README.md)
+[![MCP: stdio](https://img.shields.io/badge/MCP-stdio-047857)](transport/README.md#mcp)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-16803c)](LICENSE)
+
+Certus is a research prototype that lets AI agents read pages, find elements, and follow links through a CLI or MCP. It uses Rattle for action authorization and network policy. AnTT proofs check key decisions against their specifications.
+
+## Why snapshots matter
+
+In the [offline demo](demo/javascript.jsonl), an agent sees node 2 pointing to `/v1` in snapshot 2. A script changes the link to `/v2` without changing the node ID. After the page gets a new snapshot, the agent tries `click(epoch=2, id=2)`. Certus returns `stale-snapshot`, sends no request, and preserves the click budget. The agent can query the page again and decide whether to follow the new link.
+
+- **Verifiable decisions.** The [action engine](#action-engine-proofs) checks the snapshot, node identity, and click budget. The [network policy](policy/README.md) checks the destination addresses, scheme, port, and redirect conditions before each connection.
+- **One workflow for agents.** Read a Markdown snapshot, find a node ID with a CSS selector, and submit the ID and snapshot number together. The [MCP tools](transport/README.md#mcp) and CLI share these semantics.
+- **Low latency for repeated queries.** Keeping the parsed DOM in memory cut median CSS query time from 348 µs to 43 µs in an [offline benchmark with 3,105 nodes](transport/SESSION.md#repeated-operations). The measurement excludes the initial load and network time.
+
+**Proof scope.** The proofs cover decisions for a given state and inputs. They rely on the caller to report DOM changes and do not cover DNS, TLS, QuickJS execution, or the effects of a click. A snapshot number detects stale references. It conveys no permission to perform a business transaction. Capability delegation and revocation are future work.
+
+## Quick start
+
+Use Linux x86-64 and Python 3.10 or later. Clone Certus and [Rattle](https://github.com/anthropics/rattle) into the same parent directory. These commands select the Rattle revision used for testing.
+
+```sh
+git clone https://github.com/relationalproof/certus.git
+git clone https://github.com/anthropics/rattle.git
+git -C rattle checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
+cd certus
+```
+
+Follow the [Rattle build instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) to bootstrap the toolchain. Certus looks for `../rattle/rattle/build/bazel` by default. Set `BAZEL` to override the executable path. The first build checks the standard library proofs.
+
+From the Certus directory, build the runtime and try a few queries.
+
+```sh
+./build.sh
+./certus fetch https://example.com --markdown
+./certus fetch https://www.python.org/ --select 'a[href]' --attr href
+./certus fetch https://example.com/ --select 'p' --json
+```
+
+Run `./certus mcp` to serve `certus_fetch` over stdio. Add `--session` to enable `certus_session`. See the [MCP configuration example](transport/README.md#mcp).
+
+### Persistent sessions
+
+Run `python3 demo/session.py` to visit the Python website, find the About link, follow it, and check that the previous snapshot has expired. This demo requires network access. Run `python3 bench/session.py` offline to compare a persistent DOM with starting a parser for each operation.
+
+### Optional JavaScript support
+
+The first build with `--js` downloads a pinned QuickJS release and compiles a worker with a C compiler. The demos use local HTML. Two intentional errors exercise stale references and rollback.
+
+```sh
+./build.sh --js
+./certus session --js < demo/events.jsonl
+./certus session --js < demo/javascript.jsonl
+./check.sh --js
+python3 bench/events.py
+```
+
+Use `./certus session --js` or `./certus mcp --session --js` to enable script operations. QuickJS keeps its state on the same page. Use `--js=fresh` to start a new environment for each call. Page scripts run only when you call `runScripts`. In persistent mode, call `tick` to advance virtual time and run due callbacks.
+
+**Use trusted test content only.** The workers run in separate processes with the host user's privileges.
+
+### Optional JavaScript networking
+
+Run `python3 demo/resources.py` for an offline example that loads an external script, requests JSON, and updates the DOM. The next command contacts PyPI and runs only the JavaScript supplied in the [demo](demo/fetch.jsonl). Script networking requires `--js-network` in addition to `--js`.
+
+```sh
+./certus session --js --js-network < demo/fetch.jsonl
+```
+
+## Components and benchmarks
+
+The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
+
+| Component | What it does |
+| --- | --- |
+| [Persistent sessions](transport/SESSION.md) | Keep the DOM, cookies, and action budget across `navigate → snapshot → query → click`. |
+| [QuickJS and the event loop](js/README.md) | Preserve variables, element objects, listeners, promises, and timers on a page. Roll back the DOM and reset JavaScript on script failure. |
+| [Fetch and external scripts](js/RESOURCES.md) | Allow opt-in, same-origin GET requests without cookies and use JSON responses to update the DOM. |
+| [Page fetching and MCP](transport/README.md) | Share a Python worker for DNS, HTTP, and TLS across both interfaces. |
+| [Network policy](policy/README.md) | Check address sets, schemes, ports, and redirects before connecting. |
+| [CSS queries and extraction](query/README.md) | Support `query`, `query-all`, `attr`, `text`, and `markdown`. |
+| [HTML tokenizer and DOM arena](html/README.md) | Store elements, text spans, and parent links. Pass node IDs to the action engine. See the [real-page benchmarks](html/README.md#real-page-benchmarks). |
+| [Action engine](engine/src/lib.rt) | Check snapshot references and action budgets. See the [replay benchmark](#action-benchmarks). |
+
+The standalone parser supports a subset of HTML. Page scripts are disabled by default. The optional QuickJS worker implements a subset of the DOM. Layout and the Chrome DevTools Protocol (CDP) require an external browser.
+
+## Offline tests and replay
+
+```sh
+./check.sh
+echo '<main><h1>Certus</h1><a href="/docs">Guide</a></main>' | ./certus html markdown main
+echo '2 2 snapshot click 1 0 replace 0 click 1 0 click 1 1 click 1 1' | ./certus replay
+```
+
+The HTML example prints a heading and a Markdown link. The replay example reports the in-memory duration as `replay_ns` on stderr and writes the following to stdout.
+
+```text
++++-+-
+epoch=1 budget=0
+```
+
+Each command produces `+` for success or `-` for denial. The fourth command fails because the node was replaced. The sixth fails because the click budget ran out.
+
+Start each replay with the node count (0 to 1,048,576) and initial budget (`u64`). Separate commands with spaces or newlines. Each invocation starts a new session. Slots are zero-indexed.
+
+| Command | Effect |
+| --- | --- |
+| `snapshot` | Advance the epoch, copy the entire generation table, and invalidate the previous snapshot. |
+| `replace I` | Replace the node in slot I and increment only its generation. |
+| `click E I` | Check slot I against snapshot E. Charge one click on success. |
+| `navigate` | Advance the epoch and deactivate the snapshot. Take another snapshot before clicking. |
+
+Every slot represents an allocated, actionable node. An increment at the `u64` limit fails without changing state. The two generation tables use 16 bytes per slot in total. Replay also stores the input, commands, and decisions.
+
+## Action engine proofs
+
+All six functions in the [action engine](engine/src/lib.rt) are `total`. Their contracts specify return values and mutable state using the [AnTT specification](engine/specs/Lib.antt). The [composition proofs](engine/proofs/Lib.antt) check the following properties.
+
+| Theorem | Guarantee |
+| --- | --- |
+| `available` | Immediately after a successful snapshot, a click on a valid slot succeeds if budget remains. |
+| `exact_target` | Authorization requires a matching nonzero epoch, a valid slot, and matching generations. It spends exactly one click. |
+| `denied`, `exhausted` | Denial preserves the budget. A zero budget prevents authorization. |
+| `monotone`, `no_revival` | Once a successful replacement invalidates a reference, no finite sequence of replacement attempts can revive it. |
+| `independent`, `renewed` | Replacing another slot leaves the reference intact. A new snapshot invalidates the previous epoch. |
+| `after_document_edit` | When the current epoch exceeds the reference epoch, any pair of new node and snapshot tables rejects the old click and preserves the budget. |
+
+`./check.sh` builds whole-program O3 executables, compares them with the Rattle verdicts, and runs boundary tests and 32 randomized traces of 4,096 steps each. An independent [Python model](tests/model.py) tracks which slots changed after each snapshot and checks every decision and final state. [Mutation tests](tests/mutations.py) remove individual checks or updates in temporary packages. The verifier must reject each broken return contract. Cases include epoch and generation checks, budget consumption, reading the frozen copy, and incrementing generations.
+
+The proofs cover decisions on tables. Callers must report replacements, invalidate snapshots on navigation, and recheck identity at dispatch. Tests cover CLI parsing, dispatch, the navigation flag, browser integration, and click effects. End-to-end correctness remains unproven. A node can keep its identity while its text or handlers change. Epochs are predictable and must never serve as credentials. Rattle is a research preview with a documented [trust model and resource limits](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md). Use Certus for controlled experiments.
+
+## Chromium demo
+
+The [demo](demo/browser.cjs) replaces a Buy button with a Delete button at the same position with the same ID. Playwright compares native node objects and reports replacements to Certus. Each request replays the command prefix. After authorization, the demo synchronously rechecks object identity and dispatches a DOM click. Expect the events Buy, Next, Next. This example monitors two fixed buttons and does not generalize to arbitrary pages.
+
+Tested with Node.js 26, Playwright 1.58.2, and the matching Chromium build.
+
+```sh
+npm install --prefix .work --no-save playwright@1.58.2
+.work/node_modules/.bin/playwright install chromium
+NODE_PATH="$PWD/.work/node_modules" node demo/browser.cjs
+```
+
+## Action benchmarks
+
+The [raw results](bench/results.json) compare Rattle `3237c1496` at O3 with Rust 1.100.1 at O3 using fat LTO and x86-64-v3. Runs used logical CPU 14 on an AMD Ryzen AI Max+ 395. Each workload had one warm-up per implementation and 21 timed runs each, alternating order. Values are median nanoseconds per step or cycle, with the interquartile range in parentheses.
+
+| Workload | Rattle | Rust | Difference in median time |
+| --- | ---: | ---: | ---: |
+| 4,096 slots, mostly valid clicks, per step | 4.40 (3.80–4.95) | 4.15 (3.69–4.59) | +6% |
+| 4,096 slots, mixed, per step | 6.36 (5.89–8.40) | 5.58 (4.80–5.85) | +14% |
+| 65,536 slots, mixed, per step | 12.16 (10.41–14.59) | 10.75 (9.14–12.19) | +13% |
+| 4,096 slots, replace → snapshot → click, per cycle | 304.96 (291.10–320.55) | 454.92 (445.70–472.22) | −33% |
+
+The first three workloads each run one million steps. The first takes one snapshot, then clicks random valid slots. Mixed traces take a snapshot every 2,048 steps. Of the remaining steps, about 30% replace a node, 10% use an old epoch, and 60% use the current epoch. A current epoch can still reference a replaced node. The final workload runs 32,768 three-step cycles and copies 32 KiB per snapshot. Multiply the per-step JSON values by three for the cycle times.
+
+The [benchmark script](bench/run.py) strips Rattle annotations and contracts from the same `.rt` source to generate the Rust baseline. It checks both outputs against the Python model. Timing covers dispatch, table operations, and writes to the decision buffer. It excludes startup, text parsing, initialization, and output. Other host activity added variability to short runs. These in-memory results cannot predict throughput for Obscura, Chromium, or live pages.
+
+```sh
+# With rustc on PATH, you can also run python3 bench/run.py directly.
+mise x rust@1.100.1 -- python3 bench/run.py --cpu 14 --out .work/results.json
+```
+
+## License
+
+Certus is licensed under the [Apache License, Version 2.0](LICENSE).

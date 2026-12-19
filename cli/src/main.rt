@@ -1,0 +1,73 @@
+// The trace driver owns I/O and sequence order. The engine owns decisions.
+#![targets("x86_64-linux")]
+
+use std::io::{self, Read, Write};
+use std::time::Instant;
+
+type Op = (u8, u64, usize);
+
+fn parse(text: &str) -> Option<(usize, u64, Vec<Op>)> {
+    let mut words = text.split_ascii_whitespace();
+    let slots: usize = words.next()?.parse().ok()?;
+    if slots > 1048576 { return None; }
+    let budget: u64 = words.next()?.parse().ok()?;
+    let mut ops = Vec::new();
+    while let Some(word) = words.next() {
+        let op = match word {
+            "snapshot" => (0, 0, 0),
+            "replace" => (1, 0, words.next()?.parse().ok()?),
+            "click" => (2, words.next()?.parse().ok()?, words.next()?.parse().ok()?),
+            "navigate" => (3, 0, 0),
+            _ => return None,
+        };
+        ops.push(op);
+    }
+    Some((slots, budget, ops))
+}
+
+fn replay(nodes: &mut [u64], frozen: &mut [u64], ops: &[Op], budget: &mut u64, out: &mut Vec<u8>) -> u64 {
+    let mut epoch = 0;
+    let mut ready = false;
+    for &(op, requested, slot) in ops {
+        let ok = match op {
+            0 => {
+                if let Some(next) = engine::snapshot(nodes, frozen, epoch) {
+                    epoch = next;
+                    ready = true;
+                    true
+                } else { false }
+            }
+            1 => engine::replace(nodes, slot),
+            2 => ready && engine::dispatch(nodes, frozen, epoch, requested, slot, budget),
+            _ => {
+                if let Some(next) = engine::advance(epoch) {
+                    epoch = next;
+                    ready = false;
+                    true
+                } else { false }
+            }
+        };
+        out.push(if ok { b'+' } else { b'-' });
+    }
+    epoch
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut input = String::new();
+    if io::stdin().read_to_string(&mut input).is_err() { return 1; }
+    let Some((slots, mut budget, ops)) = parse(&input) else {
+        eprintln!("Expected SLOTS BUDGET then snapshot | replace SLOT | click EPOCH SLOT | navigate");
+        return 2;
+    };
+    let mut nodes = vec![0u64; slots];
+    let mut frozen = vec![0u64; slots];
+    let mut out = Vec::with_capacity(ops.len());
+    let start = Instant::now();
+    let epoch = replay(&mut nodes, &mut frozen, &ops, &mut budget, &mut out);
+    let elapsed = start.elapsed();
+    if io::stdout().write_all(&out).is_err() { return 1; }
+    println!("\nepoch={} budget={}", epoch, budget);
+    eprintln!("replay_ns={}", elapsed.as_nanos());
+    0
+}

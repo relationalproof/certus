@@ -1,0 +1,37 @@
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, eqb, false, leb, length, ltb, not, true, ℕ,
+    ◌&&◌, ◌||◌, ◌∷◌, ◌/◌
+
+-- Decimal prefix values correspond to the allow/deny rules in README.md.
+abbrev pub v4 : ℕ → Bool
+v4 ip =
+    let a = ip / 16777216
+    in let ab = ip / 65536
+    in let abc = ip / 256
+    in not (eqb a 0 || eqb a 10 || eqb a 127 || leb 224 a ||
+        (leb 25664 ab && leb ab 25727) || eqb ab 43518 ||
+        (leb 44048 ab && leb ab 44063) || eqb ab 49320 ||
+        eqb ab 50706 || eqb ab 50707 ||
+        eqb abc 12582912 || eqb abc 12582914 || eqb abc 12605539 ||
+        eqb abc 12989284 || eqb abc 13303921 ||
+        eqb abc 12591044 || eqb abc 12596417 || eqb abc 12627760 ||
+        eqb ip 2822734096)
+
+abbrev pub v6 : ℕ → Bool
+v6 top = leb 536870912 top && ltb top 1073741824 &&
+    not ((leb 536936448 top && ltb top 536936960) ||
+        eqb top 536939960 || eqb top 639631439 ||
+        (leb 537001984 top && ltb top 537067520) ||
+        (leb 1073676288 top && ltb top 1073680384))
+
+abbrev pub address : (ℕ × ℕ) → Bool
+address ip = cond (eqb ip.0 4) (v4 ip.1) (eqb ip.0 6 && v6 ip.1)
+
+abbrev pub all : List (ℕ × ℕ) → Bool
+all [] = true
+all (ip ∷ ips) = address ip && all ips
+
+abbrev pub allow : ℕ → ℕ → Bool → ℕ → List (ℕ × ℕ) → Bool
+allow scheme port secure hops ips =
+    ((eqb scheme 1 && eqb port 80 && not secure) || (eqb scheme 2 && eqb port 443)) &&
+    leb hops 5 && ltb 0 (length ips) && all ips

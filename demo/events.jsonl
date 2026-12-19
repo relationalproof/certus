@@ -1,0 +1,11 @@
+{"action":"load","html":"<button id='add'>Add</button><p id='out'>0</p><script>let count = 0; const out = document.getElementById('out'); document.querySelector('button').addEventListener('click', () => { count++; out.textContent = count; setTimeout(() => Promise.resolve().then(() => { out.textContent = 'done ' + count }), 25) });</script>"}
+{"action":"runScripts"}
+{"action":"snapshot"}
+{"action":"query","selector":"#add"}
+{"action":"click","id":1,"epoch":2}
+{"action":"evaluate","source":"[count, out.textContent]"}
+{"action":"tick","ms":24}
+{"action":"tick","ms":1}
+{"action":"snapshot"}
+{"action":"click","id":1,"epoch":2}
+{"action":"evaluate","source":"Promise.resolve(out.textContent)"}

@@ -1,0 +1,31 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.html.crate.needs use append-returns-clause-valid-goal
+from RattleGenerated.Prelude use
+    List, [], ◌∷◌, Some, inl, inr, length, ℕ, ◌++◌, ◌<◌, ◌≤◌, ◌≡◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Lists use at_pushed
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_front, at_bound
+from Rattle.html.specs use Node, Valid, append
+from native.List use get_elem?, lengths
+
+-- A one-based child ID is strictly greater than its parent. Existing IDs
+-- and spans are unchanged, so following parents can never return to a child.
+pub extend : (ns : List Node) (n : Node) (size : ℕ) →
+    Valid ns size → n.0 ≤ length ns → n.2 < n.3 → n.3 ≤ size →
+    Valid (ns ++ [ n ]) size
+extend ns n size valid parent span bound i item found =
+    let cases : (i < length ns) ⊎ (length ns ≤ i) = omega
+    in elim cases [
+        inl lt ↦ valid i item (grind (at_front ns [ n ] i lt))
+      | inr ge ↦
+          let last : i ≡ length ns = grind (lengths, at_bound (ns ++ [ n ]) i found)
+          in grind (at_pushed ns n i last)
+      ]
+
+pub ruleset default_tactic = (auto, extend)
+
+pub append-returns-clause-valid {𝓁} : append-returns-clause-valid-goal {𝓁}
+append-returns-clause-valid known valid = rw known.push.ensures.value
+    (extend _ _ _ valid grind known.if-node-node.is known.if-node-size.is)

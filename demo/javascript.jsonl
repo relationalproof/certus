@@ -1,0 +1,9 @@
+{"action":"load","html":"<main><a id='docs' href='/v1'>Version 1</a></main><script>const a = document.getElementById('docs'); a.textContent = 'Version 2'; a.setAttribute('href', '/v2');</script>"}
+{"action":"snapshot"}
+{"action":"query","selector":"a[href]"}
+{"action":"runScripts"}
+{"action":"snapshot"}
+{"action":"click","epoch":2,"id":2}
+{"action":"evaluate","source":"[document.querySelector('a').textContent, document.querySelector('a').getAttribute('href')]"}
+{"action":"evaluate","source":"document.querySelector('a').textContent = 'cancelled'; throw Error('rollback')"}
+{"action":"snapshot"}

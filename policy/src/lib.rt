@@ -1,0 +1,64 @@
+#![targets("x86_64-linux")]
+#![total]
+
+// Endpoints are either an IPv4 address or the high 32 bits of an IPv6
+// address, interpreted in network byte order. No rule reads a lower bit.
+pub type Address = (u8, u32);
+
+fn ordinary_v4(ip: u32) -> bool
+    ensures { result ≡ specs.v4 ip }
+{
+    let a = ip >> 24;
+    let ab = ip >> 16;
+    let abc = ip >> 8;
+    if a == 0 || a == 10 || a == 127 || a >= 224 { return false; }
+    if ab >= 0x6440 && ab <= 0x647f { return false; } // 100.64/10
+    if ab == 0xa9fe || (ab >= 0xac10 && ab <= 0xac1f) { return false; }
+    if ab == 0xc0a8 || ab == 0xc612 || ab == 0xc613 { return false; }
+    if abc == 0xc00000 || abc == 0xc00002 || abc == 0xc05863 { return false; }
+    if abc == 0xc63364 || abc == 0xcb0071 { return false; }
+    // Additional special-use networks and the Azure platform address.
+    if abc == 0xc01fc4 || abc == 0xc034c1 || abc == 0xc0af30 { return false; }
+    ip != 0xa83f8110
+}
+
+fn ordinary_v6(top: u32) -> bool
+    ensures { result ≡ specs.v6 top }
+{
+    // Only 2000::/3, with protocol, transition and documentation ranges removed.
+    if top < 0x20000000 || top >= 0x40000000 { return false; }
+    if top >= 0x20010000 && top < 0x20010200 { return false; }
+    if top == 0x20010db8 || top == 0x2620004f { return false; }
+    if top >= 0x20020000 && top < 0x20030000 { return false; }
+    top < 0x3fff0000 || top >= 0x3fff1000
+}
+
+fn address(ip: Address) -> bool
+    ensures { result ≡ specs.address ip }
+{
+    if ip.0 == 4 { return ordinary_v4(ip.1); }
+    if ip.0 == 6 { return ordinary_v6(ip.1); }
+    false
+}
+
+fn all_allowed(ips: &[Address]) -> bool
+    ensures { result ≡ specs.all ips.now }
+{
+    for &ip in ips {
+        if !address(ip) { return false; }
+    }
+    true
+}
+
+// Scheme codes 1 and 2 denote HTTP and HTTPS. The initial request is hop 0.
+pub fn authorize(scheme: u8, port: u16, secure: bool, hops: u32, ips: &[Address]) -> bool
+    ensures { result ≡ specs.allow scheme port secure hops ips.now }
+{
+    if hops > 5 || ips.is_empty() { return false; }
+    if scheme == 1 {
+        if secure || port != 80 { return false; }
+    } else if scheme != 2 || port != 443 {
+        return false;
+    }
+    all_allowed(ips)
+}

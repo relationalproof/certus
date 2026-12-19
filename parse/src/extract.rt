@@ -1,0 +1,157 @@
+// Plain text and a small, line-oriented Markdown subset. Closing events are
+// inferred from preorder parent links, without recursive traversal.
+fn hidden(s: &[u8], node: html::Node, name: &[u8]) -> bool {
+    name.eq_ignore_ascii_case(b"head") || name.eq_ignore_ascii_case(b"script")
+        || name.eq_ignore_ascii_case(b"style") || name.eq_ignore_ascii_case(b"template")
+        || name.eq_ignore_ascii_case(b"iframe") || query::attr(s, node, b"hidden").is_some()
+        || query::attr(s, node, b"aria-hidden").is_some_and(|v| v.eq_ignore_ascii_case(b"true"))
+}
+
+fn heading(name: &[u8]) -> u8 {
+    if name.len() == 2 && (name[0] == b'h' || name[0] == b'H') && name[1] >= b'1' && name[1] <= b'6' {
+        return name[1] - b'0';
+    }
+    0
+}
+
+fn block(name: &[u8]) -> bool {
+    heading(name) > 0 || name.eq_ignore_ascii_case(b"p") || name.eq_ignore_ascii_case(b"br")
+        || name.eq_ignore_ascii_case(b"li") || name.eq_ignore_ascii_case(b"div")
+        || name.eq_ignore_ascii_case(b"main") || name.eq_ignore_ascii_case(b"section")
+        || name.eq_ignore_ascii_case(b"article") || name.eq_ignore_ascii_case(b"pre")
+        || name.eq_ignore_ascii_case(b"tr") || name.eq_ignore_ascii_case(b"blockquote")
+        || name.eq_ignore_ascii_case(b"header") || name.eq_ignore_ascii_case(b"footer")
+        || name.eq_ignore_ascii_case(b"nav") || name.eq_ignore_ascii_case(b"hr")
+        || name.eq_ignore_ascii_case(b"ul") || name.eq_ignore_ascii_case(b"ol")
+}
+
+fn line(out: &mut Vec<u8>) {
+    if out.last() == Some(&b' ') { out.pop(); }
+    if !out.is_empty() && out.last() != Some(&b'\n') { out.push(b'\n'); }
+}
+
+fn write_text(out: &mut Vec<u8>, raw: &[u8], markdown: bool) {
+    let bytes = query::decode(raw);
+    for &b in bytes.as_slice() {
+        if b.is_ascii_whitespace() {
+            if !out.is_empty() && out.last() != Some(&b' ') && out.last() != Some(&b'\n') {
+                out.push(b' ');
+            }
+        } else {
+            if markdown && matches!(b, b'[' | b']' | b'*' | b'_' | b'\\' | b'<' | b'>' | b'`') {
+                out.push(b'\\');
+            }
+            out.push(b);
+        }
+    }
+}
+
+fn link(s: &[u8], node: html::Node) -> Option<Vec<u8>> {
+    let url = query::decode(query::attr(s, node, b"href")?);
+    let bytes = url.as_slice();
+    if bytes.is_empty() { return None; }
+    // Only emit web URLs or relative references in generated links.
+    let mut prefix = true;
+    for &b in bytes {
+        if b <= 32 || b == 127 || matches!(b, b'<' | b'>' | b'\\' | b'(' | b')') { return None; }
+        if matches!(b, b'/' | b'?' | b'#') { prefix = false; }
+        if prefix && b == b':' && !bytes.starts_with(b"https://") && !bytes.starts_with(b"http://") {
+            return None;
+        }
+    }
+    Some(url)
+}
+
+fn marker(out: &mut Vec<u8>, s: &[u8], node: html::Node, open: bool, markdown: bool) {
+    let name = html::tag(s, node);
+    if block(name) { line(out); }
+    if !open && (name.eq_ignore_ascii_case(b"td") || name.eq_ignore_ascii_case(b"th")) {
+        write_text(out, b" ", false);
+    }
+    if open && name.eq_ignore_ascii_case(b"img") {
+        if let Some(alt) = query::attr(s, node, b"alt") { write_text(out, alt, markdown); }
+    }
+    if !markdown { return; }
+    if open && heading(name) > 0 {
+        for _ in 0..heading(name) { out.push(b'#'); }
+        out.push(b' ');
+    } else if open && name.eq_ignore_ascii_case(b"li") {
+        out.extend_from_slice(b"- ");
+    } else if open && name.eq_ignore_ascii_case(b"blockquote") {
+        out.extend_from_slice(b"> ");
+    } else if name.eq_ignore_ascii_case(b"strong") || name.eq_ignore_ascii_case(b"b") {
+        out.extend_from_slice(b"**");
+    } else if name.eq_ignore_ascii_case(b"em") || name.eq_ignore_ascii_case(b"i") {
+        out.push(b'*');
+    } else if name.eq_ignore_ascii_case(b"code") {
+        out.push(b'`');
+    } else if name.eq_ignore_ascii_case(b"a") {
+        if let Some(url) = link(s, node) {
+            if open { out.push(b'['); }
+            else {
+                out.extend_from_slice(b"](");
+                out.extend_from_slice(&url);
+                out.push(b')');
+            }
+        }
+    }
+}
+
+// Frame fields are node ID, node, suppressed subtree, selected subtree and output offset.
+type Frame = (usize, html::Node, bool, bool, usize);
+
+fn unwind(stack: &mut Vec<Frame>, parent: usize, out: &mut Vec<u8>, s: &[u8], markdown: bool) {
+    while let Some(&(id, node, skip, active, start)) = stack.last() {
+        if id == parent { break; }
+        stack.pop();
+        if !skip && active {
+            // A link containing only a decorative icon should leave no []().
+            if markdown && html::tag(s, node).eq_ignore_ascii_case(b"a") && start < out.len()
+                && out[start] == b'[' && link(s, node).is_some() {
+                let mut empty = true;
+                for &b in &out[start + 1..] {
+                    if !b.is_ascii_whitespace() { empty = false; break; }
+                }
+                if empty { out.truncate(start); continue; }
+            }
+            marker(out, s, node, false, markdown);
+        }
+    }
+}
+
+pub fn render(s: &[u8], nodes: &[html::Node], root: usize, markdown: bool) -> Vec<u8> {
+    if root == 0 { render_many(s, nodes, &[], markdown) }
+    else { render_many(s, nodes, &[root], markdown) }
+}
+
+// Empty roots means the whole document. Nonempty IDs must be in document order.
+// Emit the union of selected subtrees so nested matches do not duplicate content.
+pub fn render_many(s: &[u8], nodes: &[html::Node], roots: &[usize], markdown: bool) -> Vec<u8> {
+    let mut cursor = 0usize;
+    let mut stack: Vec<Frame> = Vec::new();
+    let mut out = Vec::new();
+    for (index, &node) in nodes.iter().enumerate() {
+        let (parent, text, lo, hi, _) = node;
+        unwind(&mut stack, parent, &mut out, s, markdown);
+        let blocked = stack.last().is_some_and(|f| f.2);
+        let id = index.saturating_add(1);
+        let inherited = stack.last().is_some_and(|f| f.3);
+        let selected = roots.get(cursor).copied() == Some(id);
+        if selected {
+            cursor = cursor.saturating_add(1);
+            if !inherited && !blocked { line(&mut out); }
+        }
+        let active = roots.is_empty() || selected || inherited;
+        if text {
+            if !blocked && active && lo < hi && hi <= s.len() { write_text(&mut out, &s[lo..hi], markdown); }
+        } else {
+            let skip = blocked || hidden(s, node, html::tag(s, node));
+            let start = out.len();
+            if active && !skip { marker(&mut out, s, node, true, markdown); }
+            stack.push((id, node, skip, active, start));
+        }
+    }
+    unwind(&mut stack, 0, &mut out, s, markdown);
+    line(&mut out);
+    out
+}

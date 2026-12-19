@@ -1,0 +1,147 @@
+// The source buffer lives longer than all spans in the arena.
+#![targets("x86_64-linux")]
+
+mod extract;
+mod session;
+mod dom;
+
+use std::hint::black_box;
+use std::io::{self, Read, Write};
+use std::time::Instant;
+
+// Public IDs start at 1. The action engine uses zero-based slots.
+fn guard(tree: &[html::Node], id: usize, changed: usize) -> bool {
+    if id == 0 || id > tree.len() || tree[id - 1].1 || changed > tree.len() { return false; }
+    let mut live = vec![0u64; tree.len()];
+    let mut saved = vec![0u64; tree.len()];
+    let Some(epoch) = engine::snapshot(&live, &mut saved, 0) else { return false; };
+    if changed != 0 && !engine::replace(&mut live, changed - 1) { return false; }
+    let mut budget = 1;
+    engine::dispatch(&live, &saved, epoch, epoch, id - 1, &mut budget)
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut args = std::env::args().skip(1);
+    let mode = args.next().unwrap_or_default();
+    if mode.as_str() == "session" {
+        let Some(budget) = args.next().and_then(|v| v.parse::<u64>().ok()) else { return 2; };
+        if args.next().is_some() { return 2; }
+        return session::run(budget);
+    }
+    let mut input = Vec::new();
+    if io::stdin().read_to_end(&mut input).is_err() { return 1; }
+    match mode.as_str() {
+        "bench" => {
+            let Some(count) = args.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+            if count == 0 || args.next().is_some() { return 2; }
+            black_box(html::parse(&input));
+            let start = Instant::now();
+            for _ in 0..count {
+                black_box(html::parse(black_box(input.as_slice())));
+            }
+            let elapsed = start.elapsed();
+            println!("{}", elapsed.as_nanos());
+        }
+        "query" | "querySelector" | "query-all" | "querySelectorAll" => {
+            let Some(css) = args.next() else { return 2; };
+            if args.next().is_some() { return 2; }
+            let nodes = html::parse(&input);
+            if mode.as_str() == "query" || mode.as_str() == "querySelector" {
+                let Some(hit) = query::query_selector(&input, &nodes, css.as_bytes()) else {
+                    eprintln!("Invalid or unsupported selector"); return 2;
+                };
+                if let Some(id) = hit { println!("{}", id); }
+            } else {
+                let Some(ids) = query::query_selector_all(&input, &nodes, css.as_bytes()) else {
+                    eprintln!("Invalid or unsupported selector"); return 2;
+                };
+                for &id in ids.as_slice() { println!("{}", id); }
+            }
+        }
+        "matches-text" | "matches-markdown" | "matches-attr" => {
+            let Some(css) = args.next() else { return 2; };
+            let key = args.next();
+            if args.next().is_some() || key.is_some() != (mode.as_str() == "matches-attr") { return 2; }
+            let nodes = html::parse(&input);
+            let Some(ids) = query::query_selector_all(&input, &nodes, css.as_bytes()) else {
+                eprintln!("Invalid or unsupported selector"); return 2;
+            };
+            if ids.is_empty() { return 0; }
+            if let Some(name) = key {
+                let mut out = Vec::new();
+                for &id in ids.as_slice() {
+                    if id > 0 && id <= nodes.len() {
+                        if let Some(raw) = query::attr(&input, nodes[id - 1], name.as_bytes()) {
+                            out.extend_from_slice(&query::decode(raw));
+                            out.push(b'\n');
+                        }
+                    }
+                }
+                if io::stdout().write_all(&out).is_err() { return 1; }
+            } else {
+                let out = extract::render_many(&input, &nodes, &ids, mode.as_str() == "matches-markdown");
+                if io::stdout().write_all(&out).is_err() { return 1; }
+            }
+        }
+        "attr" => {
+            let Some(id) = args.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+            let Some(key) = args.next() else { return 2; };
+            if key.is_empty() || args.next().is_some() { return 2; }
+            let nodes = html::parse(&input);
+            if id == 0 || id > nodes.len() { return 3; }
+            let Some(raw) = query::attr(&input, nodes[id - 1], key.as_bytes()) else { return 3; };
+            let mut bytes = query::decode(raw);
+            bytes.push(b'\n');
+            if io::stdout().write_all(&bytes).is_err() { return 1; }
+        }
+        "text" | "markdown" => {
+            let nodes = html::parse(&input);
+            let mut root = 0usize;
+            if let Some(css) = args.next() {
+                if args.next().is_some() { return 2; }
+                let Some(hit) = query::query_selector(&input, &nodes, css.as_bytes()) else {
+                    eprintln!("Invalid or unsupported selector"); return 2;
+                };
+                let Some(id) = hit else { return 0; };
+                root = id;
+            }
+            let bytes = extract::render(&input, &nodes, root, mode.as_str() == "markdown");
+            if io::stdout().write_all(&bytes).is_err() { return 1; }
+        }
+        "bench-query" | "bench-markdown" => {
+            let Some(n) = args.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+            if n == 0 || args.next().is_some() { return 2; }
+            let search = mode.as_str() == "bench-query";
+            let nodes = html::parse(&input);
+            let start = Instant::now();
+            for _ in 0..n {
+                if search { black_box(query::query_selector_all(&input, black_box(&nodes), b"a[href]")); }
+                else { black_box(extract::render(&input, black_box(&nodes), 0, true)); }
+            }
+            let elapsed = start.elapsed();
+            println!("{}", elapsed.as_nanos());
+        }
+        "guard" => {
+            let Some(id) = args.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+            let Some(changed) = args.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+            if args.next().is_some() { return 2; }
+            if guard(&html::parse(&input), id, changed) { println!("allow"); }
+            else { println!("deny"); }
+        }
+        "dump" | "" => {
+            if args.next().is_some() { return 2; }
+            let tree = html::parse(&input);
+            for &(parent, text, lo, hi, implied) in tree.as_slice() {
+                if text { println!("{} T {} {}", parent, lo, hi); }
+                else if implied { println!("{} B {} {}", parent, lo, hi); }
+                else { println!("{} E {} {}", parent, lo, hi); }
+            }
+        }
+        _ => {
+            eprintln!("certus_html [dump | query CSS | query-all CSS | attr ID NAME | text [CSS] | markdown [CSS] | guard ID REPLACED_ID | bench COUNT] < page.html");
+            return 2;
+        }
+    }
+    0
+}

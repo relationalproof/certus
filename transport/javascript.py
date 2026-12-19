@@ -1,0 +1,265 @@
+"""Page-scoped QuickJS transactions over a restricted DOM protocol."""
+import json
+import os
+import re
+import select
+import socket
+import struct
+import subprocess
+import time
+from urllib.parse import urljoin
+
+from . import client
+
+ENGINE = client.ROOT / "bazel-bin/js/certus_js"
+BOOT = client.ROOT / "js/dom.js"
+NETWORK_BOOT = client.ROOT / "js/network.js"
+MAX_SOURCE = 256 * 1024
+MAX_FRAME = 1024 * 1024
+ARITY = {"lookup": 1, "parent": 1, "text": 1, "attr": 2, "set-text": 2, "set-attr": 3}
+
+
+class Resources:
+    """One transaction's request budget. Origin is set by the host, never by JS."""
+    def __init__(self, document, base, worker):
+        self.worker = worker
+        self.document = document
+        self.base = base
+        self.count = 0
+        self.spent = 0
+
+    def get(self, ref, kind):
+        if self.count >= 8 or self.spent >= 20:
+            raise client.CertusError("resource budget exceeded")
+        self.count += 1
+        if not self.document.startswith(("http://", "https://")):
+            raise client.CertusError("resources require a navigated document")
+        try:
+            if not isinstance(ref, str) or len(ref) > 8192 or len(self.base) > 8192:
+                raise ValueError()
+            if any(ord(c) < 32 or c == "\\" for c in ref + self.base):
+                raise ValueError()
+            url = urljoin(urljoin(self.document, self.base), ref)
+            client.check_string("url", url, 8192)
+        except ValueError as exc:
+            raise client.CertusError("invalid resource URL") from exc
+        start = time.monotonic()
+        try:
+            return self.worker.get(self.document, url, kind, min(10, 20 - self.spent))
+        finally:
+            self.spent += time.monotonic() - start
+
+
+class Bridge:
+    def __init__(self, page, resources=None):
+        self.page = page
+        self.resources = resources
+        self.calls = 0
+
+    def call(self, request):
+        self.calls += 1
+        if self.calls > 128:
+            raise client.CertusError("DOM call limit exceeded")
+        if not isinstance(request, list) or not request or not isinstance(request[0], str):
+            raise client.CertusError("invalid DOM operation")
+        op, *args = request
+        if op == "fetch" and self.resources and len(args) == 1:
+            try:
+                meta, body = self.resources.get(args[0], "fetch")
+                return {**meta, "body": body.decode()}
+            except client.CertusError as exc:
+                return {"error": str(exc)}
+        if len(args) != ARITY.get(op) or not all(isinstance(s, str) for s in args[1:]):
+            raise client.CertusError("invalid DOM arguments")
+        if op == "lookup":
+            client.check_string("selector", args[0], 1024)
+            css = args[0].encode()
+            _, _, raw = self.page.command(f"lookup {len(css)}", css)
+            return [x for x, in struct.iter_unpack("<Q", raw)]
+        handle = args[0]
+        if type(handle) is not int or not 1 <= handle <= 1048576:
+            raise client.CertusError("invalid element handle")
+        key = args[1] if op in ("attr", "set-attr") else "-"
+        if not re.fullmatch(r"[a-zA-Z0-9_:.-]{1,128}", key):
+            raise client.CertusError("unsupported attribute name")
+        value = args[-1].encode() if op in ("set-attr", "set-text") else b""
+        if len(value) > 65536 or b"\0" in value:
+            raise client.CertusError("invalid DOM value")
+        _, present, raw = self.page.command(f"{op} {handle} {key} {len(value)}", value)
+        if op == "parent":
+            return present
+        if op == "attr" and not present:
+            return None
+        return raw.decode()
+
+    def scripts(self):
+        scripts, deferred = [], []
+        for handle in self.call(["lookup", "script"]):
+            kind = self.call(["attr", handle, "type"]) or ""
+            if kind.strip().lower() not in ("", "text/javascript", "application/javascript"):
+                continue
+            src = self.call(["attr", handle, "src"])
+            if src is None:
+                scripts.append((b"S", self.call(["text", handle]).encode()))
+            elif self.resources:
+                if not src.strip() or self.call(["attr", handle, "integrity"]) is not None:
+                    raise client.CertusError("empty src or unsupported script integrity")
+                late = self.call(["attr", handle, "defer"]) is not None
+                (deferred if late else scripts).append((b"U", src.strip()))
+        return scripts + deferred
+
+
+class Context:
+    """The worker owns one JS heap. Only successful transactions may reuse it."""
+    def __init__(self, page, fresh=False, network=False):
+        self.page = page
+        self.fresh = fresh
+        self.network = client.ResourceWorker() if network else None
+        self.proc = None
+        self.sock = None
+
+    def start(self):
+        if not ENGINE.is_file():
+            raise client.CertusError("missing QuickJS worker, run ./build.sh --js first")
+        sock, child = socket.socketpair()
+        try:
+            with child:
+                self.proc = subprocess.Popen([ENGINE], stdin=child, stdout=child,
+                                             stderr=subprocess.DEVNULL, env={}, cwd="/")
+        except Exception:
+            sock.close()
+            raise
+        self.sock = sock
+
+    def close(self, *, discard=False):
+        if self.network:
+            self.network.close()
+        if self.proc is None:
+            return
+        proc, sock = self.proc, self.sock
+        self.proc = self.sock = None
+        try:
+            if not discard:
+                sock.settimeout(0.25)
+                sock.sendall(struct.pack("!cI", b"X", 0))
+                if hasattr(os, "pidfd_open"):
+                    fd = os.pidfd_open(proc.pid)
+                    try:
+                        if select.select([fd], [], [], 0.25)[0]:
+                            proc.wait()
+                    finally:
+                        os.close(fd)
+                else:
+                    proc.wait(timeout=0.25)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        finally:
+            sock.close()
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait()
+
+    def exchange(self, bridge, frames):
+        deadline = time.monotonic() + 2
+
+        def remaining():
+            left = deadline + (bridge.resources.spent if bridge.resources else 0) - time.monotonic()
+            if left <= 0:
+                raise TimeoutError()
+            return left
+
+        def receive(n):
+            data = bytearray()
+            while len(data) < n:
+                self.sock.settimeout(remaining())
+                chunk = self.sock.recv(n - len(data))
+                if not chunk:
+                    raise client.CertusError("QuickJS stopped before returning a result")
+                data.extend(chunk)
+            return bytes(data)
+
+        def send(kind, data):
+            if len(data) > MAX_FRAME:
+                raise client.CertusError("oversized JavaScript frame")
+            self.sock.settimeout(remaining())
+            self.sock.sendall(struct.pack("!cI", kind, len(data)) + data)
+
+        if self.proc is None:
+            self.start()
+            if self.network:
+                frames.insert(0, (b"A", NETWORK_BOOT.read_bytes() + b"\n" + BOOT.read_bytes()))
+            else:
+                frames.insert(0, (b"B", BOOT.read_bytes()))
+        source_bytes = 0
+        for index, (action, payload) in enumerate(frames):
+            if action == b"U":
+                _, payload = bridge.resources.get(payload, "script")
+                action = b"S"
+            if action in (b"S", b"L"):
+                source_bytes += len(payload)
+                if source_bytes > MAX_SOURCE:
+                    raise client.CertusError("JavaScript source exceeds 256 KiB")
+            send(action, payload)
+            last = index == len(frames) - 1
+            while True:
+                kind, n = struct.unpack("!cI", receive(5))
+                if n > MAX_FRAME:
+                    raise client.CertusError("invalid QuickJS message")
+                raw = receive(n)
+                if kind == b"N" and not last:
+                    break
+                if kind == b"Q":
+                    value = bridge.call(json.loads(raw))
+                    send(b"R", json.dumps(value, ensure_ascii=False).encode())
+                elif kind == b"E":
+                    raise client.CertusError(raw.decode("utf-8", "replace"))
+                elif kind == b"D" and last:
+                    result = json.loads(raw)
+                    json.dumps(result, ensure_ascii=False, allow_nan=False).encode()
+                    return {"value": result}
+                elif kind == b"P" and last:
+                    return {"value": None, "promisePending": True}
+                else:
+                    raise client.CertusError("invalid QuickJS response")
+
+    def run(self, action, arg=None, *, document="", base=""):
+        bridge = Bridge(self.page, Resources(document, base, self.network) if self.network else None)
+        self.page.command("begin")
+        count = 0
+        try:
+            if action in ("tick", "click"):
+                frames = [(b"T" if action == "tick" else b"C", struct.pack("!I", arg))]
+            elif action == "runScripts":
+                frames = bridge.scripts()
+                count = len(frames)
+                frames.append((b"L", b""))
+            else:
+                count = 1
+                frames = [(b"L", arg.encode())]
+            response = self.exchange(bridge, frames)
+            if self.fresh:
+                self.close()
+        except Exception as exc:
+            # QuickJS has no heap rollback. Never retain globals, closures, or
+            # queued jobs that could refer to a transaction we just discarded.
+            self.close(discard=True)
+            self.page.command("abort")
+            if isinstance(exc, (TimeoutError, subprocess.TimeoutExpired)):
+                msg = "JavaScript timed out"
+            elif isinstance(exc, client.CertusError):
+                msg = str(exc)
+            else:
+                msg = "invalid JavaScript data or runtime failure"
+            raise client.CertusError(msg + " (JS context reset)") from exc
+        try:
+            state, writes, base = self.page.command("commit")
+        except Exception:
+            self.close(discard=True)
+            raise
+        if action == "tick":
+            response = {"timers": response["value"]}
+        elif action == "click":
+            response = {"defaultPrevented": response["value"]}
+        if bridge.resources:
+            response["resources"] = bridge.resources.count
+        return {**state, "writes": writes, "scripts": count, **response}, base

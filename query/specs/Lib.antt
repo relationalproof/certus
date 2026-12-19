@@ -1,0 +1,52 @@
+from native.List use get_elem?
+from RattleGenerated.Prelude use
+    Bool, List, None, Some, Option, length, drop, [], cond, eqb, not, true, false, ◌≤◌, ◌<◌, ⊤, ℕ, ◌&&◌, ◌||◌, ◌++◌, ◌+◌, ◌∷◌
+
+abbrev pub space : ℕ → Bool
+space b = eqb b 9 || eqb b 10 || eqb b 12 || eqb b 13 || eqb b 32
+
+abbrev pub accepts : ℕ → ℕ → Bool
+accepts m b = cond (eqb m 0) (space b)
+    (cond (eqb m 1) (not (space b || eqb b 61 || eqb b 47))
+    (cond (eqb m 2) (not (space b)) (not (eqb m b))))
+
+abbrev pub run : ℕ → List ℕ → ℕ
+run _ [] = 0
+run mode (b ∷ bs) = cond (accepts mode b) (1 + run mode bs) 0
+
+-- Enumerate true positions in order with one-based public IDs.
+abbrev pub picked : ℕ → List Bool → List ℕ
+picked _ [] = []
+picked i (x ∷ xs) = cond x [ i + 1 ] [] ++ picked (i + 1) xs
+
+abbrev pub Attr : Type 0
+Attr = ℕ × ℕ × ℕ × ℕ × ℕ
+
+abbrev pub valueSpan : List ℕ → ℕ → ℕ → ℕ → Option Attr
+valueSpan s lo hi v =
+    let bare = v + run 2 (drop v s)
+    in elim (get_elem? s v) [
+        None ↦ Some (lo, hi, v, bare, bare)
+      | Some q ↦
+          let end = v + 1 + run q (drop (v + 1) s)
+          in cond (eqb q 34 || eqb q 39)
+              (cond (eqb end (length s)) None (Some (lo, hi, v + 1, end, end + 1)))
+              (Some (lo, hi, v, bare, bare))
+      ]
+
+abbrev pub attribute : List ℕ → Option Attr
+attribute s =
+    let lo = run 0 s
+    in let hi = lo + run 1 (drop lo s)
+    in let eq = hi + run 0 (drop hi s)
+    in let v = eq + 1 + run 0 (drop (eq + 1) s)
+    in let boolean = Some (lo, hi, hi, hi, eq)
+    in cond (eqb hi lo) None
+        (elim (get_elem? s eq) [
+            None ↦ boolean
+          | Some b ↦ cond (eqb b 61) (valueSpan s lo hi v) boolean
+          ])
+
+abbrev pub Ordered : ℕ → ℕ → List ℕ → Type 0
+Ordered _ _ [] = ⊤
+Ordered lo hi (i ∷ rest) = (lo < i) × (i ≤ hi) × Ordered i hi rest

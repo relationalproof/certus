@@ -1,0 +1,55 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.html.crate.given use after_template-given, table_parent-given, close-given, parse-given, tag_end-given, name_end-given, data_end-given, comment_end-given
+from Rattle.html.specs use Valid, scan
+from RattleGenerated.Prelude use length, ◌≤◌, ◌<◌, ◌-◌, ◌+◌, ◌≡◌
+
+abbrev pub tag_end {𝓁} : tag_end-given {𝓁, _}
+tag_end = record {
+  loop-b = λ now. (now.i + length now.b-iterator ≡ length now.bytes.now) ×
+      (now.i + scan now.q now.b-iterator ≡ scan 0 now.bytes.now);
+}
+
+abbrev pub name_end {𝓁} : name_end-given {𝓁, _}
+name_end = record {
+  loop-i = λ now. (now.start < now.i) × (now.i ≤ length now.s.now);
+  loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub data_end {𝓁} : data_end-given {𝓁, _}
+data_end = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.s.now);
+  loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub comment_end {𝓁} : comment_end-given {𝓁, _}
+comment_end = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.s.now);
+  loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub close {𝓁} : close-given {𝓁, _}
+close = record {
+  loop-id = λ now. now.id ≤ now.parent;
+  loop-id-measure = λ now. now.id;
+}
+
+abbrev pub parse {𝓁} : parse-given {𝓁, _}
+parse = record {
+  loop-i = λ now. Valid now.nodes (length now.s.now) ×
+      (length now.nodes ≤ now.i) × (now.i ≤ length now.s.now) × (now.parent ≤ length now.nodes);
+  loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub after_template {𝓁} : after_template-given {𝓁, _}
+after_template = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.s.now) × (now.depth ≤ now.i);
+  loop-i-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub table_parent {𝓁} : table_parent-given {𝓁, _}
+table_parent = record {
+  loop-id = λ now. now.id ≤ now.parent;
+  loop-id-measure = λ now. now.id;
+}

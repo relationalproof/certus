@@ -1,0 +1,3 @@
+{"action":"navigate","url":"https://pypi.org/"}
+{"action":"evaluate","source":"(async () => { const r=await fetch('/pypi/six/json'); if (!r.ok) throw Error('HTTP '+r.status); const data=await r.json(); const h=document.querySelector('h1'); h.textContent=data.info.name+' '+data.info.version; return {status:r.status, heading:h.textContent} })()"}
+{"action":"evaluate","source":"document.querySelector('h1').textContent"}

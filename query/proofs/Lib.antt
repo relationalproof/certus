@@ -1,0 +1,16 @@
+from native.List use get_elem?-eq-none
+from RattleGenerated.Prelude use
+    Bool, List, [], false, true, length, ℕ, ◌+◌, ◌≤◌, ◌∷◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.query.specs use picked, Ordered
+from std.List use append-nil, append_assoc
+
+pub ordered : (xs : List Bool) (offset low high : ℕ) →
+    low ≤ offset → offset + length xs ≤ high → Ordered low high (picked offset xs)
+ordered [] _ _ _ _ _ = tt
+ordered (true ∷ xs) offset low high base room =
+    (omega, omega, ordered xs (offset + 1) (offset + 1) high omega omega)
+ordered (false ∷ xs) offset low high base room =
+    ordered xs (offset + 1) low high omega omega
+
+pub ruleset default_tactic = (auto, get_elem?-eq-none, append-nil, append_assoc, ordered)

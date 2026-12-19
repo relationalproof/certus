@@ -1,0 +1,22 @@
+from RattleGenerated.Prelude use
+    Bool, List, Some, [], cond, eqb, false, leb, ltb, true, ℕ, ◌&&◌, ◌||◌, ◌++◌, ◌+◌,
+    ◌∷◌, ◌≡◌, ◌<◌, ◌≤◌
+from native.List use get_elem?, length
+
+abbrev pub Node : Type 0
+Node = ℕ × Bool × ℕ × ℕ × Bool
+
+abbrev pub Valid : List Node → ℕ → Type 0
+Valid ns size = (i : ℕ) (n : Node) → get_elem? ns i ≡ Some n →
+    (n.0 ≤ i) × (n.2 < n.3) × (n.3 ≤ size)
+
+abbrev pub append : List Node → Node → ℕ → Bool × List Node
+append ns n size = cond (leb n.0 (length ns) && ltb n.2 n.3 && leb n.3 size)
+    (true, ns ++ [ n ]) (false, ns)
+
+abbrev pub transition : ℕ → ℕ → ℕ
+transition q b = cond (eqb q 0) (cond (eqb b 34 || eqb b 39) b 0) (cond (eqb q b) 0 q)
+
+abbrev pub scan : ℕ → List ℕ → ℕ
+scan _ [] = 0
+scan q (b ∷ bs) = cond (eqb q 0 && eqb b 62) 0 (1 + scan (transition q b) bs)

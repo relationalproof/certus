@@ -1,0 +1,35 @@
+#![targets("x86_64-linux")]
+
+use std::io::{self, Read};
+
+// Decimal fields only. An incomplete endpoint is a protocol error, never an allow.
+fn check(text: &str) -> Option<bool> {
+    let mut fields = text.split_ascii_whitespace();
+    let scheme: u8 = fields.next()?.parse().ok()?;
+    let port: u16 = fields.next()?.parse().ok()?;
+    let secure = match fields.next()? {
+        "1" => true,
+        "0" => false,
+        _ => return None,
+    };
+    let hops: u32 = fields.next()?.parse().ok()?;
+    let mut ips = Vec::new();
+    while let Some(version) = fields.next() {
+        let family: u8 = version.parse().ok()?;
+        let bits: u32 = fields.next()?.parse().ok()?;
+        ips.push((family, bits));
+    }
+    Some(policy::authorize(scheme, port, secure, hops, &ips))
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut input = String::new();
+    if io::stdin().read_to_string(&mut input).is_err() { return 1; }
+    match check(&input) {
+        Some(true) => println!("allow"),
+        Some(false) => println!("deny"),
+        None => return 2,
+    }
+    0
+}

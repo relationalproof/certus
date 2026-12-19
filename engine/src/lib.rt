@@ -1,0 +1,57 @@
+#![targets("x86_64-linux")]
+#![total]
+
+// A token identifies one allocation in a fixed-size table, in one snapshot.
+pub type Token = (u64, usize, u64);
+
+pub fn advance(epoch: u64) -> Option<u64>
+    ensures { result ≡ cond (ltb epoch 18446744073709551615) (Some (epoch + 1)) None }
+{
+    if epoch == u64::MAX { None } else { Some(epoch + 1) }
+}
+
+pub fn issue(nodes: &[u64], epoch: u64, slot: usize) -> Option<Token>
+    ensures { result ≡ specs.issue nodes.now epoch slot }
+{
+    if slot >= nodes.len() { return None; }
+    Some((epoch, slot, nodes[slot]))
+}
+
+// On failure no mutation is committed, including at counter exhaustion.
+pub fn replace(nodes: &mut [u64], slot: usize) -> bool
+    ensures { (result, nodes.new) ≡ specs.replace nodes.old slot }
+{
+    if slot >= nodes.len() { return false; }
+    let Some(next) = advance(nodes[slot]) else { return false; };
+    nodes[slot] = next;
+    true
+}
+
+// Authorization and budget consumption form one transition.
+pub fn click(nodes: &[u64], epoch: u64, token: Token, budget: &mut u64) -> bool
+    ensures { (result, budget.new) ≡ specs.click nodes.now epoch token budget.old }
+{
+    let (snapshot, slot, generation) = token;
+    if snapshot != epoch || slot >= nodes.len() { return false; }
+    if nodes[slot] != generation || *budget == 0 { return false; }
+    *budget -= 1;
+    true
+}
+
+pub fn snapshot(nodes: &[u64], frozen: &mut [u64], epoch: u64) -> Option<u64>
+    ensures { (result, frozen.new) ≡ specs.snapshot nodes.now frozen.old epoch }
+{
+    if nodes.len() != frozen.len() { return None; }
+    let Some(next) = advance(epoch) else { return None; };
+    frozen.copy_from_slice(nodes);
+    Some(next)
+}
+
+// Resolve public (epoch, slot) handles against the frozen listing, never live data.
+pub fn dispatch(nodes: &[u64], frozen: &[u64], epoch: u64, requested: u64, slot: usize, budget: &mut u64) -> bool
+    ensures { (result, budget.new) ≡ specs.dispatch nodes.now frozen.now epoch requested slot budget.old }
+{
+    if epoch == 0 { return false; }
+    let Some(token) = issue(frozen, requested, slot) else { return false; };
+    click(nodes, epoch, token, budget)
+}

@@ -1,0 +1,307 @@
+#![targets("x86_64-linux")]
+#![total]
+
+// Attribute scanner modes: spaces, name, unquoted value or the quote byte.
+fn accepts(mode: u8, b: u8) -> bool
+    ensures { result ≡ specs.accepts mode b }
+{
+    let space = b == 9 || b == 10 || b == 12 || b == 13 || b == 32;
+    if mode == 0 { return space; }
+    if mode == 1 { return !space && b != b'=' && b != b'/'; }
+    if mode == 2 { return !space; }
+    b != mode
+}
+
+fn run(s: &[u8], mode: u8) -> usize
+    ensures exact { result ≡ specs.run mode s.now }
+    ensures bound { result ≤ length s.now }
+{
+    let mut i = 0usize;
+    for &b in s {
+        if !accepts(mode, b) { return i; }
+        i += 1;
+    }
+    i
+}
+
+// Name, value and next cursor, relative to the attribute tail of a tag.
+type Attr = (usize, usize, usize, usize, usize);
+
+fn attribute(s: &[u8]) -> Option<Attr>
+    ensures exact { result ≡ specs.attribute s.now }
+    ensures { elim result [ None ↦ ⊤ | Some a ↦ (a.0 < a.1) × (a.1 ≤ a.2) × (a.2 ≤ a.3) × (a.3 ≤ a.4) × (a.4 ≤ length s.now) ] }
+{
+    let lo = run(s, 0);
+    let hi = lo + run(&s[lo..], 1);
+    if hi == lo { return None; }
+    let eq = hi + run(&s[hi..], 0);
+    if eq == s.len() || s[eq] != b'=' { return Some((lo, hi, hi, hi, eq)); }
+    let start = eq + 1;
+    let value = start + run(&s[start..], 0);
+    if value < s.len() && (s[value] == b'"' || s[value] == b'\'') {
+        let a = value + 1;
+        let b = a + run(&s[a..], s[value]);
+        if b == s.len() { return None; }
+        return Some((lo, hi, a, b, b + 1));
+    }
+    let end = value + run(&s[value..], 2);
+    Some((lo, hi, value, end, end))
+}
+
+// Parse on demand from the original bytes. The first duplicate wins.
+pub fn attr<'a>(s: &'a [u8], node: html::Node, key: &[u8]) -> Option<&'a [u8]> {
+    if node.1 || node.4 || node.3 > s.len() { return None; }
+    let tail = &s[node.3..];
+    let bytes = &tail[..html::tag_end(tail)];
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let rest = &bytes[i..];
+        let Some((a, b, c, d, next)) = attribute(rest) else { return None; };
+        if rest[a..b].eq_ignore_ascii_case(key) { return Some(&rest[c..d]); }
+        i += next;
+    }
+    None
+}
+
+fn entity(s: &[u8]) -> Option<char> {
+    if s == b"amp" { return Some('&'); }
+    if s == b"lt" { return Some('<'); }
+    if s == b"gt" { return Some('>'); }
+    if s == b"quot" { return Some('"'); }
+    if s == b"apos" { return Some('\''); }
+    if s == b"nbsp" { return Some(' '); }
+    if s == b"copy" { return Some('©'); }
+    if s == b"hellip" { return Some('…'); }
+    if s.len() < 2 || s[0] != b'#' { return None; }
+    let hex = s[1] == b'x' || s[1] == b'X';
+    let start = if hex { 2usize } else { 1usize };
+    if start == s.len() { return None; }
+    let radix = if hex { 16u32 } else { 10u32 };
+    let mut code = 0u32;
+    for &b in &s[start..] {
+        let d = (b as char).to_digit(radix)?;
+        if code > 1114111 || d >= 16 { return None; }
+        code = code * radix + d;
+    }
+    if code == 0 { return None; }
+    char::from_u32(code)
+}
+
+// Unknown references are preserved. Each recognized reference is decoded once.
+pub fn decode(s: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < s.len() {
+        if s[i] == b'&' {
+            let mut j = i + 1;
+            while j < s.len() && j - i < 16 && s[j] != b';' { j += 1; }
+            if j < s.len() && s[j] == b';' {
+                if let Some(c) = entity(&s[i+1..j]) {
+                    let mut buf = [0u8; 4];
+                    out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+                    i = j + 1;
+                    continue;
+                }
+            }
+        }
+        out.push(s[i]);
+        i += 1;
+    }
+    out
+}
+
+// A selector is a series of tests and relationship operators.
+// The two byte ranges refer to the original selector string.
+type Test = (u8, usize, usize, usize, usize);
+const ANY: u8 = 0;
+const TAG: u8 = 1;
+const ID: u8 = 2;
+const CLASS: u8 = 3;
+const HAS: u8 = 4;
+const EQUALS: u8 = 5;
+const CHILD: u8 = 6;
+const DESCENDANT: u8 = 7;
+
+fn ident(s: &[u8], start: usize) -> usize
+    requires { start ≤ length s.now }
+    ensures { (start ≤ result) × (result ≤ length s.now) }
+{
+    let mut i = start;
+    while i < s.len() {
+        let b = s[i];
+        if !b.is_ascii_alphanumeric() && b != b'-' && b != b'_' && b < 128 { break; }
+        i += 1;
+    }
+    i
+}
+
+fn space_end(s: &[u8], start: usize) -> usize
+    requires { start ≤ length s.now }
+    ensures { (start ≤ result) × (result ≤ length s.now) }
+{
+    start + run(&s[start..], 0)
+}
+
+fn bracket(s: &[u8], start: usize) -> Option<(Test, usize)>
+    requires { start < length s.now }
+    ensures { elim result [ None ↦ ⊤ | Some t ↦ (start < t.1) × (t.1 ≤ length s.now) ] }
+{
+    let a = space_end(s, start + 1);
+    let b = ident(s, a);
+    if a == b { return None; }
+    let k = space_end(s, b);
+    if k == s.len() { return None; }
+    if s[k] == b']' { return Some(((HAS, a, b, b, b), k + 1)); }
+    if s[k] != b'=' { return None; }
+    let mut c = space_end(s, k + 1);
+    if c == s.len() { return None; }
+    let q = s[c];
+    let d;
+    let end;
+    if q == b'"' || q == b'\'' {
+        c += 1;
+        d = c + run(&s[c..], q);
+        if d == s.len() { return None; }
+        end = space_end(s, d + 1);
+    } else {
+        d = ident(s, c);
+        if d == c { return None; }
+        end = space_end(s, d);
+    }
+    if end >= s.len() || s[end] != b']' { return None; }
+    Some(((EQUALS, a, b, c, d), end + 1))
+}
+
+fn compile(s: &[u8]) -> Option<Vec<Test>> {
+    let mut tests = Vec::new();
+    let mut i = space_end(s, 0);
+    let mut need = true;
+    while i < s.len() {
+        let b = s[i];
+        if b == b'>' || b.is_ascii_whitespace() {
+            if need { return None; }
+            if b != b'>' { i += 1; }
+            i = space_end(s, i);
+            if i == s.len() { break; }
+            if s[i] == b'>' {
+                tests.push((CHILD, 0, 0, 0, 0));
+                i = space_end(s, i + 1);
+            } else {
+                tests.push((DESCENDANT, 0, 0, 0, 0));
+            }
+            need = true;
+            continue;
+        }
+        if b == b'[' {
+            let (test, end) = bracket(s, i)?;
+            tests.push(test);
+            i = end;
+        } else if b == b'*' && need {
+            tests.push((ANY, 0, 0, 0, 0));
+            i += 1;
+        } else {
+            let kind = if b == b'#' { ID } else if b == b'.' { CLASS } else { TAG };
+            if kind == TAG && !need { return None; }
+            if kind != TAG { i += 1; }
+            let end = ident(s, i);
+            if i == end { return None; }
+            tests.push((kind, i, end, end, end));
+            i = end;
+        }
+        need = false;
+    }
+    if need { None } else { Some(tests) }
+}
+
+fn has_word(value: &[u8], word: &[u8]) -> bool {
+    let mut i = 0usize;
+    while i < value.len() {
+        if value[i].is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        i += 1;
+        while i < value.len() && !value[i].is_ascii_whitespace() { i += 1; }
+        if &value[start..i] == word { return true; }
+    }
+    false
+}
+
+fn matches(s: &[u8], node: html::Node, css: &[u8], test: Test) -> bool
+    ensures { result ≡ true → node.1 ≡ false }
+{
+    let (op, a, b, c, d) = test;
+    if node.1 || a > b || b > css.len() || c > d || d > css.len() { return false; }
+    let key = &css[a..b];
+    if op == ANY { return true; }
+    if op == TAG { return html::tag(s, node).eq_ignore_ascii_case(key); }
+    let name: &[u8] = if op == ID { b"id" } else if op == CLASS { b"class" } else { key };
+    let Some(raw) = attr(s, node, name) else { return false; };
+    if op == HAS { return true; }
+    let value = decode(raw);
+    if op == CLASS { return has_word(&value, key); }
+    if op == ID { return value.as_slice() == key; }
+    op == EQUALS && value.as_slice() == &css[c..d]
+}
+
+// For descendant selectors, a node is eligible if its parent matched
+// directly or the parent already had a matching ancestor.
+fn related(child: bool, parent: bool, inherited: bool) -> bool
+    ensures { result ≡ (parent || (not child && inherited)) }
+{
+    if child { parent } else { parent || inherited }
+}
+
+fn step(s: &[u8], nodes: &[html::Node], css: &[u8], test: Test, old: &[bool]) -> Vec<bool>
+    ensures { length result ≡ length nodes.now }
+{
+    let mut out = Vec::with_capacity(nodes.len());
+    for &node in nodes {
+        let i = out.len();
+        let op = test.0;
+        if op == CHILD || op == DESCENDANT {
+            let p = node.0;
+            if p == 0 || p > i || p > old.len() {
+                out.push(false);
+            } else {
+                let flag = related(op == CHILD, old[p - 1], out[p - 1]);
+                out.push(flag);
+            }
+        } else {
+            let yes = i < old.len() && old[i] && matches(s, node, css, test);
+            out.push(yes);
+        }
+    }
+    out
+}
+
+fn collect(flags: &[bool]) -> Vec<usize>
+    ensures ordered_ids { specs.Ordered 0 (length flags.now) result }
+    ensures { result ≡ specs.picked 0 flags.now }
+{
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    for &yes in flags {
+        i += 1;
+        if yes { out.push(i); }
+    }
+    out
+}
+
+// None denotes invalid syntax. Valid selectors may return an empty list.
+pub fn query_selector_all(s: &[u8], nodes: &[html::Node], css: &[u8]) -> Option<Vec<usize>>
+    ensures { elim result [ None ↦ ⊤ | Some ids ↦ specs.Ordered 0 (length nodes.now) ids ] }
+{
+    let tests = compile(css)?;
+    let mut flags = vec![true; nodes.len()];
+    for &test in tests.as_slice() {
+        flags = step(s, nodes, css, test, &flags);
+    }
+    Some(collect(&flags))
+}
+
+pub fn query_selector(s: &[u8], nodes: &[html::Node], css: &[u8]) -> Option<Option<usize>> {
+    let ids = query_selector_all(s, nodes, css)?;
+    Some(ids.first().copied())
+}
