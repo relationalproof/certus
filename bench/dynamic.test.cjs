@@ -77,3 +77,41 @@ test('seeded moves preserve preorder, parents, text and identity across turns', 
     assert.deepEqual(actual.values[i], await page.evaluate(step), 'turn ' + i);
   }
 });
+
+test('insert and remove mixed children across connected and detached parents', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({offline: true, serviceWorkers: 'block'});
+  const html = '<main>A<b id="b">B</b>C<i>D</i></main>';
+  await page.setContent(html);
+  const steps = [`globalThis.parents = [document.querySelector('main'), document.createElement('div')];
+    globalThis.nodes = [...parents[0].childNodes, document.createTextNode(''), document.createElement('em')];
+    nodes[5].textContent = 'E';
+    nodes.length`];
+  function edit(index, target, offset, turn) {
+    const node = nodes[index], parent = parents[target];
+    if (turn % 4 === 0 && node.parentNode) node.parentNode.removeChild(node);
+    else parent.insertBefore(node, parent.childNodes[offset] ?? null);
+    if (node.nodeType === 3) node.data = turn % 3 ? '<&' + turn : '';
+    const id = item => nodes.indexOf(item);
+    return [
+      parents.map(p => [Array.from(p.childNodes, id), p.textContent]),
+      nodes.map(n => [parents.indexOf(n.parentNode), id(n.previousSibling), id(n.nextSibling), n.isConnected]),
+      document.getElementById('b') === nodes[1],
+    ];
+  }
+  let seed = 79;
+  const next = n => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return Math.floor(seed * n / 4294967296);
+  };
+  for (let i = 0; i < 96; i++) {
+    steps.push(`(${edit.toString()})(${next(6)}, ${next(2)}, ${next(5)}, ${i})`);
+  }
+  const actual = certus(html, steps, false);
+  assert.equal(actual.error, undefined, 'turn ' + actual.step);
+  assert.equal(actual.values.length, steps.length);
+  for (const [i, step] of steps.entries()) {
+    assert.deepEqual(actual.values[i], await page.evaluate(step), 'turn ' + i);
+  }
+});
