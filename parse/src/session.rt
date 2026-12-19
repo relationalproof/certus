@@ -49,7 +49,7 @@ pub fn run(mut budget: u64) -> u8 {
         let mut total = 0usize;
         if staging && matches!(op, "load" | "snapshot" | "click" | "event" | "query") { return 2; }
         if visible > nodes.len() { return 2; }
-        if staging && matches!(op, "create" | "set-text" | "set-attr") && backup.is_none() {
+        if staging && matches!(op, "create" | "append" | "replace" | "set-text" | "set-attr") && backup.is_none() {
             backup = Some((bytes.clone(), nodes.clone(), handles.clone(), visible, last_handle));
         }
         match op {
@@ -93,6 +93,22 @@ pub fn run(mut budget: u64) -> u8 {
                     last_handle = handle;
                     total = handle;
                 } else { status = "unsupported-or-oversized-edit"; }
+            }
+            "append" | "replace" => {
+                if !staging { return 2; }
+                let Some(to) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                let Some(from) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                if let (Some(target), Some(child)) = (dom::resolve(&handles, to), dom::resolve(&handles, from)) {
+                    if target == 0 || target > nodes.len() { return 2; }
+                    let replace = op == "replace";
+                    // Replacing a parentless detached node or replacing a node with itself is a no-op.
+                    if !(replace && (target == child || (target > visible && nodes[target-1].0 == 0))) {
+                        if let Some(count) = dom::relocate(&bytes, &mut nodes, &mut handles, visible, target, child, replace) {
+                            if target <= visible || child <= visible { writes = writes.saturating_add(1); }
+                            visible = count;
+                        } else { status = "invalid-tree-edit"; }
+                    }
+                } else { status = "detached-element"; }
             }
             "lookup" => {
                 let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };

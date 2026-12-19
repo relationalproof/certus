@@ -47,3 +47,74 @@ class DomEdits(unittest.TestCase):
         with self.assertRaisesRegex(client.CertusError, "unsupported"):
             self.js("document.createElement('script').textContent='bad'")
         self.assertEqual(self.op(SNAP)["markdown"], self.initial["markdown"])
+
+    def test_insert_detached_subtree_and_click_saved_listener(self):
+        old = click(self.op(query()))
+        before = self.op(evaluate("""const box=document.createElement('section');
+            const button=document.createElement('button'); button.id='send'; button.textContent='Go';
+            button.addEventListener('click', ()=>button.textContent='Done');
+            const child=box.appendChild(button);
+            [child===button, button.parentElement===box, button.isConnected, box.textContent]"""))
+        self.assertEqual(before["value"], [True, True, False, "Go"])
+        self.assertEqual(before["writes"], 0)
+        result = self.op(evaluate("""document.querySelector('main').appendChild(box);
+            [button.isConnected, document.querySelector('section > button')===button]"""))
+        self.assertEqual(result["value"], [True, True])
+        self.assertEqual(result["writes"], 1)
+        with self.assertRaisesRegex(client.CertusError, "snapshot-required"):
+            self.op(old)
+        self.assertIn("Go", self.op(SNAP)["markdown"])
+        with self.assertRaisesRegex(client.CertusError, "stale-snapshot"):
+            self.op(old)
+        self.assertEqual(self.op(click(self.op(query("#send"))))["budget"], 31)
+        self.assertIn("Done", self.op(SNAP)["markdown"])
+
+    def test_replace_preserves_displaced_subtree_and_identity(self):
+        old = self.op(query("p"))
+        self.assertEqual(self.js("""const p=document.querySelector('p'), b=document.querySelector('b');
+            const main=document.querySelector('main'), a=document.querySelector('a');
+            const fresh=document.createElement('p'); fresh.textContent='<b>inert</b>';
+            p.replaceWith(fresh);
+            [p.isConnected, b.parentElement===p, fresh.parentElement===main,
+             document.querySelector('p')===fresh, a===document.querySelector('a'),
+             document.querySelector('b'), p.textContent]"""),
+                         [False, True, True, True, True, None, 'Hi there'])
+        self.op(SNAP)
+        self.assertEqual(self.op(query("p"))["ids"], old["ids"])
+        with self.assertRaisesRegex(client.CertusError, "stale-snapshot"):
+            self.op(click(old))
+        self.assertTrue(self.js("main.appendChild(p); b.isConnected && b===document.querySelector('p > b')"))
+        self.assertIn("Hi **there**", self.op(SNAP)["markdown"])
+
+    def test_move_between_connected_and_detached_parents(self):
+        self.assertEqual(self.js("""const holder = document.createElement('div');
+            const link = document.querySelector('a'), main = document.querySelector('main');
+            holder.appendChild(link); [link.isConnected, document.querySelector('a')]"""), [False, None])
+        self.assertNotIn("Link", self.op(SNAP)["markdown"])
+        self.assertEqual(self.op(query())["total"], 0)
+        self.js("main.appendChild(link)")
+        self.assertEqual(self.op(SNAP)["markdown"], self.initial["markdown"])
+        self.assertEqual(self.js("holder.textContent"), "")
+
+    def test_replace_ancestor_by_descendant(self):
+        self.assertEqual(self.js("""const p=document.querySelector('p'), b=document.querySelector('b');
+            p.replaceWith(b);
+            [p.textContent, b.parentElement===document.querySelector('main'), p.isConnected,
+             document.querySelector('main > b')===b]"""), ["Hi ", True, False, True])
+        self.assertEqual(self.op(evaluate("b.replaceWith(b); p.replaceWith(b)"))["writes"], 0)
+        self.assertTrue(self.js("b.isConnected"))
+
+    def test_cycles_rollback_all_edits(self):
+        for action in ["p.appendChild(p)", "b.appendChild(p)", "b.replaceWith(p)",
+                       "p.replaceWith(document.createElement('span')); throw Error('rollback')"]:
+            with self.subTest(action=action), self.assertRaisesRegex(client.CertusError, "invalid-tree-edit|rollback"):
+                self.js("""const p=document.querySelector('p'), b=document.querySelector('b');
+                    p.appendChild(document.querySelector('a')); p.id='changed'; """ + action)
+            self.assertEqual(self.op(query("main > a"))["total"], 1)
+            self.assertEqual(self.op(query("#name"))["epoch"], self.initial["epoch"])
+        self.assertEqual(self.op(SNAP)["markdown"], self.initial["markdown"])
+
+    def test_invalid_tree_edit_arguments(self):
+        for action in ["appendChild({})", "replaceWith('text')", "replaceWith()", "replaceWith(p,p)"]:
+            with self.subTest(action=action), self.assertRaisesRegex(client.CertusError, "TypeError"):
+                self.js("const p=document.querySelector('p'); p." + action)

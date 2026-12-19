@@ -134,3 +134,70 @@ pub fn create(s: &mut Vec<u8>, nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>
     ids.push(handle);
     Some(handle)
 }
+
+// A one-based subtree's last ID is also its exclusive zero-based end.
+fn subtree_end(nodes: &[html::Node], root: usize) -> usize {
+    let mut end = root;
+    while end < nodes.len() && nodes[end].0 >= root { end += 1; }
+    end
+}
+
+// Move the child's contiguous preorder range. For replacement, retain the
+// displaced subtree as a detached tree, minus the child if it came from there.
+pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
+    visible: usize, target: usize, child: usize, replace: bool) -> Option<usize> {
+    let size = nodes.len();
+    if size > 1048576 || visible > size || ids.len() != size || target == 0
+        || child == 0 || child > size || target > size { return None; }
+    if nodes[child-1].1 || nodes[target-1].1 { return None; }
+    let parent = if replace { nodes[target-1].0 } else { target };
+    let last = subtree_end(nodes, child);
+    if !engine::outside(child, last, parent) { return None; }
+    if parent > 0 && parent <= size {
+        let name = html::tag(s, nodes[parent-1]);
+        if name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
+            || name.eq_ignore_ascii_case(b"base") { return None; }
+    }
+    let end = subtree_end(nodes, target);
+    let at = if replace { target - 1 } else { end };
+    let mut order = Vec::new();
+    let mut connected = 0usize;
+    for i in 0..size.saturating_add(1) {
+        if i == at {
+            for j in child-1..last { order.push(j); }
+        }
+        if i == visible { connected = order.len(); }
+        if i >= size || (i >= child - 1 && i < last) { continue; }
+        if replace && i >= target - 1 && i < end { continue; }
+        order.push(i);
+    }
+    if replace {
+        for i in target-1..end {
+            if i < child - 1 || i >= last { order.push(i); }
+        }
+    }
+    if order.len() != size || connected > size { return None; }
+
+    // A parent must already have a new ID when its child is emitted. Check
+    // the entire permutation before publishing either table.
+    let mut mapped = vec![0usize; size];
+    let mut tree = Vec::new();
+    let mut kept = Vec::new();
+    for &i in order.as_slice() {
+        if i >= nodes.len() || i >= ids.len() || i >= mapped.len() || mapped[i] != 0 { return None; }
+        let (old, text, lo, hi, kind) = nodes[i];
+        let up = if i == child-1 { parent } else if replace && i == target-1 { 0 } else { old };
+        let mut next = 0usize;
+        if up != 0 {
+            if up > mapped.len() || mapped[up-1] == 0 { return None; }
+            next = mapped[up-1];
+            if tree.len() >= connected && next <= connected { return None; }
+        }
+        if !html::append(&mut tree, (next, text, lo, hi, kind), s.len()) { return None; }
+        kept.push(ids[i]);
+        mapped[i] = tree.len();
+    }
+    *nodes = tree;
+    *ids = kept;
+    Some(connected)
+}

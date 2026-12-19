@@ -176,6 +176,15 @@
       this.#handle = handle;
       handles.set(this, handle);
     }
+    appendChild(child) {
+      if (!handles.has(child)) throw new TypeError("expected an element");
+      call("append", this.#handle, handles.get(child));
+      return child;
+    }
+    replaceWith(child) {
+      if (arguments.length !== 1 || !handles.has(child)) throw new TypeError("expected one element");
+      call("replace", this.#handle, handles.get(child));
+    }
     get isConnected() { return call("connected", this.#handle); }
     get parentElement() {
       const id = call("parent", this.#handle);

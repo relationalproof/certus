@@ -75,6 +75,11 @@ class Bridge:
                 return {**meta, "body": body.decode()}
             except client.CertusError as exc:
                 return {"error": str(exc)}
+        if op in ("append", "replace"):
+            if len(args) != 2 or any(type(n) is not int or not 1 <= n <= 1048576 for n in args):
+                raise client.CertusError("invalid element handles")
+            self.page.command(f"{op} {args[0]} {args[1]}")
+            return None
         if len(args) != ARITY.get(op) or not all(isinstance(s, str) for s in args[1:]):
             raise client.CertusError("invalid DOM arguments")
         if op == "create":
