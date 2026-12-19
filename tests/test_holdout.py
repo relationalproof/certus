@@ -1,9 +1,15 @@
 """Check the frozen benchmark inputs without contacting any site."""
+from contextlib import redirect_stdout
+import io
 import hashlib
 import json
 from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import call, patch
 from urllib.parse import urlsplit
+
+from bench import capture
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 
@@ -32,3 +38,30 @@ class Holdout(unittest.TestCase):
                 self.assertFalse(any(host == old or host.endswith("." + old) or
                                      old.endswith("." + host) for old in hosts), url)
                 hosts.add(host)
+
+    def test_capture_keeps_failures_and_isolates_samples(self):
+        sites = {"group": {"first": "https://a.example/", "second": "https://b.example/"}}
+        with tempfile.TemporaryDirectory() as folder, patch.object(capture, "ROOT", Path(folder)):
+            bench = Path(folder) / "bench"
+            bench.mkdir()
+            data = json.dumps(sites).encode()
+            (bench / "holdout.json").write_bytes(data)
+            (bench / "sites.json").write_bytes(b"{}")
+            cache = Path(folder) / ".work"
+            with patch.object(capture.client, "download") as download, redirect_stdout(io.StringIO()):
+                download.side_effect = [
+                    capture.client.CertusError("HTTP status 403"),
+                    ({"status": 200, "redirects": 1, "url": "https://c.example/?query"}, b"ok"),
+                ]
+                capture.capture(True)
+                capture.capture(False)
+            self.assertEqual(download.call_args_list, [call(url) for url in sites["group"].values()])
+            sample = cache / "holdout"
+            result = json.loads((sample / "manifest.json").read_text())
+            self.assertEqual(result["sites_sha256"], hashlib.sha256(data).hexdigest())
+            first, second = result["pages"].values()
+            self.assertEqual(first["error"], "HTTP status 403")
+            self.assertEqual(second["final_host"], "c.example")
+            self.assertEqual(second["sha256"], hashlib.sha256(b"ok").hexdigest())
+            self.assertEqual((sample / "second.html").read_bytes(), b"ok")
+            self.assertEqual(json.loads((cache / "compatibility/manifest.json").read_text())["pages"], {})

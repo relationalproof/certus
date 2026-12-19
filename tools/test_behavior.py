@@ -94,7 +94,7 @@ def main():
         for folder in ("transport", "tests", "demo", "js"):
             shutil.copytree(ROOT / folder, work / folder, ignore=shutil.ignore_patterns("__pycache__"))
         (work / "bench").mkdir()
-        for name in ("sites.json", "holdout.json"):
+        for name in ("sites.json", "holdout.json", "capture.py"):
             shutil.copy2(ROOT / "bench" / name, work / "bench")
         shutil.copy2(ROOT / "certus", work)
         subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],

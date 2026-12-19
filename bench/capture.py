@@ -1,32 +1,32 @@
 """Fetch each public benchmark URL once through Certus, retaining failures."""
+import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
 import sys
 from time import perf_counter_ns
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from transport import client
 
-CACHE = ROOT / ".work/compatibility"
 
-
-def main():
-    if sys.argv[1:] != ["--live"]:
-        raise SystemExit("Use python3 bench/capture.py --live to fetch the public site list.")
-    if not client.HTML.is_file() or not client.GATE.is_file():
-        raise SystemExit("Run ./build.sh first.")
-    sites = json.loads((ROOT / "bench/sites.json").read_text())
-    CACHE.mkdir(parents=True, exist_ok=True)
-    manifest = CACHE / "manifest.json"
+def capture(holdout):
+    source = ROOT / "bench" / ("holdout.json" if holdout else "sites.json")
+    cache = ROOT / ".work" / ("holdout" if holdout else "compatibility")
+    raw = source.read_bytes()
+    sites = json.loads(raw)
+    cache.mkdir(parents=True, exist_ok=True)
+    manifest = cache / "manifest.json"
     manifest.unlink(missing_ok=True)
-    capture = {"utc": datetime.now(timezone.utc).isoformat(), "pages": {}}
+    result = {"utc": datetime.now(timezone.utc).isoformat(),
+              "sites_sha256": hashlib.sha256(raw).hexdigest(), "pages": {}}
     for group, entries in sites.items():
         for name, url in entries.items():
             record = {"group": group, "url": url}
-            capture["pages"][name] = record
+            result["pages"][name] = record
             start = perf_counter_ns()
             try:
                 meta, body = client.download(url)
@@ -35,11 +35,19 @@ def main():
             else:
                 record.update(fetch_ns=perf_counter_ns() - start, status=meta["status"],
                               redirects=meta["redirects"], bytes=len(body),
+                              final_host=urlsplit(meta["url"]).hostname,
                               sha256=hashlib.sha256(body).hexdigest())
-                (CACHE / f"{name}.html").write_bytes(body)
+                (cache / f"{name}.html").write_bytes(body)
             print(name, record.get("error", record.get("bytes")), flush=True)
-    manifest.write_text(json.dumps(capture, indent=2) + "\n")
+    manifest.write_text(json.dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", action="store_true", required=True,
+                        help="fetch all sites and replace the local capture")
+    parser.add_argument("--holdout", action="store_true", help="use the separate 100-site sample")
+    args = parser.parse_args()
+    if not client.HTML.is_file() or not client.GATE.is_file():
+        raise SystemExit("Run ./build.sh first.")
+    capture(args.holdout)
