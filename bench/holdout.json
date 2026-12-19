@@ -1,0 +1,122 @@
+{
+  "projects": {
+    "linux": "https://www.kernel.org/",
+    "debian": "https://www.debian.org/",
+    "freebsd": "https://www.freebsd.org/",
+    "git": "https://git-scm.com/",
+    "curl": "https://curl.se/",
+    "redis": "https://redis.io/",
+    "ruby": "https://www.ruby-lang.org/en/",
+    "julia": "https://julialang.org/",
+    "blender": "https://www.blender.org/",
+    "libreoffice": "https://www.libreoffice.org/"
+  },
+  "documentation": {
+    "typescript": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+    "vue": "https://vuejs.org/guide/introduction.html",
+    "svelte": "https://svelte.dev/docs/svelte/overview",
+    "django": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+    "pandas": "https://pandas.pydata.org/docs/getting_started/index.html",
+    "numpy": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+    "docker": "https://docs.docker.com/get-started/",
+    "nginx": "https://nginx.org/en/docs/beginners_guide.html",
+    "zig": "https://ziglang.org/documentation/master/",
+    "tailwind": "https://tailwindcss.com/docs/display"
+  },
+  "publishers": {
+    "reuters": "https://www.reuters.com/",
+    "ap": "https://apnews.com/",
+    "aljazeera": "https://www.aljazeera.com/",
+    "dw": "https://www.dw.com/en/",
+    "economist": "https://www.economist.com/",
+    "wired": "https://www.wired.com/",
+    "verge": "https://www.theverge.com/",
+    "arstechnica": "https://arstechnica.com/",
+    "techcrunch": "https://techcrunch.com/",
+    "propublica": "https://www.propublica.org/"
+  },
+  "universities": {
+    "mit": "https://www.mit.edu/",
+    "stanford": "https://www.stanford.edu/",
+    "berkeley": "https://www.berkeley.edu/",
+    "oxford": "https://www.ox.ac.uk/",
+    "cambridge": "https://www.cam.ac.uk/",
+    "eth": "https://ethz.ch/en.html",
+    "toronto": "https://www.utoronto.ca/",
+    "tokyo": "https://www.u-tokyo.ac.jp/ja/",
+    "nus": "https://www.nus.edu.sg/",
+    "melbourne": "https://www.unimelb.edu.au/"
+  },
+  "culture": {
+    "gutenberg": "https://www.gutenberg.org/",
+    "openlibrary": "https://openlibrary.org/",
+    "wikipedia": "https://en.wikipedia.org/wiki/World_Wide_Web",
+    "smithsonian": "https://www.si.edu/",
+    "met": "https://www.metmuseum.org/",
+    "moma": "https://www.moma.org/",
+    "louvre": "https://www.louvre.fr/",
+    "rijksmuseum": "https://www.rijksmuseum.nl/nl",
+    "britishmuseum": "https://www.britishmuseum.org/",
+    "loc": "https://www.loc.gov/"
+  },
+  "public": {
+    "canada": "https://www.canada.ca/en.html",
+    "australia": "https://www.australia.gov.au/",
+    "newzealand": "https://www.govt.nz/",
+    "singapore": "https://www.gov.sg/",
+    "india": "https://www.india.gov.in/",
+    "sweden": "https://www.government.se/",
+    "netherlands": "https://www.government.nl/",
+    "switzerland": "https://www.admin.ch/gov/en/start.html",
+    "mexico": "https://www.gob.mx/",
+    "southafrica": "https://www.gov.za/"
+  },
+  "science": {
+    "esa": "https://www.esa.int/",
+    "noaa": "https://www.noaa.gov/",
+    "usgs": "https://www.usgs.gov/",
+    "nature": "https://www.nature.com/",
+    "science": "https://www.science.org/",
+    "plos": "https://plos.org/",
+    "biorxiv": "https://www.biorxiv.org/",
+    "pubmed": "https://pubmed.ncbi.nlm.nih.gov/",
+    "ourworldindata": "https://ourworldindata.org/",
+    "crossref": "https://www.crossref.org/"
+  },
+  "software": {
+    "cloudflare": "https://www.cloudflare.com/",
+    "netlify": "https://www.netlify.com/",
+    "digitalocean": "https://www.digitalocean.com/",
+    "stripe": "https://stripe.com/",
+    "figma": "https://www.figma.com/",
+    "slack": "https://slack.com/",
+    "notion": "https://www.notion.com/",
+    "atlassian": "https://www.atlassian.com/",
+    "dropbox": "https://www.dropbox.com/",
+    "gitlab": "https://about.gitlab.com/"
+  },
+  "retail-travel": {
+    "ikea": "https://www.ikea.com/us/en/",
+    "ebay": "https://www.ebay.com/",
+    "etsy": "https://www.etsy.com/",
+    "target": "https://www.target.com/",
+    "apple": "https://www.apple.com/",
+    "patagonia": "https://www.patagonia.com/",
+    "airbnb": "https://www.airbnb.com/",
+    "booking": "https://www.booking.com/",
+    "lonelyplanet": "https://www.lonelyplanet.com/",
+    "amtrak": "https://www.amtrak.com/"
+  },
+  "international": {
+    "nhk": "https://www.nhk.or.jp/",
+    "asahi": "https://www.asahi.com/",
+    "naver": "https://www.naver.com/",
+    "cna": "https://www.cna.com.tw/",
+    "udn": "https://udn.com/news/index",
+    "lemonde": "https://www.lemonde.fr/",
+    "elpais": "https://elpais.com/",
+    "spiegel": "https://www.spiegel.de/",
+    "globo": "https://www.globo.com/",
+    "hurriyet": "https://www.hurriyet.com.tr/"
+  }
+}
