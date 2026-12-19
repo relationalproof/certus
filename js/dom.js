@@ -84,6 +84,78 @@
   function click(target) {
     return target.dispatchEvent(new Event("click", {bubbles: true, cancelable: true}));
   }
+  const classLists = new WeakMap();
+  const space = /[\t\n\f\r ]/;
+  function validToken(value) {
+    const token = String(value);
+    if (!token || space.test(token)) {
+      const error = new Error("Expected a nonempty class token without ASCII whitespace");
+      error.name = token ? "InvalidCharacterError" : "SyntaxError";
+      throw error;
+    }
+    return token;
+  }
+
+  // Always read through the element so saved lists observe later DOM edits.
+  class DOMTokenList {
+    constructor(owner) {
+      Object.defineProperty(this, "owner", {value: owner});
+    }
+    get value() { return this.owner.className; }
+    set value(value) { this.owner.className = value; }
+    toString() { return this.value; }
+    tokens() { return [...new Set(this.value.split(space).filter(Boolean))]; }
+    get length() { return this.tokens().length; }
+    item(index) { return this.tokens()[index >>> 0] ?? null; }
+    contains(token) { return this.tokens().includes(String(token)); }
+    add(...values) {
+      const extra = values.map(validToken);
+      this.store([...new Set([...this.tokens(), ...extra])]);
+    }
+    remove(...values) {
+      const remove = new Set(values.map(validToken));
+      this.store(this.tokens().filter(token => !remove.has(token)));
+    }
+    store(tokens) {
+      const next = tokens.join(" ");
+      if (this.value !== next) this.value = next;
+    }
+    toggle(value, force) {
+      const token = validToken(value);
+      const tokens = this.tokens();
+      const present = tokens.includes(token);
+      const wanted = force === undefined ? !present : Boolean(force);
+      if (wanted !== present) this.store(wanted ? [...tokens, token] : tokens.filter(t => t !== token));
+      return wanted;
+    }
+    replace(oldValue, newValue) {
+      const old = validToken(oldValue), next = validToken(newValue);
+      const tokens = this.tokens();
+      if (!tokens.includes(old)) return false;
+      this.store([...new Set(tokens.map(t => t === old ? next : t))]);
+      return true;
+    }
+    entries() { return this.tokens().entries(); }
+    keys() { return this.tokens().keys(); }
+    values() { return this.tokens().values(); }
+    [Symbol.iterator]() { return this.values(); }
+    forEach(fn, thisArg) {
+      this.tokens().forEach((token, i) => fn.call(thisArg, token, i, this));
+    }
+  }
+  Object.freeze(DOMTokenList.prototype);
+  function classList(owner) {
+    if (!classLists.has(owner)) {
+      classLists.set(owner, new Proxy(Object.freeze(new DOMTokenList(owner)), {
+        get(list, key, receiver) {
+          if (typeof key === "string" && /^(0|[1-9][0-9]*)$/.test(key)) return list.tokens()[key];
+          return Reflect.get(list, key, receiver);
+        }
+      }));
+    }
+    return classLists.get(owner);
+  }
+
   class Element extends EventTarget {
     #handle;
     constructor(handle) {
@@ -97,6 +169,8 @@
     setAttribute(name, value) { call("set-attr", this.#handle, String(name).toLowerCase(), String(value)); }
     get id() { return this.getAttribute("id") ?? ""; }
     set id(value) { this.setAttribute("id", value); }
+    get classList() { return classList(this); }
+    set classList(value) { this.className = value; }
     get className() { return this.getAttribute("class") ?? ""; }
     set className(value) { this.setAttribute("class", value); }
     click() { click(this); }
@@ -133,7 +207,7 @@
   }
   const cancel = id => { timers.delete(Number(id)); };
   Object.assign(globalThis, {
-    window: globalThis, Event, CustomEvent, EventTarget,
+    window: globalThis, Event, CustomEvent, EventTarget, DOMTokenList,
     performance: Object.freeze({now: () => now}),
     setTimeout: schedule.bind(null, false), clearTimeout: cancel,
     setInterval: schedule.bind(null, true), clearInterval: cancel,

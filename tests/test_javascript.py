@@ -48,6 +48,32 @@ class JavaScript(unittest.TestCase):
         self.op(load())
         self.initial = self.op(SNAP)
 
+    def test_live_class_list(self):
+        result = self.op(evaluate(r"""const p = document.querySelector('p'), list = p.classList;
+            p.className = 'x  x y\tz';
+            const before = [list === p.classList, list.length, list.item(5), list[1], [...list]];
+            list.add('new', 'new', 'x');
+            list.remove('x', 'missing');
+            [before, list.toggle('y'), list.toggle('new', true), list.replace('z','a'),
+             list.replace('absent', 'b'), list.contains('new'), p.className]"""))
+        self.assertEqual(result["value"], [[True, 3, None, 'y', ['x', 'y', 'z']],
+                                           False, True, True, False, True, 'a new'])
+        self.op(SNAP)
+        self.assertEqual(self.op(query('.a.new'))["total"], 1)
+        self.assertEqual(self.op(evaluate("list.value='later'; [list[0], String(list)]"))["value"],
+                         ["later", "later"])
+
+    def test_invalid_class_tokens_are_atomic(self):
+        result = self.op(evaluate("""const list = document.querySelector('a').classList;
+            const errors = [];
+            for (const value of ['', 'bad token']) {
+                try { list.add('good', value) } catch(e) { errors.push(e.name) }
+            }
+            list.remove('absent');
+            [errors, list.toggle('absent', false), list.value]"""))
+        self.assertEqual(result["value"], [["SyntaxError", "InvalidCharacterError"], False, ""])
+        self.assertEqual(result["writes"], 0)
+
     def test_read_is_stable(self):
         result = self.op(evaluate("""const p = document.getElementById("name");
             [p.textContent, p.id, p === document.querySelector('#name'),
