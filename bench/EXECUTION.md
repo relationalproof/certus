@@ -15,7 +15,7 @@ The [rotation experiment](frameworks/rotation.cjs) preserved the keys and the nu
 
 Times are medians in milliseconds. Controls used the standard worker. The profiling worker measured CPU inside the synchronous renderer and its DOM calls. The renderer column subtracts the measured DOM calls within each trial. The median paired difference in control CPU time was 35.830 ms.
 
-This workload exposed a large difference in the work React scheduled for two visually similar changes. A useful next test would count sibling visits inside the renderer during placement. The current probes cannot attribute the difference to an individual React function.
+This workload exposed a large difference in the work React scheduled for two visually similar changes. A [follow-up placement probe](SIBLINGS.md#where-react-spends-the-time) counted 522,753 Fiber sibling steps for the last-to-first rotation and zero for the reverse rotation.
 
 ## Standard move and insertion
 
@@ -27,7 +27,7 @@ The [framework experiment](frameworks/execution.cjs) used the same [keyed list](
 | Vue | 11.597 | 12.042 | 7.441 | 4.345 | 0.241 |
 | React | 46.018 | 46.802 | 1.323 | 41.551 | 4.011 |
 
-- **Preact** read `nextSibling` 2,051 times. This is a candidate for a direct navigation benchmark. The count alone cannot tell us how much time those reads took.
+- **Preact** read `nextSibling` 2,051 times. The [sibling benchmark](SIBLINGS.md) measures complete walks and the effect of caching positions on this update.
 - **Vue** spent more CPU time building the view than running the synchronous renderer. It called `insertBefore` twice.
 - **React** called `appendChild` 1,024 times. The renderer outside measured DOM calls accounted for a median 88.5% of profiled worker CPU, computed as a fraction within each trial.
 

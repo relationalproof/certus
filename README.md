@@ -98,6 +98,8 @@ The [QuickJS cache benchmark](bench/CACHE.md) measured 1,023 consecutive DOM mov
 
 In the [execution profile](bench/EXECUTION.md), rotating the same 1,024 React rows in opposite directions took **46.021 ms** of worker CPU for last to first and **10.452 ms** for first to last. React issued 1,023 appends in one direction and one in the other. The report also compares QuickJS and Node.js V8 on four JavaScript loops without DOM calls.
 
+In the [sibling navigation benchmark](bench/SIBLINGS.md), a repeated walk over 1,024 siblings used **0.262 ms** of worker CPU, down from 1.528 ms. Median Preact CPU for a move and insertion fell by 20.7% in one run and 17.6% in a repeat. React took slightly longer in both runs. A separate probe traced 523,776 steps through React's own Fiber tree during that update.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

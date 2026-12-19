@@ -92,6 +92,8 @@ For nodes with persistent handles, the worker can group up to 32 consecutive app
 
 When consecutive children move to the end of the same parent, QuickJS also updates the cached child list in groups of up to 32. A read of that list, including through sibling properties, applies the pending moves before returning. A local read can do this without ending the host batch. The [QuickJS cache benchmark](../bench/CACHE.md) measures these updates separately from framework rendering.
 
+`nextSibling` and `previousSibling` check the node's saved position against the current child list by object identity. If the position is stale or missing, the worker checks both ends first. An interior miss rebuilds positions for that list in one pass. With the parent and list cached, a valid position gives O(1) lookup. A rebuild costs O(n) and can recur after edits. The [sibling benchmark](../bench/SIBLINGS.md) covers repeated walks, moves, and framework rendering.
+
 A host read or an edit outside the batch flushes pending construction first. The [worker](worker.c) also flushes before reporting a pending promise or returning a serialized result. This covers writes made by result getters. The [bridge](../transport/javascript.py) validates each step and sends one length-delimited frame to the [Rattle session](../parse/src/session.rt). Each new child can be attached once per construction frame. The normal tree checks, connected write count, and transaction rollback still apply.
 
 The [cache tests](../tests/test_dom_cache.py) and [protocol tests](../tests/test_dom_batch.py) cover identity, stale handles, rollback, payload boundaries, and request limits. See the [list benchmark](../bench/MUTATIONS.md) for measured changes in bridge traffic and latency.
