@@ -44,3 +44,38 @@ for (const engine of ['quickjs', 'v8']) {
     }
   });
 }
+
+test('V8 rejects Promise results and resets after the host request limit', async () => {
+  const {evaluate, close} = await page('<main>ok</main>');
+  try {
+    await assert.rejects(evaluate('Promise.resolve(1)'), /unsupported Promise result.*reset/);
+    await assert.rejects(evaluate(`document.querySelector('main').textContent='changed';
+      for(let i=0;i<129;i++) document.querySelector('main')`), /DOM call limit exceeded.*reset/);
+    assert.equal(await evaluate("document.querySelector('main').textContent"), 'ok');
+  } finally {
+    await close();
+  }
+});
+
+test('paired workers preserve writes, request counts, and retained keys through both workloads', async () => {
+  const {trial, effects, cycles} = require('./engines.cjs');
+  for (const edit of ['list', 'rotate']) {
+    const options = {size: 64, edit};
+    const quick = await trial({...options, engine: 'quickjs'});
+    const v8 = await trial({...options, engine: 'v8'});
+    assert.deepEqual(effects(quick), effects(v8));
+    for (const samples of [quick, v8]) {
+      assert.equal(samples.start.calls, 0);
+      assert.ok(samples.start.pssKiB > 0 && samples.mount.pssKiB > 0);
+      if (edit === 'list') {
+        assert.equal(samples.insert.writes, 64);
+        assert.equal(samples.remove.writes, 1);
+      } else {
+        for (let i = 1; i <= cycles; i++) {
+          assert.equal(samples['front' + i].writes, 63);
+          assert.equal(samples['back' + i].writes, 1);
+        }
+      }
+    }
+  }
+});
