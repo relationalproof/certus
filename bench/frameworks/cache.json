@@ -1,0 +1,773 @@
+{
+  "utc": "2026-12-19T21:40:27.858665+00:00",
+  "cpu": 14,
+  "sha256": {
+    "before": "9c84777ea9fe32cd5c9ffe351bf7934bd725baab37635cd3b7d824c90c925a70",
+    "after": "2272d4175d449c6f60d15bf8714d9760e443a0c4df4401eb7db867882758d2d8"
+  },
+  "operation": "cache",
+  "rounds": 21,
+  "warmups": 1,
+  "cases": [
+    {
+      "rows": 64,
+      "samples_ns": [
+        {
+          "maps": 64782,
+          "chunks": 195166,
+          "splice": 154490,
+          "before": 195677,
+          "after": 169688
+        },
+        {
+          "chunks": 64241,
+          "splice": 70452,
+          "maps": 67577,
+          "after": 176311,
+          "before": 204704
+        },
+        {
+          "splice": 72817,
+          "maps": 64591,
+          "chunks": 88135,
+          "before": 223750,
+          "after": 277260
+        },
+        {
+          "maps": 122600,
+          "chunks": 108454,
+          "splice": 85721,
+          "after": 167224,
+          "before": 261241
+        },
+        {
+          "chunks": 68158,
+          "splice": 71544,
+          "maps": 66024,
+          "before": 198933,
+          "after": 161843
+        },
+        {
+          "splice": 69380,
+          "maps": 61406,
+          "chunks": 63960,
+          "after": 177834,
+          "before": 184126
+        },
+        {
+          "maps": 66695,
+          "chunks": 64892,
+          "splice": 73048,
+          "before": 340109,
+          "after": 223119
+        },
+        {
+          "chunks": 65723,
+          "splice": 71795,
+          "maps": 67898,
+          "after": 194625,
+          "before": 202200
+        },
+        {
+          "splice": 105218,
+          "maps": 136467,
+          "chunks": 87113,
+          "before": 212148,
+          "after": 180549
+        },
+        {
+          "maps": 66845,
+          "chunks": 69290,
+          "splice": 85651,
+          "after": 191029,
+          "before": 206137
+        },
+        {
+          "chunks": 70252,
+          "splice": 142648,
+          "maps": 72325,
+          "before": 194085,
+          "after": 162936
+        },
+        {
+          "splice": 128121,
+          "maps": 110748,
+          "chunks": 114785,
+          "after": 320582,
+          "before": 350348
+        },
+        {
+          "maps": 227968,
+          "chunks": 145342,
+          "splice": 148389,
+          "before": 237706,
+          "after": 172163
+        },
+        {
+          "chunks": 81022,
+          "splice": 75692,
+          "maps": 123011,
+          "after": 168546,
+          "before": 190878
+        },
+        {
+          "splice": 72065,
+          "maps": 64872,
+          "chunks": 69160,
+          "before": 288442,
+          "after": 264867
+        },
+        {
+          "maps": 65383,
+          "chunks": 75772,
+          "splice": 72887,
+          "after": 163267,
+          "before": 195187
+        },
+        {
+          "chunks": 93746,
+          "splice": 82956,
+          "maps": 78067,
+          "before": 367480,
+          "after": 328096
+        },
+        {
+          "splice": 144160,
+          "maps": 116800,
+          "chunks": 110728,
+          "after": 315973,
+          "before": 294553
+        },
+        {
+          "maps": 122600,
+          "chunks": 113724,
+          "splice": 70953,
+          "before": 192812,
+          "after": 164800
+        },
+        {
+          "chunks": 76674,
+          "splice": 97563,
+          "maps": 95379,
+          "after": 304211,
+          "before": 358022
+        },
+        {
+          "splice": 135765,
+          "maps": 74900,
+          "chunks": 94387,
+          "before": 202460,
+          "after": 171011
+        }
+      ]
+    },
+    {
+      "rows": 128,
+      "samples_ns": [
+        {
+          "maps": 69170,
+          "chunks": 68018,
+          "splice": 102452,
+          "before": 301506,
+          "after": 257032
+        },
+        {
+          "chunks": 70332,
+          "splice": 100158,
+          "maps": 74149,
+          "after": 288842,
+          "before": 312226
+        },
+        {
+          "splice": 93706,
+          "maps": 75262,
+          "chunks": 74269,
+          "before": 525888,
+          "after": 479981
+        },
+        {
+          "maps": 133480,
+          "chunks": 67046,
+          "splice": 100168,
+          "after": 256010,
+          "before": 304342
+        },
+        {
+          "chunks": 74640,
+          "splice": 94277,
+          "maps": 74320,
+          "before": 305374,
+          "after": 273153
+        },
+        {
+          "splice": 94798,
+          "maps": 74189,
+          "chunks": 74129,
+          "after": 265479,
+          "before": 327695
+        },
+        {
+          "maps": 72847,
+          "chunks": 80621,
+          "splice": 164208,
+          "before": 347983,
+          "after": 259017
+        },
+        {
+          "chunks": 174698,
+          "splice": 98555,
+          "maps": 72637,
+          "after": 250470,
+          "before": 304171
+        },
+        {
+          "splice": 175951,
+          "maps": 128281,
+          "chunks": 75832,
+          "before": 313338,
+          "after": 272201
+        },
+        {
+          "maps": 70543,
+          "chunks": 128131,
+          "splice": 105448,
+          "after": 525446,
+          "before": 322044
+        },
+        {
+          "chunks": 80401,
+          "splice": 107121,
+          "maps": 79870,
+          "before": 329519,
+          "after": 265118
+        },
+        {
+          "splice": 142978,
+          "maps": 72806,
+          "chunks": 78828,
+          "after": 257994,
+          "before": 314621
+        },
+        {
+          "maps": 74901,
+          "chunks": 76464,
+          "splice": 130876,
+          "before": 439284,
+          "after": 420569
+        },
+        {
+          "chunks": 107822,
+          "splice": 143779,
+          "maps": 115196,
+          "after": 360967,
+          "before": 452800
+        },
+        {
+          "splice": 98806,
+          "maps": 68749,
+          "chunks": 74711,
+          "before": 378140,
+          "after": 281568
+        },
+        {
+          "maps": 75352,
+          "chunks": 72957,
+          "splice": 100519,
+          "after": 249578,
+          "before": 318749
+        },
+        {
+          "chunks": 87224,
+          "splice": 99377,
+          "maps": 76574,
+          "before": 499388,
+          "after": 298922
+        },
+        {
+          "splice": 121608,
+          "maps": 90881,
+          "chunks": 95729,
+          "after": 5628838,
+          "before": 307558
+        },
+        {
+          "maps": 76433,
+          "chunks": 82545,
+          "splice": 97744,
+          "before": 309321,
+          "after": 253195
+        },
+        {
+          "chunks": 75622,
+          "splice": 101801,
+          "maps": 81223,
+          "after": 1006249,
+          "before": 503294
+        },
+        {
+          "splice": 103895,
+          "maps": 73037,
+          "chunks": 77356,
+          "before": 302517,
+          "after": 246603
+        }
+      ]
+    },
+    {
+      "rows": 256,
+      "samples_ns": [
+        {
+          "maps": 84318,
+          "chunks": 90069,
+          "splice": 169278,
+          "before": 561664,
+          "after": 480171
+        },
+        {
+          "chunks": 78117,
+          "splice": 167284,
+          "maps": 80692,
+          "after": 424818,
+          "before": 1024553
+        },
+        {
+          "splice": 329399,
+          "maps": 97754,
+          "chunks": 106320,
+          "before": 686519,
+          "after": 506280
+        },
+        {
+          "maps": 179847,
+          "chunks": 178626,
+          "splice": 287690,
+          "after": 457479,
+          "before": 598303
+        },
+        {
+          "chunks": 90180,
+          "splice": 180228,
+          "maps": 169949,
+          "before": 1192750,
+          "after": 902565
+        },
+        {
+          "splice": 309031,
+          "maps": 151144,
+          "chunks": 84488,
+          "after": 722416,
+          "before": 567225
+        },
+        {
+          "maps": 81282,
+          "chunks": 88195,
+          "splice": 167164,
+          "before": 1153236,
+          "after": 676310
+        },
+        {
+          "chunks": 127169,
+          "splice": 264647,
+          "maps": 87384,
+          "after": 430358,
+          "before": 586581
+        },
+        {
+          "splice": 177594,
+          "maps": 83216,
+          "chunks": 86372,
+          "before": 573236,
+          "after": 474742
+        },
+        {
+          "maps": 84018,
+          "chunks": 84008,
+          "splice": 174427,
+          "after": 435928,
+          "before": 565121
+        },
+        {
+          "chunks": 83788,
+          "splice": 173746,
+          "maps": 124314,
+          "before": 1369130,
+          "after": 913706
+        },
+        {
+          "splice": 327685,
+          "maps": 177212,
+          "chunks": 169027,
+          "after": 851278,
+          "before": 1133347
+        },
+        {
+          "maps": 165321,
+          "chunks": 131146,
+          "splice": 304241,
+          "before": 1085678,
+          "after": 593324
+        },
+        {
+          "chunks": 166793,
+          "splice": 235923,
+          "maps": 114885,
+          "after": 1112028,
+          "before": 1097591
+        },
+        {
+          "splice": 161083,
+          "maps": 132329,
+          "chunks": 85511,
+          "before": 555523,
+          "after": 416843
+        },
+        {
+          "maps": 81102,
+          "chunks": 80942,
+          "splice": 170981,
+          "after": 427543,
+          "before": 662154
+        },
+        {
+          "chunks": 92865,
+          "splice": 168045,
+          "maps": 93125,
+          "before": 571893,
+          "after": 411422
+        },
+        {
+          "splice": 168376,
+          "maps": 95439,
+          "chunks": 79219,
+          "after": 412935,
+          "before": 553519
+        },
+        {
+          "maps": 85621,
+          "chunks": 106199,
+          "splice": 167465,
+          "before": 575270,
+          "after": 425709
+        },
+        {
+          "chunks": 80732,
+          "splice": 170731,
+          "maps": 82765,
+          "after": 428735,
+          "before": 568036
+        },
+        {
+          "splice": 161062,
+          "maps": 80612,
+          "chunks": 78889,
+          "before": 564810,
+          "after": 422624
+        }
+      ]
+    },
+    {
+      "rows": 512,
+      "samples_ns": [
+        {
+          "maps": 112111,
+          "chunks": 110277,
+          "splice": 440146,
+          "before": 1379881,
+          "after": 949813
+        },
+        {
+          "chunks": 110027,
+          "splice": 449213,
+          "maps": 105989,
+          "after": 767511,
+          "before": 1665577
+        },
+        {
+          "splice": 451908,
+          "maps": 110949,
+          "chunks": 104957,
+          "before": 1434002,
+          "after": 835329
+        },
+        {
+          "maps": 134523,
+          "chunks": 103855,
+          "splice": 437221,
+          "after": 753685,
+          "before": 1260126
+        },
+        {
+          "chunks": 112922,
+          "splice": 444124,
+          "maps": 108593,
+          "before": 1233155,
+          "after": 752022
+        },
+        {
+          "splice": 443222,
+          "maps": 116870,
+          "chunks": 102292,
+          "after": 760277,
+          "before": 1304369
+        },
+        {
+          "maps": 109366,
+          "chunks": 101721,
+          "splice": 435698,
+          "before": 1281375,
+          "after": 792127
+        },
+        {
+          "chunks": 103274,
+          "splice": 447290,
+          "maps": 135143,
+          "after": 792699,
+          "before": 1392695
+        },
+        {
+          "splice": 457700,
+          "maps": 139261,
+          "chunks": 108013,
+          "before": 1262921,
+          "after": 794471
+        },
+        {
+          "maps": 134052,
+          "chunks": 112531,
+          "splice": 442310,
+          "after": 764896,
+          "before": 1321451
+        },
+        {
+          "chunks": 123482,
+          "splice": 442761,
+          "maps": 112000,
+          "before": 1257621,
+          "after": 743265
+        },
+        {
+          "splice": 444845,
+          "maps": 113513,
+          "chunks": 104115,
+          "after": 810852,
+          "before": 1232494
+        },
+        {
+          "maps": 108484,
+          "chunks": 104636,
+          "splice": 442220,
+          "before": 1250468,
+          "after": 747032
+        },
+        {
+          "chunks": 108994,
+          "splice": 460294,
+          "maps": 108764,
+          "after": 812054,
+          "before": 1270285
+        },
+        {
+          "splice": 432523,
+          "maps": 110648,
+          "chunks": 107541,
+          "before": 1437358,
+          "after": 1161030
+        },
+        {
+          "maps": 125435,
+          "chunks": 113684,
+          "splice": 441890,
+          "after": 1038921,
+          "before": 1266527
+        },
+        {
+          "chunks": 117150,
+          "splice": 448052,
+          "maps": 112982,
+          "before": 1296694,
+          "after": 938061
+        },
+        {
+          "splice": 432683,
+          "maps": 122640,
+          "chunks": 110017,
+          "after": 1083985,
+          "before": 1319016
+        },
+        {
+          "maps": 116258,
+          "chunks": 104677,
+          "splice": 526328,
+          "before": 1253333,
+          "after": 751531
+        },
+        {
+          "chunks": 102592,
+          "splice": 441869,
+          "maps": 109615,
+          "after": 793960,
+          "before": 1265015
+        },
+        {
+          "splice": 439966,
+          "maps": 104566,
+          "chunks": 103044,
+          "before": 1468007,
+          "after": 773302
+        }
+      ]
+    },
+    {
+      "rows": 1024,
+      "samples_ns": [
+        {
+          "maps": 163486,
+          "chunks": 153558,
+          "splice": 1428963,
+          "before": 3307770,
+          "after": 1489897
+        },
+        {
+          "chunks": 155142,
+          "splice": 1451836,
+          "maps": 210075,
+          "after": 1532307,
+          "before": 3016784
+        },
+        {
+          "splice": 1434002,
+          "maps": 161103,
+          "chunks": 153558,
+          "before": 3065926,
+          "after": 1602648
+        },
+        {
+          "maps": 202159,
+          "chunks": 250630,
+          "splice": 1497702,
+          "after": 2159704,
+          "before": 4473459
+        },
+        {
+          "chunks": 295525,
+          "splice": 1499927,
+          "maps": 197040,
+          "before": 4888629,
+          "after": 3141438
+        },
+        {
+          "splice": 2082610,
+          "maps": 312587,
+          "chunks": 163858,
+          "after": 1525093,
+          "before": 3169270
+        },
+        {
+          "maps": 171942,
+          "chunks": 155512,
+          "splice": 1486260,
+          "before": 3299855,
+          "after": 2328512
+        },
+        {
+          "chunks": 247816,
+          "splice": 1446946,
+          "maps": 194244,
+          "after": 1583853,
+          "before": 4249238
+        },
+        {
+          "splice": 1551363,
+          "maps": 165922,
+          "chunks": 153599,
+          "before": 2991366,
+          "after": 1813805
+        },
+        {
+          "maps": 186440,
+          "chunks": 171882,
+          "splice": 1474719,
+          "after": 1553156,
+          "before": 3200669
+        },
+        {
+          "chunks": 169108,
+          "splice": 1507610,
+          "maps": 350007,
+          "before": 4054192,
+          "after": 1641973
+        },
+        {
+          "splice": 1924914,
+          "maps": 334468,
+          "chunks": 237476,
+          "after": 1865021,
+          "before": 3142069
+        },
+        {
+          "maps": 177954,
+          "chunks": 184476,
+          "splice": 1473166,
+          "before": 3266503,
+          "after": 1590877
+        },
+        {
+          "chunks": 169448,
+          "splice": 1429554,
+          "maps": 172283,
+          "after": 1507260,
+          "before": 3079482
+        },
+        {
+          "splice": 1650670,
+          "maps": 168366,
+          "chunks": 162856,
+          "before": 3113686,
+          "after": 1503973
+        },
+        {
+          "maps": 165251,
+          "chunks": 155352,
+          "splice": 1420036,
+          "after": 1523280,
+          "before": 3129606
+        },
+        {
+          "chunks": 160391,
+          "splice": 1419194,
+          "maps": 166713,
+          "before": 3127361,
+          "after": 1517419
+        },
+        {
+          "splice": 1499796,
+          "maps": 157335,
+          "chunks": 162255,
+          "after": 1563816,
+          "before": 3193976
+        },
+        {
+          "maps": 177914,
+          "chunks": 157436,
+          "splice": 1464359,
+          "before": 3096373,
+          "after": 1663514
+        },
+        {
+          "chunks": 195247,
+          "splice": 2135841,
+          "maps": 324730,
+          "after": 1918793,
+          "before": 5003143
+        },
+        {
+          "splice": 2167420,
+          "maps": 336161,
+          "chunks": 302097,
+          "before": 5332802,
+          "after": 2631701
+        }
+      ]
+    }
+  ]
+}
