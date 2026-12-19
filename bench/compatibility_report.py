@@ -1,5 +1,6 @@
 """Summarize a live-site capture without downloading pages or launching Chromium."""
 import argparse
+from collections import defaultdict
 import json
 from math import ceil
 from pathlib import Path
@@ -13,6 +14,25 @@ def ratio(hits, total):
 def distribution(values):
     ordered = sorted(values)
     return f"{median(ordered):,.2f} | {ordered[ceil(0.95 * len(ordered)) - 1]:,.2f}"
+
+
+def combined(score):
+    return not score["all_mismatch"] and score["same_hrefs"] and score["same_text"]
+
+
+def group_table(pages):
+    groups = defaultdict(list)
+    for page in pages.values():
+        groups[page["group"]].append(page)
+    print("| Group | Downloaded | Combined per download | Combined per attempt | Element tree |")
+    print("| --- | ---: | ---: | ---: | ---: |")
+    for name, entries in groups.items():
+        scores = [p["comparison"] for p in entries if "error" not in p]
+        attempts, n = len(entries), len(scores)
+        passing = sum(map(combined, scores))
+        trees = sum(c["same_tree"] for c in scores)
+        print(f"| {name} | {n}/{attempts} | {ratio(passing, n)} | {ratio(passing, attempts)} |",
+              ratio(trees, n), "|")
 
 
 def report(data):
@@ -47,8 +67,10 @@ def report(data):
     print("| Element tree |", page_ratio(lambda c: c["same_tree"]), "|")
     print("| Ordered href output |", page_ratio(lambda c: c["same_hrefs"]), "|")
     print("| Normalized text |", page_ratio(lambda c: c["same_text"]), "|")
-    print("| All selectors, href output, and text |",
-          page_ratio(lambda c: not c["all_mismatch"] and c["same_hrefs"] and c["same_text"]), "|")
+    print("| All selectors, href output, and text |", page_ratio(combined), "|")
+    print("| Download and combined agreement |", ratio(sum(map(combined, scores)), len(pages)), "|")
+    print()
+    group_table(pages)
     print()
     print("| Operation | Median | p95 |")
     print("| --- | ---: | ---: |")

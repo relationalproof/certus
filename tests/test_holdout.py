@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import call, patch
 from urllib.parse import urlsplit
 
-from bench import capture
+from bench import capture, compatibility_report
 
 BENCH = Path(__file__).resolve().parents[1] / "bench"
 
@@ -65,3 +65,26 @@ class Holdout(unittest.TestCase):
             self.assertEqual(second["sha256"], hashlib.sha256(b"ok").hexdigest())
             self.assertEqual((sample / "second.html").read_bytes(), b"ok")
             self.assertEqual(json.loads((cache / "compatibility/manifest.json").read_text())["pages"], {})
+
+    def test_report_denominators_and_tree_independence(self):
+        score = dict(all_mismatch=[], same_hrefs=True, same_text=True, same_tree=False,
+                     both_empty=[0], certus_counts=[0], chromium_counts=[0],
+                     first_mismatch=[], count_mismatch=[])
+        page = dict(url="https://a.example/", group="mixed", fetch_ns=1000, comparison=score,
+                    timing={mode: {"median_ns": 1000}
+                            for mode in ("bench", "bench-query", "bench-markdown")})
+        failed = dict(url="https://b.example/", group="mixed", error="HTTP status 403")
+        data = {"selectors": ["a"], "pages": {
+            "match": page,
+            "mismatch": dict(page, comparison=dict(score, same_hrefs=False, same_tree=True)),
+            "failure": failed, "unavailable": dict(failed, group="offline")}}
+        with redirect_stdout(io.StringIO()) as output:
+            compatibility_report.report(data)
+        tables = output.getvalue()
+        self.assertIn("Ordered results, excluding shared empty sets | n/a", tables)
+        self.assertIn("All selectors, href output, and text | 1/2 (50.0%)", tables)
+        self.assertIn("Download and combined agreement | 1/4 (25.0%)", tables)
+        self.assertIn("| mixed | 2/3 | 1/2 (50.0%) | 1/3 (33.3%) | 1/2 (50.0%) |", tables)
+        self.assertIn("| offline | 0/1 | n/a | 0/1 (0.0%) | n/a |", tables)
+        for key, value in (("all_mismatch", [0]), ("same_hrefs", False), ("same_text", False)):
+            self.assertFalse(compatibility_report.combined(dict(score, **{key: value})))
