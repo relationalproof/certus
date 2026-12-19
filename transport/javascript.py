@@ -79,6 +79,11 @@ class Bridge:
                 return {**meta, "body": body.decode()}
             except client.CertusError as exc:
                 return {"error": str(exc)}
+        if op == "append-many":
+            if not 2 <= len(args) <= 33 or any(type(n) is not int or not 1 <= n <= 1048576 for n in args):
+                raise client.CertusError("invalid append group")
+            self.page.command(" ".join([op, *map(str, args)]))
+            return None
         if op in ("append", "replace", "insert", "remove"):
             if len(args) != (3 if op == "insert" else 2) or any(type(n) is not int or not 1 <= n <= 1048576 for n in args):
                 raise client.CertusError("invalid element handles")
@@ -124,6 +129,35 @@ class Bridge:
             return None
         return raw.decode()
 
+    @staticmethod
+    def construction_steps(commands):
+        """Expand short text leaves in allocation order, with no nested groups."""
+        created = 0
+        for command in commands:
+            if not isinstance(command, list) or not command:
+                raise client.CertusError("invalid construction step")
+            if command[0] != "leaves":
+                yield command
+                if command[0] in ("create", "create-text"):
+                    created += 1
+                continue
+            if len(command) != 2 or not isinstance(command[1], list) or not 1 <= len(command[1]) <= 4:
+                raise client.CertusError("invalid leaf group")
+            for leaf in command[1]:
+                if not isinstance(leaf, list) or len(leaf) != 3:
+                    raise client.CertusError("invalid leaf")
+                name, text, parent = leaf
+                if not isinstance(text, str) or len(text) > 512:
+                    raise client.CertusError("invalid leaf text")
+                if parent is not None and (type(parent) is not int or parent < -created):
+                    raise client.CertusError("invalid leaf parent")
+                yield ["create", name]
+                yield ["create-text", text]
+                yield ["append", -created - 1, -created - 2]
+                if parent is not None:
+                    yield ["append", parent, -created - 1]
+                created += 2
+
     def build(self, commands):
         """Send a bounded construction batch as one length-delimited page command."""
         if not isinstance(commands, list) or not 1 <= len(commands) <= 8:
@@ -132,9 +166,7 @@ class Bridge:
         steps = []
         created = 0
         attached = set()
-        for command in commands:
-            if not isinstance(command, list) or not command:
-                raise client.CertusError("invalid construction step")
+        for command in self.construction_steps(commands):
             op, *args = command
             if op in ("create", "create-text") and len(args) == 1:
                 value = args[0]
