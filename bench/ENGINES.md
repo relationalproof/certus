@@ -1,6 +1,6 @@
 # QuickJS and Node V8 with a shared Rattle backend
 
-**Keep QuickJS as the default.** It started faster and used less memory in every pair. Node V8 had an advantage on repeated, CPU-intensive React updates. This experiment compares two worker implementations. Node startup, its runtime libraries, and the JavaScript framing adapter contribute to the results. An embedded V8 worker could have different costs.
+**Keep QuickJS as the default.** It started faster in all 105 pairs and used less memory at all 252 paired snapshots. Node V8 had an advantage on repeated, CPU-intensive React updates. This experiment compares two worker implementations. Node startup, its runtime libraries, and the JavaScript framing adapter contribute to the results. An embedded V8 worker could have different costs.
 
 [All timings and memory samples](frameworks/engine-results.md) · [Raw trials](frameworks/engines.json) · [Measured revision](https://github.com/relationalproof/certus/commit/4ec36ed)
 
@@ -34,6 +34,19 @@ A second workload repeatedly rotated 1,024 rows and restored their order. Each r
 | 5 | 405.663 | 168.241 | 21/21 |
 
 At five cycles Node V8 used 124.615 ms of worker CPU compared with 317.488 ms for QuickJS. On the fifth last-to-first rotation alone, median elapsed time was 5.223 ms for Node V8 and 54.669 ms for QuickJS. This specific rotation triggers a quadratic sibling search in React. Its speed ratio should not be generalized to ordinary page interactions.
+
+### Continuous updates without validation gaps
+
+The [follow-up driver](frameworks/continuous.cjs) issued the same 15 evaluations consecutively from Python. It took no intermediate memory samples and ran no validation scripts between edits. This [run](frameworks/continuous.json) used 21 additional pairs on [revision 75629e1](https://github.com/relationalproof/certus/commit/75629e1). It checked the request and write counts for every phase against the first experiment and verified the final row order and length. The first experiment supplies the per-edit identity checks.
+
+| Cumulative from startup | QuickJS elapsed (ms) | Node V8 elapsed (ms) | QuickJS CPU (ms) | Node V8 CPU (ms) | Pairs with lower V8 elapsed time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Through mount | 61.364 | 97.172 | 43.670 | 74.112 | 1/21 |
+| One cycle | 130.462 | 130.404 | 102.172 | 102.448 | 11/21 |
+| Two cycles | 195.623 | 146.543 | 154.548 | 112.690 | 21/21 |
+| Five cycles | 392.190 | 174.573 | 307.879 | 131.973 | 21/21 |
+
+The first cycle was close to a tie. From the second cycle onward, Node V8 had lower cumulative elapsed and worker CPU time in all 21 pairs. At five cycles the elapsed ratio was **2.25×**. This result holds without validation gaps on this workload. It does not establish a general threshold for choosing an engine.
 
 ## Worker memory
 
@@ -77,7 +90,7 @@ After every render, [validation](frameworks/scale.cjs) checks label order, list 
 
 **Worker CPU time** comes from the Linux process CPU clock. It includes all worker threads, including V8 compilation and garbage collection during the measured phases. Startup uses cumulative worker CPU since launch. Later phases use differences. Python, Rattle, and time waiting for the CPU or IPC are outside this clock.
 
-**Totals** sum phase times within each trial before computing medians and nearest-rank p95. They exclude validation, memory sampling, and gaps between calls. Validation can warm caches and give V8 time to compile between renders. These totals describe this harness and cannot predict continuous rendering or live navigation latency.
+**Totals** in the first experiment sum phase times within each trial before computing medians and nearest-rank p95. They exclude validation, memory sampling, and gaps between calls. Validation can warm caches and give V8 time to compile between renders. The continuous experiment reads cumulative clocks directly from startup through each turn and includes the gaps between Python calls. Neither experiment measures live navigation latency.
 
 **Memory** comes from the worker's Linux `smaps_rollup` after startup, mount, and the final edit. Proportional set size (PSS) divides shared pages among their users. Resident set size (RSS) counts shared pages in full. The Node driver and other processes can share pages with the V8 worker. Both metrics cover the worker process, including runtime libraries. They measure snapshots and exclude Python, Rattle, and the driver. Peak usage and JavaScript heap sizes were not measured.
 
@@ -90,9 +103,10 @@ Follow the [Rattle setup](../README.md#quick-start) and run these commands from 
 ```sh
 ./build.sh --js
 npm ci --prefix bench/frameworks --ignore-scripts --no-audit --no-fund
-node --test bench/frameworks/engine.test.cjs bench/frameworks/engine-report.test.cjs
+node --test bench/frameworks/engine.test.cjs bench/frameworks/continuous.test.cjs bench/frameworks/engine-report.test.cjs
 taskset -c 14 node bench/frameworks/engines.cjs
-node bench/frameworks/engine-report.cjs .work/engines.json > .work/engine-results.md
+taskset -c 14 node bench/frameworks/continuous.cjs
+node bench/frameworks/engine-report.cjs .work/engines.json .work/continuous.json > .work/engine-results.md
 ```
 
-For a shorter live check, append `--smoke` to the driver command. It writes `.work/engines-smoke.json` with one recorded round. The report generator requires all 21 rounds. The archived tables can be regenerated by passing `bench/frameworks/engines.json` to the report generator.
+For a shorter live check, append `--smoke` to either driver command. Each writes a separate file with the suffix `-smoke.json` and one recorded round. The report generator requires all 21 rounds. The archived tables can be regenerated by passing `bench/frameworks/engines.json` and `bench/frameworks/continuous.json` to the report generator.

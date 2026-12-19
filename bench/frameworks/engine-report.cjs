@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const {sizes} = require('./execution.cjs');
 const {checkSchedule} = require('./execution-report.cjs');
 const {compare} = require('./reorder-report.cjs');
+const {order} = require('./continuous.cjs');
 const {schedule, effects, cycles} = require('./engines.cjs');
 
 const positive = n => assert.ok(Number.isSafeInteger(n) && n > 0);
@@ -47,7 +48,31 @@ function validate(data) {
   });
 }
 
-function report(data) {
+function validateContinuous(data, run) {
+  assert.equal(run.cumulative, true);
+  assert.deepEqual(run.sizes, [1024]);
+  for (const key of ['affinity', 'cpu', 'node', 'v8', 'python', 'bundles', 'versions', 'cycles']) {
+    assert.deepEqual(run[key], data[key]);
+  }
+  for (const [file, hash] of Object.entries(data.runtime)) {
+    // The second revision adds the uninterrupted sequence to the adapter.
+    if (file !== 'bench/frameworks/engine_worker.py') assert.equal(run.runtime[file], hash);
+  }
+  const expected = effects(data.trials.find(t => t.edit === 'rotate').samples);
+  checkSchedule(run, order, ({samples}) => {
+    assert.deepEqual(effects(samples), expected);
+    let prior = {ns: 0, cpu: 0};
+    for (const sample of Object.values(samples)) {
+      assert.deepEqual(Object.keys(sample), ['ns', 'cpu', 'calls', 'writes']);
+      positive(sample.ns);
+      positive(sample.cpu);
+      assert.ok(sample.cpu > prior.cpu && sample.ns > prior.ns);
+      prior = sample;
+    }
+  });
+}
+
+function report(data, continuous) {
   validate(data);
   const lines = ['# QuickJS and Node V8 on the same React renderer', '',
     '[Method and interpretation](../ENGINES.md) · [Raw paired trials](engines.json)', '',
@@ -93,8 +118,25 @@ function report(data) {
     }
     row(1024, 'rotate', 1024, 'After five rotations and returns', key, ['back' + cycles], 1024);
   }
+  if (continuous) {
+    validateContinuous(data, continuous);
+    lines.push('', 'The separate uninterrupted run measures cumulative times directly. ' +
+      'Validation takes place only after the final return.');
+    for (const [clock, metric] of [['ns', 'elapsed time'], ['cpu', 'worker CPU time']]) {
+      table('Uninterrupted cumulative ' + metric + ' at 1,024 rows (ms)', 'Cycle', 'faster / tied / slower');
+      for (let i = 0; i <= cycles; i++) {
+        const phase = i ? 'back' + i : 'mount';
+        const values = engine => continuous.trials.filter(t => t.engine === engine).map(t => t.samples[phase][clock]);
+        const cells = compare(values('quickjs'), values('v8'), 1e6);
+        lines.push('| ' + [i, i ? 'Through return' : 'Through mount', ...cells].join(' | ') + ' |');
+      }
+    }
+  }
   return lines.join('\n') + '\n';
 }
 
-module.exports = {report, validate};
-if (require.main === module) process.stdout.write(report(JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))));
+module.exports = {report, validate, validateContinuous};
+if (require.main === module) {
+  const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+  process.stdout.write(report(...process.argv.slice(2).map(read)));
+}

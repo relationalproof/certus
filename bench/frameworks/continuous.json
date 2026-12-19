@@ -1,0 +1,4168 @@
+{
+  "utc": "2026-12-19T22:29:33.375Z",
+  "commit": "75629e1cc7cb84a660ac2d717a5f933654772e3c",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "14",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "b8fc9e7157289e3f0d909e2fe78375481f1dddf7f39247c1532a73c486a0f877",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "d03eb026b018b634ea6bed98ce14b1919d04af2607722e308f33c577c4f79c50",
+    "transport/javascript.py": "000a9e44c57915e992be805168ec7c4e6bc281dd75e0eda8de6111828119669f",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "173aaf43a58bbf9a41a9e246118ed83180f50aee97a985e162a4a30e01a2c024",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/engines.cjs": "132249a4fa21d89fe407fd583a2bfacdf1f23183566154815b7db9bdf5a4f975",
+    "bench/frameworks/engine_worker.py": "76911497490495ae8a62fa0641e550349308e39c43acaa7b687f8df03c858869",
+    "bench/frameworks/v8-worker.cjs": "c82477cca77c8493b957bc61a551a6491d4d05163a03bb9abd1b9f44a6d22374",
+    "bench/frameworks/scale.cjs": "dca23cf2cec1a01e5cf2a4e84b4e12406a5df6962cc210e00ccf796bb597a1f5",
+    "bench/frameworks/rotation.cjs": "66e813bf6012f2da5dd22a7cbe60e0c8aa920589eb58c8b6f22c4413669c2d46",
+    "bench/frameworks/execution.cjs": "e401cc56fc85275f4c0feff137da6f5f8aa779b478d31132ab04792f86ac0064",
+    "bench/frameworks/continuous.cjs": "be70b24e946073726affe451ff47974b0f82397653c065fddc3529b63625e5ba"
+  },
+  "rounds": 21,
+  "warmups": 1,
+  "sizes": [
+    1024
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 4035562,
+          "cpu": 2259767,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 5433015,
+          "cpu": 3313373,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 18752698,
+          "cpu": 15836366,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 19972868,
+          "cpu": 16552057,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 71583904,
+          "cpu": 42174508,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 126298223,
+          "cpu": 89081315,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 135080092,
+          "cpu": 96879277,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 187744654,
+          "cpu": 139180400,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 200416633,
+          "cpu": 147485253,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 259640464,
+          "cpu": 192365485,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 271978656,
+          "cpu": 200937670,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 324520017,
+          "cpu": 243440139,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 336995407,
+          "cpu": 251942222,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 386766770,
+          "cpu": 293921978,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 396244345,
+          "cpu": 302419425,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 26250357,
+          "cpu": 24887202,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 27856852,
+          "cpu": 25828366,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 35914873,
+          "cpu": 33026617,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 39213763,
+          "cpu": 35628134,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 83384848,
+          "cpu": 70342909,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 111916196,
+          "cpu": 95878550,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 118547930,
+          "cpu": 100550239,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 127912011,
+          "cpu": 107944840,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 130577773,
+          "cpu": 110202023,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 137006727,
+          "cpu": 114930000,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 138866507,
+          "cpu": 116423067,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 146077207,
+          "cpu": 121056618,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 147726292,
+          "cpu": 122374470,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 155391034,
+          "cpu": 127324492,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 157230326,
+          "cpu": 128027930,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 33927043,
+          "cpu": 28363835,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 35019894,
+          "cpu": 29105166,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 44009071,
+          "cpu": 36804566,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 48160041,
+          "cpu": 39476276,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 106928958,
+          "cpu": 77906994,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 136313747,
+          "cpu": 100444624,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 144159549,
+          "cpu": 107165853,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 160870056,
+          "cpu": 117559879,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 164168926,
+          "cpu": 120441832,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 170996728,
+          "cpu": 124854450,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 174050719,
+          "cpu": 127223180,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 179927557,
+          "cpu": 131376033,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 182596294,
+          "cpu": 133639239,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 190111216,
+          "cpu": 139480470,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 191476698,
+          "cpu": 140495954,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 3471073,
+          "cpu": 2695445,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 4891899,
+          "cpu": 3807422,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 18521555,
+          "cpu": 16578119,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 19655522,
+          "cpu": 17248892,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 54373730,
+          "cpu": 39499862,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 106876559,
+          "cpu": 86108714,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 116127298,
+          "cpu": 94441125,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 164501700,
+          "cpu": 137669106,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 173811269,
+          "cpu": 146222860,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 221309518,
+          "cpu": 188973782,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 230049207,
+          "cpu": 196996503,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 281329683,
+          "cpu": 242442171,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 291612548,
+          "cpu": 251929396,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 342402493,
+          "cpu": 297484724,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 353335729,
+          "cpu": 306770043,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 11822985,
+          "cpu": 2856659,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 13630747,
+          "cpu": 4188218,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 36109568,
+          "cpu": 17847512,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 39980271,
+          "cpu": 18755817,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 126902988,
+          "cpu": 50517898,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 215353822,
+          "cpu": 102953967,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 225443726,
+          "cpu": 111940620,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 294503443,
+          "cpu": 157172128,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 304343057,
+          "cpu": 165748488,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 356355065,
+          "cpu": 209422377,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 367541216,
+          "cpu": 217740647,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 420722819,
+          "cpu": 263254993,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 430944179,
+          "cpu": 271839663,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 483304671,
+          "cpu": 315983757,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 491423245,
+          "cpu": 323498689,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 29398275,
+          "cpu": 28061134,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 30490845,
+          "cpu": 28808335,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 40049561,
+          "cpu": 37319695,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 43360945,
+          "cpu": 39972480,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 89436243,
+          "cpu": 75308129,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 111673811,
+          "cpu": 93880625,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 121263466,
+          "cpu": 102447741,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 131542494,
+          "cpu": 110176924,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 134724866,
+          "cpu": 112873281,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 141897745,
+          "cpu": 117705820,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 143956018,
+          "cpu": 119304206,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 149365739,
+          "cpu": 122932201,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 151299117,
+          "cpu": 124471702,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 158077726,
+          "cpu": 129516483,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 159208478,
+          "cpu": 130335458,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 28847882,
+          "cpu": 27262129,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 30210529,
+          "cpu": 28184287,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 37901451,
+          "cpu": 35134052,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 41077460,
+          "cpu": 37657597,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 84794994,
+          "cpu": 71953317,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 106934969,
+          "cpu": 91147001,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 114327731,
+          "cpu": 97448148,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 123631860,
+          "cpu": 104819027,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 126384846,
+          "cpu": 107169310,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 134057794,
+          "cpu": 111352306,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 135341102,
+          "cpu": 112345288,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 139459590,
+          "cpu": 115338221,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 141079450,
+          "cpu": 116637600,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 146762744,
+          "cpu": 120308894,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 148907489,
+          "cpu": 122077761,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 4,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 4795939,
+          "cpu": 3011794,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 6456866,
+          "cpu": 4246867,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 24253951,
+          "cpu": 16197250,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 26413463,
+          "cpu": 16999866,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 66822589,
+          "cpu": 43209246,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 125205823,
+          "cpu": 94581449,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 134535821,
+          "cpu": 102172465,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 183747134,
+          "cpu": 145884023,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 192222958,
+          "cpu": 153746684,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 234715013,
+          "cpu": 193045851,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 242166685,
+          "cpu": 199905150,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 284739942,
+          "cpu": 238520858,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 291520496,
+          "cpu": 244786836,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 335362453,
+          "cpu": 284128452,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 343724945,
+          "cpu": 291843532,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 3684473,
+          "cpu": 2633428,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 5089380,
+          "cpu": 3741145,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 18710209,
+          "cpu": 16617732,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 19795906,
+          "cpu": 17317614,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 53516591,
+          "cpu": 42230997,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 107100399,
+          "cpu": 89803123,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 114319716,
+          "cpu": 96484220,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 156363830,
+          "cpu": 135183212,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 164722244,
+          "cpu": 142716798,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 219444388,
+          "cpu": 188888346,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 228974030,
+          "cpu": 195142489,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 277974077,
+          "cpu": 237622273,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 296903156,
+          "cpu": 246691692,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 339658355,
+          "cpu": 286113482,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 347829488,
+          "cpu": 293666218,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 5,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 31610737,
+          "cpu": 27245887,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 33042714,
+          "cpu": 28215485,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 41334703,
+          "cpu": 35597561,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 44487129,
+          "cpu": 38129799,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 91263533,
+          "cpu": 74112206,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 123986997,
+          "cpu": 98359473,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 132808370,
+          "cpu": 106282468,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 146592275,
+          "cpu": 115688367,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 153331541,
+          "cpu": 120604303,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 161238719,
+          "cpu": 126529285,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 163553192,
+          "cpu": 128453966,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 172852351,
+          "cpu": 133915312,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 175540345,
+          "cpu": 136220885,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 184231383,
+          "cpu": 143073803,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 185708345,
+          "cpu": 144241015,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 36495422,
+          "cpu": 30601213,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 37707496,
+          "cpu": 31441779,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 46452436,
+          "cpu": 39056992,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 49953465,
+          "cpu": 41854170,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 97373968,
+          "cpu": 78224631,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 121993897,
+          "cpu": 99466591,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 130142186,
+          "cpu": 106810259,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 140320205,
+          "cpu": 114093730,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 143281161,
+          "cpu": 116565367,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 149051499,
+          "cpu": 120523819,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 151406027,
+          "cpu": 122502880,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 156711392,
+          "cpu": 126220485,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 158700395,
+          "cpu": 127781983,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 166913727,
+          "cpu": 134093987,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 168182347,
+          "cpu": 134988144,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 6,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 4472272,
+          "cpu": 2751430,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 6110526,
+          "cpu": 4039788,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 20727424,
+          "cpu": 16942916,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 21998920,
+          "cpu": 17735302,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 56467479,
+          "cpu": 42337802,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 120465449,
+          "cpu": 92437193,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 133576912,
+          "cpu": 102150784,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 182984964,
+          "cpu": 146185324,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 192005812,
+          "cpu": 154548269,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 241080588,
+          "cpu": 198892007,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 250138806,
+          "cpu": 207003120,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 301763467,
+          "cpu": 250226000,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 313004300,
+          "cpu": 258933947,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 367966154,
+          "cpu": 304242625,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 377738201,
+          "cpu": 313356395,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 4152021,
+          "cpu": 2841861,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 5773083,
+          "cpu": 4006927,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 20455534,
+          "cpu": 17637019,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 21852635,
+          "cpu": 18460384,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 61364358,
+          "cpu": 44396063,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 118358576,
+          "cpu": 92734826,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 126673759,
+          "cpu": 100387057,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 175058331,
+          "cpu": 143397042,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 184116778,
+          "cpu": 151672190,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 230467073,
+          "cpu": 193540288,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 238694582,
+          "cpu": 201080016,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 288336092,
+          "cpu": 242880941,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 298033349,
+          "cpu": 251935320,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 345946957,
+          "cpu": 294924699,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 355861361,
+          "cpu": 303032321,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 7,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 26377516,
+          "cpu": 24738974,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 27611602,
+          "cpu": 25607863,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 35555829,
+          "cpu": 32623730,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 38963493,
+          "cpu": 35285983,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 99014386,
+          "cpu": 73480006,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 126608576,
+          "cpu": 94881508,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 135613042,
+          "cpu": 102500342,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 144582403,
+          "cpu": 109302830,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 147895560,
+          "cpu": 112147704,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 154829912,
+          "cpu": 116332811,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 156761797,
+          "cpu": 117789143,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 161793599,
+          "cpu": 121215658,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 163625998,
+          "cpu": 122655760,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 171899923,
+          "cpu": 127361520,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 172875484,
+          "cpu": 128015146,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 31292810,
+          "cpu": 28644012,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 32852066,
+          "cpu": 29487472,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 41225689,
+          "cpu": 37002387,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 44741356,
+          "cpu": 39787442,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 89994492,
+          "cpu": 74560575,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 114213418,
+          "cpu": 95582501,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 122332933,
+          "cpu": 102830756,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 132917575,
+          "cpu": 111336779,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 135528134,
+          "cpu": 113552684,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 142358070,
+          "cpu": 118673780,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 144043122,
+          "cpu": 120000180,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 150702478,
+          "cpu": 124534978,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 153130604,
+          "cpu": 126603608,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 159606847,
+          "cpu": 131371321,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 160472391,
+          "cpu": 131972518,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 8,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 3986350,
+          "cpu": 2804410,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 5377130,
+          "cpu": 3824565,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 20434475,
+          "cpu": 17698644,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 21446944,
+          "cpu": 18345907,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 54500388,
+          "cpu": 43670081,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 115213424,
+          "cpu": 96972788,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 125280043,
+          "cpu": 106177043,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 176134931,
+          "cpu": 150766176,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 187831749,
+          "cpu": 159670519,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 256190512,
+          "cpu": 205186559,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 265013408,
+          "cpu": 213311755,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 318100544,
+          "cpu": 256871423,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 337387305,
+          "cpu": 266170875,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 399363010,
+          "cpu": 311033383,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 409324362,
+          "cpu": 320154208,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 3702778,
+          "cpu": 2740800,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 5124255,
+          "cpu": 3786542,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 19674809,
+          "cpu": 16646282,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 21023039,
+          "cpu": 17406264,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 57841848,
+          "cpu": 44064407,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 113275537,
+          "cpu": 94731710,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 122348142,
+          "cpu": 103119229,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 169659550,
+          "cpu": 147505428,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 177441563,
+          "cpu": 154772267,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 223965112,
+          "cpu": 198202075,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 231799463,
+          "cpu": 205540620,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 278094825,
+          "cpu": 248834036,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 285894230,
+          "cpu": 256140039,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 336668206,
+          "cpu": 300270031,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 346281695,
+          "cpu": 307879109,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 9,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 30285800,
+          "cpu": 25130686,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 31382047,
+          "cpu": 25865183,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 41289599,
+          "cpu": 33784998,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 44503940,
+          "cpu": 36405032,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 97171629,
+          "cpu": 74395070,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 124121710,
+          "cpu": 96363643,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 130889510,
+          "cpu": 101747667,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 142864350,
+          "cpu": 109884098,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 147014958,
+          "cpu": 113391353,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 154304487,
+          "cpu": 118737388,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 156487303,
+          "cpu": 120511144,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 166138283,
+          "cpu": 125513334,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 169047722,
+          "cpu": 127747904,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 179040654,
+          "cpu": 133854785,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 180568541,
+          "cpu": 135025563,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 25202191,
+          "cpu": 24148995,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 26014054,
+          "cpu": 24696802,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 31771177,
+          "cpu": 29849386,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 34102943,
+          "cpu": 31721088,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 78974202,
+          "cpu": 66893639,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 104025500,
+          "cpu": 87338833,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 115766652,
+          "cpu": 96691129,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 128759422,
+          "cpu": 106691671,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 133013916,
+          "cpu": 110091276,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 141107353,
+          "cpu": 115731456,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 146567308,
+          "cpu": 118277513,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 153666871,
+          "cpu": 123444456,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 158041900,
+          "cpu": 125896783,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 167399620,
+          "cpu": 132782685,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 169135627,
+          "cpu": 134158834,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 10,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 5215316,
+          "cpu": 3144104,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 6619711,
+          "cpu": 4191344,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 22662255,
+          "cpu": 17296503,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 23868197,
+          "cpu": 18034378,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 69857334,
+          "cpu": 47103974,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 129266494,
+          "cpu": 96510870,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 139911649,
+          "cpu": 105399990,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 197174841,
+          "cpu": 150231122,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 208519549,
+          "cpu": 158577576,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 258538168,
+          "cpu": 201704281,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 267520272,
+          "cpu": 210031806,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 313934657,
+          "cpu": 252030598,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 322617009,
+          "cpu": 260051870,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 371512039,
+          "cpu": 303895338,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 380940652,
+          "cpu": 312561784,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 3381585,
+          "cpu": 2604165,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 5066467,
+          "cpu": 3975033,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 15313896,
+          "cpu": 13553468,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 16054406,
+          "cpu": 14011166,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 46846456,
+          "cpu": 36405298,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 100215681,
+          "cpu": 80526827,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 109270603,
+          "cpu": 88876567,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 157378596,
+          "cpu": 131109139,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 167924304,
+          "cpu": 140042594,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 220879313,
+          "cpu": 182892653,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 233004235,
+          "cpu": 191403612,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 285894211,
+          "cpu": 234874361,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 295926446,
+          "cpu": 243187615,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 350808210,
+          "cpu": 288213749,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 361562350,
+          "cpu": 298160714,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 11,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 26509364,
+          "cpu": 24323225,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 27926944,
+          "cpu": 25073432,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 35580896,
+          "cpu": 31885810,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 38493522,
+          "cpu": 34177655,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 94333093,
+          "cpu": 73060733,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 122496951,
+          "cpu": 95556137,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 130778060,
+          "cpu": 103046012,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 141163989,
+          "cpu": 111404639,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 144618392,
+          "cpu": 114390027,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 151683038,
+          "cpu": 119753335,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 154466080,
+          "cpu": 122044202,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 161455225,
+          "cpu": 127084817,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 163932023,
+          "cpu": 129170900,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 171326679,
+          "cpu": 134178724,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 174573391,
+          "cpu": 136928642,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 29945271,
+          "cpu": 26929488,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 31147497,
+          "cpu": 27756499,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 39841361,
+          "cpu": 35591828,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 43502521,
+          "cpu": 38526942,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 99813938,
+          "cpu": 77271689,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 134209580,
+          "cpu": 99896193,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 145829434,
+          "cpu": 108546293,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 161767401,
+          "cpu": 118347999,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 168445963,
+          "cpu": 122373457,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 180747136,
+          "cpu": 129288170,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 184058470,
+          "cpu": 131521358,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 193366666,
+          "cpu": 136738154,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 197625057,
+          "cpu": 139095619,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 208902980,
+          "cpu": 146191902,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 210420908,
+          "cpu": 147365162,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 12,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 6358141,
+          "cpu": 3634187,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 7715087,
+          "cpu": 4687712,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 21992108,
+          "cpu": 17031581,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 23064290,
+          "cpu": 17684666,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 55743952,
+          "cpu": 41816711,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 118307170,
+          "cpu": 94479242,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 130462158,
+          "cpu": 104047966,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 191741738,
+          "cpu": 150159357,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 202356366,
+          "cpu": 159736266,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 263577745,
+          "cpu": 205254457,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 276768227,
+          "cpu": 214594066,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 337983676,
+          "cpu": 259967952,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 348547659,
+          "cpu": 269746724,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 400273230,
+          "cpu": 314397871,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 410453383,
+          "cpu": 323728942,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 4206674,
+          "cpu": 2641598,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 6326221,
+          "cpu": 3779413,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 21659574,
+          "cpu": 17166768,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 22994468,
+          "cpu": 17952209,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 62425129,
+          "cpu": 45762322,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 122232215,
+          "cpu": 96520060,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 133600948,
+          "cpu": 105842622,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 184853602,
+          "cpu": 150880992,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 195623431,
+          "cpu": 159949802,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 248101565,
+          "cpu": 205381760,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 258795782,
+          "cpu": 215183280,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 314310323,
+          "cpu": 260771459,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 324086568,
+          "cpu": 269711204,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 376820342,
+          "cpu": 315319801,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 387405905,
+          "cpu": 324013725,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 13,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 28645632,
+          "cpu": 26597709,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 29761066,
+          "cpu": 27352665,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 37877576,
+          "cpu": 34619476,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 41133846,
+          "cpu": 37171742,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 91976841,
+          "cpu": 72681342,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 117138537,
+          "cpu": 94648112,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 126687765,
+          "cpu": 102004564,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 136533831,
+          "cpu": 109779583,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 140047264,
+          "cpu": 112689612,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 145802103,
+          "cpu": 116808344,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 148812712,
+          "cpu": 119227441,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 153846047,
+          "cpu": 122702769,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 155397729,
+          "cpu": 123914630,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 161194025,
+          "cpu": 128148828,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 164174358,
+          "cpu": 130651461,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 27593218,
+          "cpu": 25053541,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 29260907,
+          "cpu": 25797387,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 39301488,
+          "cpu": 34042391,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 43158415,
+          "cpu": 36717817,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 98270592,
+          "cpu": 73146688,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 122004307,
+          "cpu": 93612612,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 129146159,
+          "cpu": 99824015,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 141258838,
+          "cpu": 108050087,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 146542623,
+          "cpu": 110691410,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 155254530,
+          "cpu": 114769992,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 159363941,
+          "cpu": 116381703,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 165077312,
+          "cpu": 119983545,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 166831414,
+          "cpu": 121382429,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 173156813,
+          "cpu": 125921635,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 175427695,
+          "cpu": 127795469,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 14,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 4507448,
+          "cpu": 2609701,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 6039523,
+          "cpu": 3735554,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 20296165,
+          "cpu": 16486730,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 21546131,
+          "cpu": 17229464,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 60964518,
+          "cpu": 44490048,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 119251412,
+          "cpu": 93907935,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 130255511,
+          "cpu": 102438013,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 188792704,
+          "cpu": 146367550,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 198399882,
+          "cpu": 155044062,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 253169585,
+          "cpu": 199515668,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 263970513,
+          "cpu": 208059279,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 327739994,
+          "cpu": 252886325,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 340237325,
+          "cpu": 261704858,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 406037507,
+          "cpu": 307741435,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 416632509,
+          "cpu": 315958635,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 7346205,
+          "cpu": 3149026,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 9371475,
+          "cpu": 4299393,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 28500561,
+          "cpu": 18767837,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 29974757,
+          "cpu": 19510593,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 71777759,
+          "cpu": 44434478,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 129410986,
+          "cpu": 93763536,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 139495980,
+          "cpu": 102960415,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 196647012,
+          "cpu": 147458856,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 205618477,
+          "cpu": 155895084,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 261384110,
+          "cpu": 203141744,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 270484015,
+          "cpu": 211568259,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 326013074,
+          "cpu": 255008808,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 338549949,
+          "cpu": 263585841,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 389021057,
+          "cpu": 306424310,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 397594324,
+          "cpu": 314303385,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 15,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 44110031,
+          "cpu": 32051748,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 45496673,
+          "cpu": 32830858,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 57375073,
+          "cpu": 40814523,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 64671074,
+          "cpu": 44144128,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 122147867,
+          "cpu": 82624997,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 147357252,
+          "cpu": 104330660,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 153383360,
+          "cpu": 109592399,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 165880991,
+          "cpu": 118251696,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 168510676,
+          "cpu": 120451700,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 174651659,
+          "cpu": 124722011,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 176414246,
+          "cpu": 126030294,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 183130730,
+          "cpu": 130783313,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 185027980,
+          "cpu": 132277034,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 197819342,
+          "cpu": 137739919,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 198847963,
+          "cpu": 138404014,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 34758804,
+          "cpu": 27432191,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 36316237,
+          "cpu": 28346796,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 47243501,
+          "cpu": 36243913,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 50735133,
+          "cpu": 38953904,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 103890919,
+          "cpu": 76837720,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 129187617,
+          "cpu": 95242419,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 139931628,
+          "cpu": 102559931,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 151799147,
+          "cpu": 108814103,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 154480088,
+          "cpu": 111115590,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 161860717,
+          "cpu": 115107676,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 165639789,
+          "cpu": 117375056,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 171955810,
+          "cpu": 120861539,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 178834779,
+          "cpu": 122512026,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 186457212,
+          "cpu": 126278791,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 189286501,
+          "cpu": 128074339,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 16,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 6011991,
+          "cpu": 3084075,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 8629113,
+          "cpu": 4238170,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 24951221,
+          "cpu": 18697647,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 26316823,
+          "cpu": 19462981,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 70394584,
+          "cpu": 47817969,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 137346307,
+          "cpu": 98505581,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 150023365,
+          "cpu": 106746894,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 207629331,
+          "cpu": 151485188,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 216758902,
+          "cpu": 159786749,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 278806523,
+          "cpu": 202681428,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 293513861,
+          "cpu": 211031738,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 358745737,
+          "cpu": 255246371,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 369708137,
+          "cpu": 264812839,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 435833409,
+          "cpu": 307096927,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 447863754,
+          "cpu": 314679457,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 5133212,
+          "cpu": 2680585,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 7047033,
+          "cpu": 3805347,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 27020322,
+          "cpu": 17873018,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 28061216,
+          "cpu": 18541653,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 60545401,
+          "cpu": 42361622,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 117375121,
+          "cpu": 86853156,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 126455540,
+          "cpu": 95265482,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 174869517,
+          "cpu": 137954754,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 186067690,
+          "cpu": 146030661,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 247532337,
+          "cpu": 190624938,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 259010165,
+          "cpu": 199277416,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 317969631,
+          "cpu": 240894252,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 324620531,
+          "cpu": 246196684,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 380946295,
+          "cpu": 286096856,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 392189833,
+          "cpu": 294843966,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 17,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 38294629,
+          "cpu": 26349005,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 39669619,
+          "cpu": 27291523,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 50206391,
+          "cpu": 35007616,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 54547206,
+          "cpu": 37749116,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 123283458,
+          "cpu": 77484600,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 152552551,
+          "cpu": 97904626,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 165846426,
+          "cpu": 105866329,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 179608611,
+          "cpu": 113924011,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 183026314,
+          "cpu": 116274090,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 190104586,
+          "cpu": 120463381,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 192130217,
+          "cpu": 121791382,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 198952659,
+          "cpu": 125689240,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 201180720,
+          "cpu": 127142244,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 208406439,
+          "cpu": 131610236,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 209839438,
+          "cpu": 132429042,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 31030077,
+          "cpu": 25785517,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 32811280,
+          "cpu": 26801451,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 42396516,
+          "cpu": 34078724,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 45578437,
+          "cpu": 36185833,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 104617081,
+          "cpu": 71881465,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 139485250,
+          "cpu": 93411998,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 151368018,
+          "cpu": 101121752,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 165750066,
+          "cpu": 108984450,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 170714972,
+          "cpu": 111966504,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 179679043,
+          "cpu": 117184605,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 182054300,
+          "cpu": 118972455,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 187459322,
+          "cpu": 123183824,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 188828492,
+          "cpu": 124302791,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 197596855,
+          "cpu": 131326755,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 199096930,
+          "cpu": 132443371,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 18,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 4779328,
+          "cpu": 2666023,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 7223555,
+          "cpu": 3981095,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 28085392,
+          "cpu": 17832108,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 29388447,
+          "cpu": 18607331,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 68897675,
+          "cpu": 44578643,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 132291391,
+          "cpu": 90643336,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 139659618,
+          "cpu": 97050478,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 186648731,
+          "cpu": 136925294,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 197080687,
+          "cpu": 145147850,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 243397369,
+          "cpu": 182910038,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 251640968,
+          "cpu": 188847308,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 302212534,
+          "cpu": 225968167,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 311155726,
+          "cpu": 234297066,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 353687746,
+          "cpu": 273388862,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 362494912,
+          "cpu": 281517822,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 5031201,
+          "cpu": 2616086,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 6556723,
+          "cpu": 3642360,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 23674204,
+          "cpu": 16149795,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 25175170,
+          "cpu": 16820465,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 64784837,
+          "cpu": 39932855,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 121381629,
+          "cpu": 86787035,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 130323148,
+          "cpu": 93327498,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 179908383,
+          "cpu": 128882099,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 187472487,
+          "cpu": 135549777,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 247733255,
+          "cpu": 174358186,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 258301496,
+          "cpu": 180301584,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 315421610,
+          "cpu": 218020328,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 326170380,
+          "cpu": 224017804,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 396468443,
+          "cpu": 264743300,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 411448322,
+          "cpu": 272602168,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 19,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 28650703,
+          "cpu": 27573744,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 30222051,
+          "cpu": 28375947,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 38879807,
+          "cpu": 36226056,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 42335933,
+          "cpu": 38993004,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 93060366,
+          "cpu": 74460486,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 120041766,
+          "cpu": 94312391,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 127257396,
+          "cpu": 99787373,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 139597983,
+          "cpu": 107522077,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 142997221,
+          "cpu": 109898309,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 150705846,
+          "cpu": 113949094,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 152980414,
+          "cpu": 115583599,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 158665803,
+          "cpu": 119512834,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 160431907,
+          "cpu": 120933539,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 170744438,
+          "cpu": 125831193,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 171926566,
+          "cpu": 126517921,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 37215584,
+          "cpu": 26182240,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 38540430,
+          "cpu": 27021154,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 47898300,
+          "cpu": 33787420,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 51366428,
+          "cpu": 36027491,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 99044735,
+          "cpu": 66031797,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 120682538,
+          "cpu": 81353403,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 130403560,
+          "cpu": 88073057,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 143414735,
+          "cpu": 96125605,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 147566706,
+          "cpu": 98615966,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 155228072,
+          "cpu": 102604844,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 157407742,
+          "cpu": 104269576,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 163720889,
+          "cpu": 108138838,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 166346055,
+          "cpu": 109589607,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 173928102,
+          "cpu": 114544160,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 175595601,
+          "cpu": 115388433,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 20,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 3488686,
+          "cpu": 2546104,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 4774820,
+          "cpu": 3533696,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 17608632,
+          "cpu": 15598523,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 18798304,
+          "cpu": 16325927,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 51808938,
+          "cpu": 40907643,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 115366983,
+          "cpu": 90620891,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 125097623,
+          "cpu": 99300469,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 185393557,
+          "cpu": 143271709,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 196626184,
+          "cpu": 152370923,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 250858991,
+          "cpu": 195673378,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 261598714,
+          "cpu": 204463915,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 330577731,
+          "cpu": 248135405,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 339303144,
+          "cpu": 256156447,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 398009165,
+          "cpu": 299299401,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 409153637,
+          "cpu": 307554722,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "quickjs",
+      "samples": {
+        "start": {
+          "ns": 3948770,
+          "cpu": 2675347,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 5802077,
+          "cpu": 3758528,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 27741576,
+          "cpu": 17023696,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 28738587,
+          "cpu": 17653488,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 76812367,
+          "cpu": 44861634,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 161332617,
+          "cpu": 96968632,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 177840444,
+          "cpu": 105978401,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 272069472,
+          "cpu": 151622498,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 288060068,
+          "cpu": 160514525,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 343472048,
+          "cpu": 203927270,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 354704635,
+          "cpu": 212332690,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 405873873,
+          "cpu": 253266782,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 415197869,
+          "cpu": 261832163,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 463237234,
+          "cpu": 305255932,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 474649389,
+          "cpu": 314139063,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    },
+    {
+      "round": 21,
+      "size": 1024,
+      "edit": "rotate",
+      "engine": "v8",
+      "samples": {
+        "start": {
+          "ns": 25250352,
+          "cpu": 23857450,
+          "calls": 0,
+          "writes": 0
+        },
+        "react": {
+          "ns": 26344645,
+          "cpu": 24606698,
+          "calls": 0,
+          "writes": 0
+        },
+        "react-dom": {
+          "ns": 34553629,
+          "cpu": 32048243,
+          "calls": 1,
+          "writes": 0
+        },
+        "setup": {
+          "ns": 37830468,
+          "cpu": 34657746,
+          "calls": 4,
+          "writes": 1
+        },
+        "mount": {
+          "ns": 87143032,
+          "cpu": 69964171,
+          "calls": 78,
+          "writes": 2
+        },
+        "front1": {
+          "ns": 111337723,
+          "cpu": 89644546,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back1": {
+          "ns": 117305722,
+          "cpu": 94662928,
+          "calls": 3,
+          "writes": 1
+        },
+        "front2": {
+          "ns": 130061287,
+          "cpu": 102932598,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back2": {
+          "ns": 132835433,
+          "cpu": 105268389,
+          "calls": 3,
+          "writes": 1
+        },
+        "front3": {
+          "ns": 139000812,
+          "cpu": 109170319,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back3": {
+          "ns": 141139846,
+          "cpu": 110640315,
+          "calls": 3,
+          "writes": 1
+        },
+        "front4": {
+          "ns": 146475458,
+          "cpu": 114287544,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back4": {
+          "ns": 148372207,
+          "cpu": 115757433,
+          "calls": 3,
+          "writes": 1
+        },
+        "front5": {
+          "ns": 155376100,
+          "cpu": 120765127,
+          "calls": 34,
+          "writes": 1023
+        },
+        "back5": {
+          "ns": 156378761,
+          "cpu": 121414103,
+          "calls": 3,
+          "writes": 1
+        }
+      }
+    }
+  ],
+  "cycles": 5,
+  "v8": "14.6.202.34-node.40",
+  "cumulative": true
+}

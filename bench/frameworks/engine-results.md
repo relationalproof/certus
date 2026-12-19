@@ -133,3 +133,27 @@ Each cell shows median / nearest-rank p95 across 21 rounds. Ratios divide the Qu
 | 1024 | Mount | 7.188 / 7.223 | 61.320 / 61.605 | 0.12× | 0 / 0 / 21 |
 | 1024 | Removal | 8.703 / 8.734 | 66.383 / 67.297 | 0.13× | 0 / 0 / 21 |
 | 1024 | After five rotations and returns | 8.887 / 8.969 | 70.324 / 70.887 | 0.13× | 0 / 0 / 21 |
+
+The separate uninterrupted run measures cumulative times directly. Validation takes place only after the final return.
+
+## Uninterrupted cumulative elapsed time at 1,024 rows (ms)
+
+| Cycle | Phase | QuickJS | Node V8 | Ratio | V8 faster / tied / slower |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | Through mount | 61.364 / 76.812 | 97.172 / 122.148 | 0.63× | 1 / 0 / 20 |
+| 1 | Through return | 130.462 / 177.840 | 130.404 / 153.383 | 1.00× | 11 / 0 / 10 |
+| 2 | Through return | 195.623 / 288.060 | 146.543 / 170.715 | 1.33× | 21 / 0 / 0 |
+| 3 | Through return | 259.010 / 354.705 | 156.487 / 184.058 | 1.66× | 21 / 0 / 0 |
+| 4 | Through return | 324.621 / 415.198 | 163.932 / 197.625 | 1.98× | 21 / 0 / 0 |
+| 5 | Through return | 392.190 / 474.649 | 174.573 / 209.839 | 2.25× | 21 / 0 / 0 |
+
+## Uninterrupted cumulative worker CPU time at 1,024 rows (ms)
+
+| Cycle | Phase | QuickJS | Node V8 | Ratio | V8 faster / tied / slower |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | Through mount | 43.670 / 47.818 | 74.112 / 78.225 | 0.59× | 0 / 0 / 21 |
+| 1 | Through return | 102.172 / 106.747 | 102.448 / 108.546 | 1.00× | 10 / 0 / 11 |
+| 2 | Through return | 154.548 / 160.515 | 112.690 / 120.604 | 1.37× | 21 / 0 / 0 |
+| 3 | Through return | 205.541 / 215.183 | 119.227 / 128.454 | 1.72× | 21 / 0 / 0 |
+| 4 | Through return | 256.156 / 269.747 | 124.472 / 136.221 | 2.06× | 21 / 0 / 0 |
+| 5 | Through return | 307.879 / 323.729 | 131.973 / 144.241 | 2.33× | 21 / 0 / 0 |
