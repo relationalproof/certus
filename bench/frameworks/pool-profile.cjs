@@ -30,11 +30,11 @@ function scheduler() {
   return [BigInt(cpu), BigInt(wait)];
 }
 
-async function trial(input, {width, mode}, duration, count) {
+async function trial(input, {width, mode}, duration, count, startClient) {
   assert.ok(['profile', 'control'].includes(mode));
   const profiles = Array.from({length: width}, () => []);
   const lanes = profiles.map((rows, i) => slot('pool', i,
-    mode === 'profile' ? row => rows.push(row) : undefined));
+    mode === 'profile' ? row => rows.push(row) : undefined, startClient));
   try {
     await all(lanes.map(async lane => assert.equal(await lane.run(input), null, 'warm-up failed')));
     for (const rows of profiles) rows.length = 0;
