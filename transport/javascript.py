@@ -68,6 +68,38 @@ class Bridge:
         if not isinstance(request, list) or not request or not isinstance(request[0], str):
             raise client.CertusError("invalid DOM operation")
         op, *args = request
+        if op == "build" and len(args) == 1:
+            return self.build(args[0])
+        return self.dispatch(op, args)
+
+    def build(self, commands):
+        """Resolve local references to new nodes inside one bounded construction batch."""
+        if not isinstance(commands, list) or not 1 <= len(commands) <= 8:
+            raise client.CertusError("invalid DOM batch")
+        created = []
+        attached = set()
+        for command in commands:
+            if not isinstance(command, list) or not command:
+                raise client.CertusError("invalid construction step")
+            op, *args = command
+            if op in ("create", "create-text") and len(args) == 1:
+                if not isinstance(args[0], str) or len(args[0]) > 4096:
+                    raise client.CertusError("invalid construction value")
+                created.append(self.dispatch(op, args))
+            elif op == "append" and len(args) == 2:
+                parent, child = args
+                if (type(parent) is not int or type(child) is not int or
+                        not -len(created) <= child < 0 or child in attached or parent < -len(created)):
+                    raise client.CertusError("invalid construction reference")
+                if parent < 0:
+                    parent = created[-parent - 1]
+                self.dispatch("append", [parent, created[-child - 1]])
+                attached.add(child)
+            else:
+                raise client.CertusError("invalid construction step")
+        return created
+
+    def dispatch(self, op, args):
         if op in ("resolve-url", "fetch") and self.resources and len(args) == 1:
             try:
                 if op == "resolve-url":
