@@ -270,6 +270,13 @@ class HTML(unittest.TestCase):
                                           (3, 0, b"deny"), (0, 0, b"deny"), (6, 0, b"deny")]:
             self.assertEqual(run(page, "guard", str(target), str(changed)).strip(), expected)
 
+    def test_checked_reorder_benchmark(self):
+        for size in [2, 32, 33, 34, 64, 128, 256, 512, 1024]:
+            self.assertGreater(int(run(b"", "bench-reorder", str(size))), 0)
+        for args in [[], ["0"], ["1"], ["1025"], ["2", "extra"]]:
+            result = subprocess.run([BINARY, "bench-reorder", *args], timeout=5)
+            self.assertEqual(result.returncode, 2)
+
     def test_checked_append_benchmark(self):
         for size in [1, 64, 128, 256, 512, 1024]:
             self.assertGreater(int(run(b"", "bench-append", str(size))), 0)

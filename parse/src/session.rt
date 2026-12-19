@@ -89,20 +89,16 @@ pub fn run(mut budget: u64) -> u8 {
             "append-many" => {
                 if !staging { return 2; }
                 let Some(to) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                let mut group = [0usize; 32];
                 let mut count = 0usize;
                 for item in fields.by_ref() {
-                    if count >= 32 { return 2; }
-                    count += 1;
-                    if status != "ok" { continue; }
+                    if count >= group.len() { return 2; }
                     let Ok(from) = item.parse::<usize>() else { return 2; };
-                    let Some(target) = dom::resolve(&handles, to) else { status = "detached-element"; continue; };
-                    let Some(child) = dom::resolve(&handles, from) else { status = "detached-element"; continue; };
-                    if let Some(next) = dom::relocate(&bytes, &mut nodes, &mut handles, visible, target, child, false, 0, false) {
-                        if target <= visible || child <= visible { writes = writes.saturating_add(1); }
-                        visible = next;
-                    } else { status = "invalid-tree-edit"; }
+                    group[count] = from;
+                    count += 1;
                 }
-                if count == 0 { return 2; }
+                if count == 0 || count > group.len() { return 2; }
+                status = dom::append_many(&bytes, &mut nodes, &mut handles, &mut visible, &mut writes, to, &group[..count]);
             }
             // The bridge expands up to eight records, each representing at
             // most four elements with a text child and optional attachment.

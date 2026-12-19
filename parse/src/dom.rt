@@ -279,3 +279,18 @@ pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
     *ids = kept;
     Some(connected)
 }
+
+// Both the session and the native benchmark use the same ordered edits.
+pub fn append_many(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
+    visible: &mut usize, writes: &mut usize, to: usize, group: &[usize]) -> &'static str {
+    for &from in group {
+        let Some(target) = resolve(ids, to) else { return "detached-element"; };
+        let Some(child) = resolve(ids, from) else { return "detached-element"; };
+        let Some(next) = relocate(s, nodes, ids, *visible, target, child, false, 0, false) else {
+            return "invalid-tree-edit";
+        };
+        if target <= *visible || child <= *visible { *writes = writes.saturating_add(1); }
+        *visible = next;
+    }
+    "ok"
+}
