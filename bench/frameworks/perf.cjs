@@ -22,7 +22,7 @@ async function certusPage(html, binary) {
   return pythonPage(html, 'worker.py', binary ? [binary] : []);
 }
 
-async function pythonPage(html, adapter, args) {
+function pythonClient(adapter, args) {
   const proc = spawn('python3', [path.join(__dirname, adapter), ...args], {stdio: ['pipe', 'pipe', 'inherit']});
   const exit = once(proc, 'exit');
   const lines = createInterface({input: proc.stdout})[Symbol.asyncIterator]();
@@ -38,6 +38,11 @@ async function pythonPage(html, adapter, args) {
     proc.stdin.end();
     assert.deepEqual(await exit, [0, null]);
   }
+  return {request, close};
+}
+
+async function pythonPage(html, adapter, args) {
+  const {request, close} = pythonClient(adapter, args);
   try {
     await request({action: 'load', html});
     return {evaluate: source => request({action: 'evaluate', source}), close};
@@ -219,5 +224,5 @@ async function main() {
   console.log('Wrote', out);
 }
 
-module.exports = {browserPage, certusPage, pythonPage, metadata, timed, memory, measureList, order, sizes, iterations, frameworks, engines};
+module.exports = {browserPage, certusPage, pythonPage, pythonClient, metadata, timed, memory, measureList, order, sizes, iterations, frameworks, engines};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
