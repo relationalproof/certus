@@ -71,6 +71,22 @@ Each pair shows before / after, regardless of which ran first. Load is the start
 | 32 | 3 | before | 38.36 / 41.52 | 106.43 / 121.94 | 463.21 / 354.91 | 601.68 / 456.45 |
 | 32 | 4 | after | 38.99 / 39.18 | 117.85 / 143.72 | 430.24 / 293.71 | 487.59 / 330.43 |
 
+## Follow-up at 16 workers
+
+The [eight new pairs](edits-repeat.json) are separate from the first four. Values show before / after. The final row pools jobs and elapsed seconds for throughput and individual durations for percentiles.
+
+| Round | First | Load | Jobs | Jobs/s | p95 (ms) | p99 (ms) |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | after | 76.28 / 72.30 | 128 / 106 | 23.10 / 18.36 | 960.35 / 1306.28 | 1032.63 / 1449.31 |
+| 2 | before | 82.85 / 84.78 | 173 / 144 | 33.26 / 26.77 | 841.23 / 1181.68 | 1236.26 / 1272.88 |
+| 3 | after | 88.95 / 88.16 | 255 / 213 | 47.33 / 41.11 | 524.53 / 724.19 | 690.03 / 817.53 |
+| 4 | before | 86.13 / 83.24 | 376 / 275 | 73.44 / 53.31 | 302.33 / 435.53 | 364.29 / 486.41 |
+| 5 | after | 86.62 / 84.50 | 199 / 316 | 37.52 / 56.92 | 604.49 / 630.30 | 667.04 / 814.38 |
+| 6 | before | 89.09 / 90.52 | 173 / 125 | 32.24 / 22.90 | 676.83 / 964.17 | 729.84 / 1122.40 |
+| 7 | after | 103.94 / 93.92 | 154 / 166 | 27.54 / 31.33 | 903.44 / 719.25 | 1005.01 / 944.59 |
+| 8 | before | 105.30 / 107.78 | 180 / 214 | 33.38 / 39.73 | 674.77 / 561.50 | 1006.25 / 749.90 |
+| All | — | — | 1638 / 1559 | 38.18 / 36.10 | 758.48 / 897.03 | 973.04 / 1233.87 |
+
 ## Single-CPU pairs
 
 Median CPU milliseconds in 40 alternating [job pairs](edits-cpu.json). The paired column takes the median of after minus before. The total adds both costs within each job before taking medians.

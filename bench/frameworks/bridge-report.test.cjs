@@ -49,7 +49,7 @@ test('the edit comparison derives counts from equivalent operation streams', () 
   const edits = require('./edits.json');
   assert.deepEqual(counts(edits, 'before'), [240, 112, 5, 357]);
   assert.deepEqual(counts(edits, 'after'), [167, 112, 5, 284]);
-  assert.equal(report(edits, require('./edits-cpu.json')),
+  assert.equal(report(edits, require('./edits-cpu.json'), require('./edits-repeat.json')),
     fs.readFileSync(__dirname + '/edits-results.md', 'utf8'));
 });
 
@@ -68,5 +68,21 @@ test('the edit comparison rejects reordered handles and divergent transaction ef
     const row = copy.turns.after.find(t => t.requests.some(r => r[0] === 'edit-many'));
     change(row, row.requests.find(r => r[0] === 'edit-many'));
     assert.throws(() => validate(copy), assert.AssertionError);
+  }
+});
+
+test('the repeat keeps the workers, traces, CPU set and measured binaries fixed', () => {
+  const baseline = require('./edits.json');
+  for (const change of [
+    d => d.trials[0].width = 4,
+    d => d.trials.pop(),
+    d => d.trials.reverse(),
+    d => d.affinity = '1',
+    d => d.turns.before[0].writes++,
+    d => d.runtime['bazel-bin/parse/certus_html'] = '0'.repeat(64),
+  ]) {
+    const copy = structuredClone(require('./edits-repeat.json'));
+    change(copy);
+    assert.throws(() => validate(copy, baseline), assert.AssertionError);
   }
 });

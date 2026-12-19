@@ -116,7 +116,7 @@ The [pool profile](bench/POOL-PROFILE.md) measured 565 synchronous bridge calls 
 
 With [cached selectors and batched text reads](bench/BRIDGE.md), the same inbox job made **357 bridge requests**, down from 565. Application work saved 28 requests and state checks saved 180. The Python adapter and its children used less CPU in 38 of 40 paired runs on one logical processor.
 
-With [batched sibling edits](bench/EDITS.md), React sent **80 list edits in seven requests**. Application traffic fell from 240 to 167 requests per inbox job. The expanded operation order, write counts, and snapshot epochs matched across all 29 JavaScript evaluations.
+With [batched sibling edits](bench/EDITS.md), React sent **80 list edits in seven requests**. Application traffic fell from 240 to 167 requests per inbox job. The expanded operation order, write counts, and snapshot epochs matched across all 29 JavaScript evaluations. Throughput rose at 4 and 32 workers but fell at 16 workers in both the initial run and a follow-up.
 
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 

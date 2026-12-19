@@ -42,6 +42,20 @@ At 4 and 32 workers, throughput improved in all four pairs. At 16 workers it fel
 
 A separate [CPU experiment](BRIDGE.md#cpu-cost-on-one-logical-processor) pinned both workers and the driver to logical CPU 14. The versions alternated order in 40 sequential pairs after one warm-up pair. Total median Python and child process CPU fell from 50.15 to 46.55 ms. The median paired saving was 2.38 ms. Total CPU fell in 29 pairs and Python CPU fell in 38. These measurements exclude Node.js and time spent waiting for I/O or scheduling.
 
+## Follow-up at 16 workers
+
+The [repeat](https://github.com/relationalproof/certus/commit/d8b13c7) ran eight more adjacent pairs at 16 workers on the same logical CPUs after the other local tests finished. The versions alternated which ran first. The host was busier, with starting load averages of 72.30–107.78. The [follow-up table](frameworks/edits-results.md#follow-up-at-16-workers) keeps these samples separate from the initial run.
+
+| 16 workers | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Jobs/s | 38.18 | 36.10 | −5.5% |
+| p95 (ms) | 758.48 | 897.03 | +18.3% |
+| p99 (ms) | 973.04 | 1,233.87 | +26.8% |
+
+**The slowdown at 16 workers recurred.** Five of the eight pairs had lower throughput and six had higher p99. The Node.js main thread spent 44.35% of elapsed time runnable and waiting for CPU before batching and 45.30% afterward. These run-level scheduler measurements cannot explain the tail of individual jobs. Profiling worker scheduling and the time inside each batched host command at this width would help narrow down the cause.
+
+Across the original runs and the follow-up, 15,336 timed jobs passed 184,032 inbox checks and their isolation probes. The [batch CLI](../transport/BATCH.md) keeps its four-worker default. These results describe an offline workload on a shared host and do not establish a general speedup.
+
 ## Reproduction
 
 Follow the [build instructions](../README.md#quick-start) and use a checkout containing the [previous bootstrap](https://github.com/relationalproof/certus/commit/5be8cbf). The [measured revision](https://github.com/relationalproof/certus/commit/6ddb70f) used an AMD Ryzen AI Max+ 395 on Linux 7.2.15, Python 3.14.10, Node.js 26.13.1, and React 18.3.1. Choose CPU IDs available on your system.
@@ -55,7 +69,8 @@ python3 -m unittest discover -s tests -p 'test_dom*.py'
 node --test bench/frameworks/bridge*.test.cjs
 taskset -c 0-15 node bench/frameworks/bridge.cjs .work/edits-original.js --edits
 taskset -c 14 node bench/frameworks/bridge-cpu.cjs .work/edits-original.js --edits
-node bench/frameworks/bridge-report.cjs .work/edits.json .work/edits-cpu.json > .work/edits-results.md
+taskset -c 0-15 node bench/frameworks/bridge.cjs .work/edits-original.js --repeat-16
+node bench/frameworks/bridge-report.cjs .work/edits.json .work/edits-cpu.json .work/edits-repeat.json > .work/edits-results.md
 ```
 
-Append `--smoke` to the load command for a short four-worker pair. The report requires all 24 timed runs and 40 CPU pairs. To regenerate the published tables, use `bench/frameworks/edits.json` and `bench/frameworks/edits-cpu.json` as inputs.
+Append `--smoke` to the load command for a short four-worker pair. To regenerate the published tables with the original 24 runs, 40 CPU pairs, and 16 follow-up runs, use `bench/frameworks/edits.json`, `bench/frameworks/edits-cpu.json`, and `bench/frameworks/edits-repeat.json` as inputs in that order.

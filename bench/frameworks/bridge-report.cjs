@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {order, expand} = require('./bridge.cjs');
+const {order, expand, repeatRounds, repeatOrder} = require('./bridge.cjs');
 const {plan} = require('./spa.cjs');
 const {digest} = require('./spa-bench.cjs');
 const {tickets} = require('./concurrency.cjs');
@@ -48,11 +48,23 @@ function validateEdits(data, input) {
     'the order, arguments, or per-turn effects changed');
 }
 
-function validate(data) {
+function validate(data, baseline) {
+  const expectedRounds = baseline ? repeatRounds : rounds;
+  const runOrder = baseline ? repeatOrder : order;
+  if (baseline) {
+    assert.ok(data.turns && baseline.turns);
+    for (const key of ['before', 'turns', 'affinity', 'cpu', 'linux', 'bundles', 'node', 'python']) {
+      assert.deepEqual(data[key], baseline[key]);
+    }
+    for (const [file, digest] of Object.entries(baseline.runtime)) {
+      // Only the scheduling entry point changed for the follow-up.
+      if (file !== 'bench/frameworks/bridge.cjs') assert.equal(data.runtime[file], digest);
+    }
+  }
   const input = plan(tickets);
   assert.equal(data.tickets, tickets);
   assert.equal(data.fixture, digest(input));
-  assert.deepEqual([data.rounds, data.warmups, data.minimum, data.targetNs], [rounds, 1, minimum, targetNs]);
+  assert.deepEqual([data.rounds, data.warmups, data.minimum, data.targetNs], [expectedRounds, 1, minimum, targetNs]);
   hash(data.before);
   for (const file of ['js/dom.js', 'transport/javascript.py', 'transport/session.py',
     'bazel-bin/parse/certus_html', 'bazel-bin/js/certus_js', 'bench/frameworks/pool_worker.py',
@@ -82,7 +94,7 @@ function validate(data) {
     }
   }
   let index = 0;
-  for (let round = 0; round < rounds; round++) for (const {width, version} of order(round)) {
+  for (let round = 0; round < expectedRounds; round++) for (const {width, version} of runOrder(round)) {
     const t = data.trials[index++];
     assert.ok(t);
     assert.deepEqual([t.round, t.width, t.version], [round, width, version]);
@@ -128,7 +140,7 @@ function validateCpu(data, cpu) {
   }
 }
 
-function report(data, cpu) {
+function report(data, cpu, repeat) {
   const ops = validate(data);
   const name = data.turns ? 'edits' : 'bridge';
   const lines = [data.turns ? '# Sibling edit comparison' : '# DOM read comparison', '',
@@ -177,6 +189,24 @@ function report(data, cpu) {
     const compare = f => values.map(f).join(' / ');
     row([width, r + 1, first, pair.map(t => t.load.toFixed(2)).join(' / '),
       compare(s => s.rate.toFixed(2)), compare(s => ms(s.latency[1])), compare(s => ms(s.latency[2]))]);
+  }
+  if (repeat) {
+    validate(repeat, data);
+    lines.push('', '## Follow-up at 16 workers', '',
+      'The [eight new pairs](edits-repeat.json) are separate from the first four. Values show before / after. The final row pools jobs and elapsed seconds for throughput and individual durations for percentiles.', '',
+      '| Round | First | Load | Jobs | Jobs/s | p95 (ms) | p99 (ms) |',
+      '| ---: | --- | ---: | ---: | ---: | ---: | ---: |');
+    for (let r = 0; r <= repeatRounds; r++) {
+      const all = r === repeatRounds;
+      const trials = repeat.trials.filter(t => all || t.round === r);
+      const sides = versions.map(v => trials.filter(t => t.version === v));
+      const values = sides.map(summarize);
+      const compare = f => values.map(f).join(' / ');
+      row([all ? 'All' : r + 1, all ? '—' : trials[0].version,
+        all ? '—' : sides.map(s => s[0].load.toFixed(2)).join(' / '),
+        compare(s => s.attempts), compare(s => s.rate.toFixed(2)),
+        compare(s => ms(s.latency[1])), compare(s => ms(s.latency[2]))]);
+    }
   }
   validateCpu(data, cpu);
   lines.push('', '## Single-CPU pairs', '',
