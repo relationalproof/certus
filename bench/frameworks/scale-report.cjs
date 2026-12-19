@@ -8,7 +8,7 @@ const operations = ['mount', 'insert', 'remove'];
 const names = {preact: 'Preact', vue: 'Vue', react: 'React',
   before: 'Certus before', after: 'Certus after', chromium: 'Chromium'};
 
-function validate(arena, data, calls) {
+function validatePairs(arena, data) {
   for (const rounds of [arena.rounds, data.rounds]) assert.ok(Number.isInteger(rounds) && rounds > 0);
   assert.equal(arena.sha256.before, data.before);
   assert.equal(arena.sha256.after, data.runtime['bazel-bin/parse/certus_html']);
@@ -23,12 +23,6 @@ function validate(arena, data, calls) {
       duration(pair.before);
       duration(pair.after);
     });
-  }
-  assert.deepEqual(calls.map(c => [c.framework, c.size]), frameworks.flatMap(f => sizes.map(s => [f, s])));
-  for (const c of calls) {
-    assert.equal(c.operation, 'mount');
-    assert.equal(c.attempts, Object.values(c.calls).reduce((a, b) => a + b));
-    assert.ok(c.blocked ? c.attempts === 129 : c.attempts > 0 && c.attempts <= 128);
   }
   let index = 0;
   for (let round = 1; round <= data.rounds; round++) {
@@ -47,6 +41,17 @@ function validate(arena, data, calls) {
     }
   }
   assert.equal(data.trials.length, index);
+}
+
+function validate(arena, data, calls) {
+  validatePairs(arena, data);
+  assert.ok(!arena.operation || arena.operation === 'append');
+  assert.deepEqual(calls.map(c => [c.framework, c.size]), frameworks.flatMap(f => sizes.map(s => [f, s])));
+  for (const c of calls) {
+    assert.equal(c.operation, 'mount');
+    assert.equal(c.attempts, Object.values(c.calls).reduce((a, b) => a + b));
+    assert.ok(c.blocked ? c.attempts === 129 : c.attempts > 0 && c.attempts <= 128);
+  }
 }
 
 function report(arena, data, calls) {
@@ -105,7 +110,7 @@ function report(arena, data, calls) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = {report, validate};
+module.exports = {report, validate, validatePairs};
 if (require.main === module) {
   const inputs = process.argv.slice(2).map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
   process.stdout.write(report(...inputs));
