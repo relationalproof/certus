@@ -24,3 +24,47 @@ test('a warm worker rejects stale calls after switching owners', async () => {
     await close();
   }
 });
+
+const {slot, modes, sustain, trial} = require('./pool.cjs');
+const {plan} = require('./spa.cjs');
+
+test('failed jobs retire their worker and the next job starts with a clean document', async () => {
+  const input = plan(240);
+  for (const mode of modes) {
+    const lane = slot(mode, 0);
+    try {
+      const broken = structuredClone(input);
+      broken.steps[1].source = "throw Error('failed work')";
+      assert.deepEqual(await lane.run(broken), {stage: 'search', cause: 'runtime'});
+      assert.equal(await lane.run(input), null);
+      assert.equal(await lane.run(input), null);
+    } finally {
+      await lane.close();
+    }
+  }
+});
+
+test('all modes account for a full process tree per active job before and after timing', async () => {
+  for (const mode of modes) {
+    const sample = await trial(plan(240), {mode, width: 2}, 1, 4);
+    assert.equal(sample.prepare === 0, mode === 'fresh');
+    assert.ok(sample.before > 0 && sample.after > 0);
+    assert.equal(sample.samples.length, 2);
+    assert.equal(sample.samples.flatMap(s => s.durations).length, 4);
+    assert.deepEqual(sample.samples.flatMap(s => s.failures), []);
+  }
+});
+
+test('a fast lane accepts more jobs while a slow lane is still running', async () => {
+  let unblock;
+  const blocked = new Promise(resolve => { unblock = resolve; });
+  let fast = 0;
+  const a = {run: () => blocked};
+  const b = {run: async () => {
+    if (++fast === 5) unblock(null);
+    return fast === 2 ? {stage: 'open', cause: 'timeout'} : null;
+  }};
+  const {samples} = await sustain([a, b], {}, 1, 6);
+  assert.deepEqual(samples.map(s => s.durations.length), [1, 5]);
+  assert.deepEqual(samples[1].failures, [{job: 1, stage: 'open', cause: 'timeout'}]);
+});
