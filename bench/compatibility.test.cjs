@@ -73,6 +73,15 @@ test('recover malformed documents like inert Chromium', async t => {
   const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
   const prefix = '<html><head></head><body>';
   const cases = {
+    'repeated html': '<html><html class="app"><head></head><body>Content',
+    'bare break end tags': prefix + '<p>One</br></br>Two</p>',
+    'legacy entities': prefix + '<p>&copy 2026 &notin &notin;</p><a href="/?a&copy=1">ok</a>',
+    'early metadata': '<html><meta/><head><title>Page</title></head><body>Ok',
+    'body inside head': '<html><head><meta><body>Content',
+    'embedded document': prefix + '<section><html><head></head><body>Inside</body></html><p>After',
+    'early svg': '<html><head><svg></svg></head><body id="main">Page',
+    'nested link in a card': prefix +
+      '<a href="/one"><div><img></div><div><h2><a href="/two">More</a></h2></div></a>',
     'form with open descendants': prefix +
       '<form><div><section><input></form><p>Inside</p></section></div><button>Next</button>',
     'implied body': '<html><head><noscript><img alt="logo"></noscript>',
