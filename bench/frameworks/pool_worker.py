@@ -62,8 +62,7 @@ class Slot:
         raise ValueError("unsupported offline command")
 
 
-def main(mode):
-    slot = Slot(mode)
+def serve(slot):
     try:
         for line in sys.stdin.buffer:
             try:
@@ -77,4 +76,4 @@ def main(mode):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    serve(Slot(sys.argv[1]))

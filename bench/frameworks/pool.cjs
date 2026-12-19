@@ -6,7 +6,8 @@ const {replay} = require('./spa.cjs');
 const modes = ['fresh', 'pool', 'reuse'];
 const clock = process.hrtime.bigint;
 
-function slot(mode, index) {
+function slot(mode, index, onProfile) {
+  if (onProfile) assert.equal(mode, 'pool');
   assert.ok(modes.includes(mode));
   let client, serial = 0, busy = false;
   async function close() {
@@ -16,7 +17,7 @@ function slot(mode, index) {
   }
   async function prepare() {
     if (!client) {
-      client = pythonClient('pool_worker.py', [mode]);
+      client = onProfile ? pythonClient('pool_profile.py', []) : pythonClient('pool_worker.py', [mode]);
       assert.equal(await client.request({action: 'ready'}), true);
     }
   }
@@ -54,7 +55,9 @@ function slot(mode, index) {
         await hold();
       }
       stage = 'finish';
-      assert.equal(await send('finish'), true);
+      const result = await send('finish');
+      if (onProfile) onProfile(result);
+      else assert.equal(result, true);
       if (mode === 'fresh') await close();
       return null;
     } catch (error) {
