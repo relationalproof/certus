@@ -123,6 +123,43 @@ class Events(unittest.TestCase):
             self.js("b.textContent='lost'")
         self.assertEqual(self.js("document.querySelector('a').textContent"), "Link")
 
+    def test_capture_target_and_bubble_order(self):
+        self.js("""const parent = document.querySelector('p'), child = document.querySelector('b');
+            const order = [], log = label => e => order.push(label + e.eventPhase);
+            window.addEventListener('check', log('w'), true);
+            document.addEventListener('check', log('d'), {capture:true, once:true});
+            parent.addEventListener('check', log('p'), true);
+            child.addEventListener('check', log('t'));
+            child.addEventListener('check', log('c'), true);
+            parent.addEventListener('check', log('b'));
+            const event = new Event('check', {bubbles:true}); child.dispatchEvent(event)""")
+        self.assertEqual(self.js("[order, event.eventPhase, event.currentTarget]"),
+                         [["w1", "d1", "p1", "c2", "t2", "b3"], 0, None])
+        self.assertEqual(self.js("order.length=0; child.dispatchEvent(new Event('check')); order"),
+                         ["w1", "p1", "c2", "t2"])
+
+    def test_remove_capture_only_and_stop_before_target(self):
+        self.js("""const parent = document.querySelector('p'), child = document.querySelector('b');
+            const seen = [], fn = e => seen.push(e.eventPhase);
+            for (const c of [true, true, false]) parent.addEventListener('click', fn, c);
+            child.addEventListener('click', fn);
+            child.click()""")
+        self.assertEqual(self.js("seen"), [1, 2, 3])
+        self.assertEqual(self.js("""seen.length=0; parent.removeEventListener('click',fn,{capture:true});
+            child.click(); seen"""), [2, 3])
+        self.assertEqual(self.js("""seen.length=0;
+            parent.addEventListener('click', e=>e.stopPropagation(), true);
+            parent.addEventListener('click', fn, true); child.click(); seen"""), [1])
+
+    def test_capture_can_cancel_authorized_navigation(self):
+        self.js("document.addEventListener('click', e=>e.preventDefault(), true)")
+        self.op(SNAP)
+        with patch.object(client, "download", side_effect=AssertionError("canceled navigation")):
+            result = self.op(click(self.op(query())))
+        self.assertTrue(result["defaultPrevented"])
+        self.assertFalse(result["navigated"])
+        self.assertEqual(result["budget"], 31)
+
     def test_custom_event_and_stop(self):
         self.js("""let seen = 0; const el = document.querySelector('p');
             el.addEventListener('hello', e => {seen=e.detail; e.stopImmediatePropagation()});

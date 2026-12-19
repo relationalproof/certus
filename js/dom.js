@@ -15,10 +15,11 @@
       this.type = String(type);
       this.bubbles = Boolean(options.bubbles);
       this.cancelable = Boolean(options.cancelable);
-      state.set(this, {target: null, current: null, canceled: false});
+      state.set(this, {target: null, current: null, phase: 0, canceled: false});
     }
     get target() { return state.get(this).target; }
     get currentTarget() { return state.get(this).current; }
+    get eventPhase() { return state.get(this).phase; }
     get defaultPrevented() { return state.get(this).canceled; }
     preventDefault() { if (this.cancelable) state.get(this).canceled = true; }
     stopPropagation() { state.get(this).stop = true; }
@@ -27,6 +28,10 @@
       state.get(this).immediate = true;
     }
   }
+  for (const [name, value] of Object.entries({NONE: 0, CAPTURING_PHASE: 1, AT_TARGET: 2, BUBBLING_PHASE: 3})) {
+    Object.defineProperty(Event, name, {value});
+    Object.defineProperty(Event.prototype, name, {value});
+  }
   class CustomEvent extends Event {
     constructor(type, options = {}) {
       super(type, options);
@@ -34,20 +39,34 @@
     }
   }
 
+  const capture = options => options === true || Boolean(options?.capture);
+  function invoke(target, event, data, capturing) {
+    data.current = target;
+    data.phase = target === data.target ? 2 : capturing ? 1 : 3;
+    const entries = listeners.get(target)?.get(event.type)?.[Number(capturing)];
+    if (!entries) return;
+    // Snapshot the current phase. Removed callbacks stay removed during dispatch.
+    for (const [fn, entry] of [...entries]) {
+      if (entries.get(fn) !== entry) continue;
+      if (entry.once) entries.delete(fn);
+      fn.call(target, event);
+      if (data.immediate) break;
+    }
+  }
+
   class EventTarget {
     addEventListener(type, fn, options = {}) {
       if (fn == null) return;
       if (typeof fn !== "function") throw new TypeError("expected a listener function");
-      if (options === true || options?.capture) throw new TypeError("capture unsupported");
       if (!listeners.has(this)) listeners.set(this, new Map());
       const list = listeners.get(this);
       const name = String(type);
-      if (!list.has(name)) list.set(name, new Map());
-      const entries = list.get(name);
+      if (!list.has(name)) list.set(name, [new Map(), new Map()]);
+      const entries = list.get(name)[Number(capture(options))];
       if (!entries.has(fn)) entries.set(fn, {once: Boolean(options?.once)});
     }
-    removeEventListener(type, fn) {
-      listeners.get(this)?.get(String(type))?.delete(fn);
+    removeEventListener(type, fn, options = {}) {
+      listeners.get(this)?.get(String(type))?.[Number(capture(options))].delete(fn);
     }
     dispatchEvent(event) {
       const data = state.get(event);
@@ -56,27 +75,21 @@
       data.stop = data.immediate = false;
       const path = [this];
       let id = handles.get(this);
-      if (event.bubbles && id) {
+      if (id) {
         while ((id = call("parent", id))) path.push(element(id));
         path.push(document);
       }
-      if (event.bubbles && path.at(-1) === document) path.push(globalThis);
+      if (path.at(-1) === document) path.push(globalThis);
       try {
-        for (const target of path) {
-          data.current = target;
-          const entries = listeners.get(target)?.get(event.type);
-          if (entries) {
-            for (const [fn, entry] of [...entries]) {
-              if (entries.get(fn) !== entry) continue;
-              if (entry.once) entries.delete(fn);
-              fn.call(target, event);
-              if (data.immediate) break;
-            }
-          }
-          if (data.stop) break;
+        for (let i = path.length - 1; i >= 0 && !data.stop; i--) {
+          invoke(path[i], event, data, true);
+        }
+        for (let i = 0; i < path.length && !data.stop && (i === 0 || event.bubbles); i++) {
+          invoke(path[i], event, data, false);
         }
       } finally {
         data.current = null;
+        data.phase = 0;
       }
       return !data.canceled;
     }
