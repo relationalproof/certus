@@ -18,8 +18,8 @@ const engines = ['certus', 'chromium'];
 const iterations = 10;
 const clock = process.hrtime.bigint;
 
-async function certusPage(html) {
-  const proc = spawn('python3', [path.join(__dirname, 'worker.py')], {stdio: ['pipe', 'pipe', 'inherit']});
+async function certusPage(html, binary) {
+  const proc = spawn('python3', [path.join(__dirname, 'worker.py'), ...(binary ? [binary] : [])], {stdio: ['pipe', 'pipe', 'inherit']});
   const exit = once(proc, 'exit');
   const lines = createInterface({input: proc.stdout})[Symbol.asyncIterator]();
   async function request(message) {
@@ -173,13 +173,13 @@ function order(round) {
   return result;
 }
 
-function metadata(rounds) {
+function metadata(rounds, extra = []) {
   const read = file => fs.readFileSync(path.join(root, file));
   const digest = file => createHash('sha256').update(read(file)).digest('hex');
   const command = (bin, ...args) => execFileSync(bin, args, {cwd: root, encoding: 'utf8'}).trim();
   const files = ['bazel-bin/parse/certus_html', 'bazel-bin/js/certus_js', 'js/dom.js',
     'transport/javascript.py', 'transport/session.py', ...['app.cjs', 'run.cjs', 'list.cjs',
-    'perf.cjs', 'worker.py', 'package-lock.json'].map(f => 'bench/frameworks/' + f)];
+    'perf.cjs', 'worker.py', 'package-lock.json', ...extra].map(f => 'bench/frameworks/' + f)];
   return {
     utc: new Date().toISOString(), commit: command('git', 'rev-parse', 'HEAD'),
     linux: os.release(), cpu: os.cpus()[0].model,
@@ -212,5 +212,5 @@ async function main() {
   console.log('Wrote', out);
 }
 
-module.exports = {measureList, order, sizes, iterations, frameworks, engines};
+module.exports = {browserPage, certusPage, metadata, timed, measureList, order, sizes, iterations, frameworks, engines};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
