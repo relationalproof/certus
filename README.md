@@ -24,7 +24,7 @@ In the [offline demo](demo/javascript.jsonl), an agent sees node 2 pointing to `
 
 ## Quick start
 
-To run the [behavior tests](CONTRIBUTING.md#behavior-tests) without bootstrapping Rattle, use `python3 tools/test_behavior.py`. For a verified build, follow the steps below.
+To run the [behavior tests](CONTRIBUTING.md#behavior-tests) without bootstrapping Rattle, use `python3 tools/test_behavior.py --frameworks`. For a verified build, follow the steps below.
 
 Use Linux x86-64 and Python 3.10 or later. Clone Certus and [Rattle](https://github.com/anthropics/rattle) into the same parent directory. These commands select the Rattle revision used for testing.
 
@@ -82,7 +82,9 @@ In the [100-site holdout](bench/HOLDOUT.md), Certus downloaded 83 pages. All 32 
 
 After the parser fixes, the [regression replay](bench/HOLDOUT.md#replay-after-parser-fixes) matched all 83 cached pages and all 34 [development pages](bench/COMPATIBILITY.md) on the measured properties. Across the 83 pages the median per-page change in parse time was +3.6% in a paired run.
 
-In the [JavaScript compatibility benchmark](bench/DYNAMIC.md), Certus matched Chromium on **12 of 12** offline application scenarios, up from 8. A separate interaction probe matched on all 83 cached documents with site scripts disabled. These cases cover a small DOM and Fetch subset. Framework startup and rendering remain untested.
+In the [JavaScript compatibility benchmark](bench/DYNAMIC.md), Certus matched Chromium on **12 of 12** offline application scenarios, up from 8. A separate interaction probe matched on all 83 cached documents with site scripts disabled. These cases cover a small DOM and Fetch subset.
+
+In a separate [frontend framework benchmark](bench/FRAMEWORKS.md), Certus went from 0 to **12 of 12** matches with Chromium. Preact, Vue, and React each rendered a counter, handled a click, updated a keyed list, and hydrated matching HTML while preserving the original button and rows. The tests use pinned production bundles and a small offline application.
 
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 

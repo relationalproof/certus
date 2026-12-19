@@ -17,9 +17,9 @@ Each scenario starts with fresh server-rendered markup containing a button and a
 
 The [replay](https://github.com/relationalproof/certus/commit/a33b2ad) kept all 12 Chromium reference results and request counts unchanged. All 83 snapshot digests and probe outputs matched the first run. The 17 download failures were carried forward. No sites were fetched again.
 
-The [subtree test](dynamic.test.cjs) also ran 96 seeded moves and replacements in one persistent session and checked each turn against Chromium. It compared element order, identity, parents, connectivity, and text. This test is separate from the 12 scenarios. [Transaction tests](../tests/test_dom_edits.py) cover cycles, reattachment, rollback, and stale clicks.
+The [subtree test](dynamic.test.cjs) also ran 96 seeded moves and replacements in one persistent session and checked each turn against Chromium. It compared element order, identity, parents, connectivity, and text. A second 96-turn test now compares insertion, removal, and text edits across connected and detached parents, including sibling links and empty strings. Both tests are separate from the 12 scenarios. [Transaction tests](../tests/test_dom_edits.py) cover cycles, reattachment, rollback, and stale clicks.
 
-The hydration cases use plain JavaScript. One initializes a counter from a server-supplied attribute and checks the sequence 2, 3, 4 across three calls. Another reuses the same element after fetching new data and tests the listener on a later turn. These checks leave framework bootstrapping, module loading, reconciliation, and rendering untested.
+The hydration cases use plain JavaScript. One initializes a counter from a server-supplied attribute and checks the sequence 2, 3, 4 across three calls. Another reuses the same element after fetching new data and tests the listener on a later turn. The separate [framework benchmark](FRAMEWORKS.md) exercises startup, rendering, keyed updates, and hydration in Preact, Vue, and React.
 
 Certus uses the [fixture resource worker](../demo/resources.py) for same-origin JSON. Chromium intercepts requests for the same origin. Both receive the same JSON values. Neither contacts a public site. Request counts exclude the initial HTML. The test measures observable behavior and leaves response timing and network scheduling unscored.
 
