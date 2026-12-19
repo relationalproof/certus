@@ -425,11 +425,17 @@
     hasChildNodes() { return this.firstChild !== null; }
     get firstChild() { return (knownChildren(this) ?? this.childNodes)[0] ?? null; }
     get lastChild() { return (knownChildren(this) ?? this.childNodes).at(-1) ?? null; }
+    // A slot is only a hint. A move, removal, replacement, or cache reset
+    // can change it. Check the current list before following either link.
+    #slot = -1;
     #sibling(offset) {
       const parent = this.parentElement;
       if (!parent) return null;
       const siblings = knownChildren(parent) ?? parent.childNodes;
-      return siblings[siblings.indexOf(this) + offset] ?? null;
+      if (this.#slot < 0 || siblings[this.#slot] !== this) {
+        for (let i = 0; i < siblings.length; i++) siblings[i].#slot = i;
+      }
+      return siblings[this.#slot + offset] ?? null;
     }
     get nextSibling() { return this.#sibling(1); }
     get previousSibling() { return this.#sibling(-1); }

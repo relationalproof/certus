@@ -289,3 +289,53 @@ class DomCache(unittest.TestCase):
         with self.assertRaisesRegex(client.CertusError, 'too-many-children'):
             self.js("box.appendChild(items[33]); box.childNodes")
         self.assertEqual(self.js("document.querySelector('div').firstElementChild.textContent"), '33')
+
+    def test_sibling_positions_across_text_moves_replacement_and_reset(self):
+        self.session.run(load('<main>0<b>B</b>1<i>I</i>2</main><aside>x<u>U</u></aside>'))
+        self.assertTrue(self.js("""const main=document.querySelector('main'), aside=document.querySelector('aside');
+            const [a,b,c,d,e]=main.childNodes, [x,u]=aside.childNodes;
+            function matches(parent, expected) {
+              return parent.childNodes.length===expected.length && expected.every((n,i)=>
+                n.parentElement===parent && n.previousSibling===(expected[i-1]??null) &&
+                n.nextSibling===(expected[i+1]??null));
+            }
+            Object.freeze(c);
+            matches(main,[a,b,c,d,e]) && matches(aside,[x,u])"""))
+        self.calls.clear()
+        self.assertTrue(self.js("""main.appendChild(a); main.appendChild(b);
+            const first=c.previousSibling===null && b.previousSibling===a;
+            main.appendChild(c);
+            first && matches(main,[d,e,a,b,c])"""))
+        self.assertEqual(self.calls, {'append-many': 1})
+        self.assertTrue(self.js("""aside.insertBefore(e,u); main.removeChild(a);
+            matches(main,[d,b,c]) && matches(aside,[x,e,u]) &&
+              a.nextSibling===null && a.previousSibling===null"""))
+        self.assertTrue(self.js("""b.replaceWith(u);
+            matches(main,[d,u,c]) && matches(aside,[x,e]) &&
+              b.previousSibling===null && b.nextSibling===null"""))
+        with self.assertRaisesRegex(client.CertusError, 'detached'):
+            self.js("main.textContent='changed'; c.nextSibling")
+        self.assertEqual(self.js("document.querySelector('main').textContent"), 'IU1')
+
+    def test_cached_siblings_match_host_order_after_seeded_edits(self):
+        self.session.run(load('<main>' + '<i></i>' * 70 + '</main><aside></aside>'))
+        self.js("""const boxes=[document.querySelector('main'),document.querySelector('aside')];
+            const all=boxes[0].childNodes;
+            let seed=181;
+            function pick(n){seed=(Math.imul(1664525,seed)+1013904223)>>>0; return seed%n}
+            function verifyOrder(box, selector) {
+              const actual=document.querySelectorAll(selector);
+              return box.firstChild===(actual[0]??null) && box.lastChild===(actual.at(-1)??null) &&
+                actual.every((node,i)=>node.parentElement===box &&
+                  node.nextSibling===(actual[i+1]??null) && node.previousSibling===(actual[i-1]??null));
+            }
+            void 0""")
+        for _ in range(12):
+            self.assertTrue(self.js("""for(let j=0;j<16;j++) {
+                const node=all[pick(all.length)], dest=boxes[pick(2)];
+                const order=dest.childNodes;
+                dest.insertBefore(node,order[pick(order.length+1)]??null);
+                if(!verifyOrder(boxes[0],'main > i') || !verifyOrder(boxes[1],'aside > i'))
+                  throw Error('wrong sibling');
+            }
+            true"""))
