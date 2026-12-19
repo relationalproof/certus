@@ -433,7 +433,13 @@
       if (!parent) return null;
       const siblings = knownChildren(parent) ?? parent.childNodes;
       if (this.#slot < 0 || siblings[this.#slot] !== this) {
-        for (let i = 0; i < siblings.length; i++) siblings[i].#slot = i;
+        // A renderer can ask for the next sibling after every append.
+        // Resolve either boundary directly as the list grows.
+        if (siblings[0] === this) this.#slot = 0;
+        else if (siblings[siblings.length - 1] === this) this.#slot = siblings.length - 1;
+        else {
+          for (let i = 0; i < siblings.length; i++) siblings[i].#slot = i;
+        }
       }
       return siblings[this.#slot + offset] ?? null;
     }
