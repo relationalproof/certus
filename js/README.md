@@ -80,6 +80,18 @@ Set `args` in the [MCP configuration](../transport/README.md#mcp) to `["mcp", "-
 - The [session](../parse/src/session.rt) backs up the bytes, node table, and internal IDs before the first write. Read-only scripts preserve the snapshot. A successful batch with writes advances the epoch once. CLI and MCP callers need a new snapshot, while surviving JavaScript element objects keep their identity. Exceptions, limit violations, and early QuickJS exits restore the original DOM. Failure of the Rattle process itself ends the session.
 - The [AnTT theorem](../engine/proofs/Lib.antt) `after_document_edit` assumes the current epoch exceeds the requested epoch. Under that condition, `dispatch` rejects the request without spending budget for any node table, snapshot table, slot, and budget. [Integration tests](../tests/test_javascript.py) cover commit, rollback, DOM editing, the interprocess protocol, and QuickJS. The handle and cycle proofs cover allocation and an inclusive range check. The editor computes subtree bounds and rebuilds parent links. [Tree edit tests](../tests/test_dom_edits.py) exercise these steps. End-to-end correctness remains unproven.
 
+## DOM caching and construction batches
+
+The QuickJS worker keeps page-local caches for tag names, attributes, child lists, parents, and connectivity. A node can cache missing attributes and short values up to 1,024 UTF-16 code units. The worker stops adding attribute entries once the node's property map reaches 16 entries. Writes invalidate the affected attribute. Returning a copy of each child list keeps caller edits to the array private.
+
+Moves update known parent and child links and invalidate connectivity. Replacement clears the relationship caches. Overwriting element content can retire descendant handles. The worker discards affected cached links and clears the broader caches when the old subtree is unknown or includes elements. A failed turn discards the entire JavaScript heap. Navigation also starts a new heap.
+
+The worker can queue up to eight steps to create elements, create text nodes, and attach newly created children. The first nonempty text assignment to an empty, unparented new element can use the same path. Larger text values above 4,096 UTF-16 code units use individual calls. A queued node keeps its JavaScript identity when Rattle assigns its persistent handle.
+
+A host read or an edit outside the batch flushes pending construction first. The [worker](worker.c) also flushes before reporting a pending promise or returning a serialized result. This covers writes made by result getters. The [bridge](../transport/javascript.py) validates each step and sends one length-delimited frame to the [Rattle session](../parse/src/session.rt). Each new child can be attached once per batch. The normal tree checks, connected write count, and transaction rollback still apply.
+
+The [cache tests](../tests/test_dom_cache.py) and [protocol tests](../tests/test_dom_batch.py) cover identity, stale handles, rollback, payload boundaries, and request limits. See the [framework replay](../bench/FRAMEWORK-PERFORMANCE.md) for measured changes in bridge traffic and latency.
+
 ## Runtime limits
 
 The [QuickJS worker](worker.c) links only the engine. It omits quickjs-libc, module loading, file access, and native socket APIs. It uses a [restricted message interface](../transport/javascript.py) for DOM access. The parent process forwards optional network operations to a separate worker. Layout, forms, and a complete DOM are outside the prototype's scope. See the [event and lifecycle tests](../tests/test_events.py). Run only trusted scripts in a controlled environment.
@@ -89,7 +101,7 @@ The [QuickJS worker](worker.c) links only the engine. It omits quickjs-libc, mod
 | QuickJS memory and stack | 16 MiB of memory and a 512 KiB stack |
 | Execution | CPU interrupt checks at about 250 ms per turn and a 2-second worker communication deadline. The soft CPU limit adjusts for cumulative process time. Rattle commands have independent timeouts. |
 | Event work | 1,024 microtasks per turn, 128 timer callbacks per tick, and 256 concurrent timers |
-| Script batch | 256 KiB of source and 128 DOM calls, including inline script collection |
+| Script batch | 256 KiB of source and 128 bridge requests, including inline script collection. A construction batch of up to eight steps counts as one request. |
 | Selector | 1,024 matching elements per call |
 | Communication | 64 KiB per CLI or MCP line, 1 MiB per worker message, and 64 KiB each for a single write value and JSON result |
 
