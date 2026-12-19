@@ -71,6 +71,24 @@ class HTML(unittest.TestCase):
             (0, b"E", b"table"), (1, b"B", b"<"), (2, b"E", b"tr"),
             (0, b"E", b"template")])
 
+    def test_list_items_close_only_in_their_own_list(self):
+        page = b"<ul><li><b>1<li>2<ol><li>3<li>4</ol><LI>5</ul>"
+        self.assertEqual(run(page, "query-all", "ul > li"), b"2\n5\n12\n")
+        self.assertEqual(run(page, "query-all", "ul > li > ol > li"), b"8\n10\n")
+        self.assertEqual(run(page, "query-all", "b li"), b"")
+
+    def test_anchors_do_not_nest(self):
+        page = b"<main><a href=/a>First<a href=/b>Second</a></a></main>"
+        self.assertEqual(run(page, "query-all", "main > a"), b"2\n4\n")
+        self.assertEqual(run(page, "text", "a"), b"First\n")
+        self.assertEqual(run(page, "matches-attr", "a", "href"), b"/a\n/b\n")
+
+    def test_cell_boundaries(self):
+        page = b"<table><tr><th>1<td><i>2<td><table><tr><td>3</table></table>"
+        self.assertEqual(run(page, "query-all", "tr > td"), b"6\n9\n13\n")
+        self.assertEqual(run(page, "query-all", "td > table"), b"10\n")
+        self.assertEqual(run(page, "query-all", "th td"), b"")
+
     def test_deep(self):
         depth = 8192
         nodes = self.tree(b"<div>" * depth + b"x" + b"</div>" * depth + b"<hr>")

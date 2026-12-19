@@ -213,6 +213,33 @@ fn after_template(s: &[u8], start: usize) -> usize
     i
 }
 
+// Close an open peer without crossing the container of a nested list or cell.
+fn peer_parent(s: &[u8], nodes: &[Node], parent: usize, name: &[u8]) -> usize
+    ensures { result ≤ parent }
+{
+    let list = name.eq_ignore_ascii_case(b"li");
+    let cell = name.eq_ignore_ascii_case(b"td") || name.eq_ignore_ascii_case(b"th");
+    if !list && !cell && !name.eq_ignore_ascii_case(b"a") { return parent; }
+    let mut id = parent;
+    while id > 0 && id <= nodes.len() {
+        let node = nodes[id - 1];
+        if node.0 >= id { break; }
+        let open = tag(s, node);
+        if open.eq_ignore_ascii_case(b"td") || open.eq_ignore_ascii_case(b"th") {
+            if cell { return node.0; }
+            break;
+        }
+        if open.eq_ignore_ascii_case(name) { return node.0; }
+        if open.eq_ignore_ascii_case(b"table") || (cell && open.eq_ignore_ascii_case(b"tr")) {
+            break;
+        }
+        if list && (open.eq_ignore_ascii_case(b"ul") || open.eq_ignore_ascii_case(b"ol")
+            || open.eq_ignore_ascii_case(b"menu")) { break; }
+        id = node.0;
+    }
+    parent
+}
+
 // A new row implicitly closes open cells and the preceding row.
 fn table_parent(s: &[u8], nodes: &[Node], parent: usize, section: bool) -> usize
     ensures { result ≤ parent }
@@ -265,6 +292,7 @@ pub fn parse(s: &[u8]) -> Vec<Node>
             || name.eq_ignore_ascii_case(b"thead") || name.eq_ignore_ascii_case(b"tfoot")) {
             parent = table_parent(s, &nodes, parent, true);
         }
+        if kind == OPEN { parent = peer_parent(s, &nodes, parent, name); }
         let added = append(&mut nodes, (parent, kind == TEXT, lo, hi, false), s.len());
         prove! { added ≡ true };
         if kind == OPEN && name.eq_ignore_ascii_case(b"template") {
