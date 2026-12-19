@@ -181,6 +181,18 @@
       call("append", this.#handle, handles.get(child));
       return child;
     }
+    insertBefore(child, reference) {
+      if (reference === null) return this.appendChild(child);
+      if (!handles.has(child) || !handles.has(reference)) throw new TypeError("expected nodes");
+      call("insert", this.#handle, handles.get(child), handles.get(reference));
+      return child;
+    }
+    removeChild(child) {
+      if (!handles.has(child)) throw new TypeError("expected a node");
+      call("remove", this.#handle, handles.get(child));
+      return child;
+    }
+    remove() { this.parentElement?.removeChild(this); }
     replaceWith(child) {
       if (arguments.length !== 1 || !handles.has(child)) throw new TypeError("expected one element");
       call("replace", this.#handle, handles.get(child));

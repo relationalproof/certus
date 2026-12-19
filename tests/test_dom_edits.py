@@ -118,3 +118,25 @@ class DomEdits(unittest.TestCase):
         for action in ["appendChild({})", "replaceWith('text')", "replaceWith()", "replaceWith(p,p)"]:
             with self.subTest(action=action), self.assertRaisesRegex(client.CertusError, "TypeError"):
                 self.js("const p=document.querySelector('p'); p." + action)
+
+    def test_insert_remove_and_reinsert_preserve_subtree(self):
+        self.assertEqual(self.js("""const main=document.querySelector('main'),
+            p=document.querySelector('p'), link=document.querySelector('a');
+            [main.insertBefore(link,p)===link, main.textContent]"""), [True, "LinkHi there"])
+        self.assertEqual(self.op(evaluate("main.insertBefore(p,p); void 0"))["writes"], 0)
+        self.assertEqual(self.js("""[main.removeChild(p)===p, p.isConnected, p.parentElement,
+            document.querySelector('b'), p.textContent]"""), [True, False, None, None, "Hi there"])
+        self.assertNotIn("there", self.op(SNAP)["markdown"])
+        self.assertTrue(self.js("main.insertBefore(p,null); document.querySelector('p')===p"))
+        self.assertEqual(self.js("main.insertBefore(p,link); main.textContent"), "Hi thereLink")
+        self.assertEqual(self.op(SNAP)["markdown"], self.initial["markdown"])
+
+    def test_foreign_child_and_reference_abort_transaction(self):
+        for action in ["main.removeChild(b)", "main.insertBefore(p,b)", "main.insertBefore(p,link)"]:
+            epoch = self.op(query("main > a"))["epoch"]
+            with self.subTest(action=action), self.assertRaisesRegex(client.CertusError, "invalid-tree-edit"):
+                self.js("""const main=document.querySelector('main'), p=document.querySelector('p'),
+                    link=document.querySelector('a'), b=document.querySelector('b');
+                    link.remove(); """ + action)
+            self.assertEqual(self.op(query("main > a"))["epoch"], epoch)
+            self.assertEqual(self.op(SNAP)["markdown"], self.initial["markdown"])
