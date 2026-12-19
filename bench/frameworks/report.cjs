@@ -55,7 +55,7 @@ function stats(values) {
     sorted[Math.ceil(0.95 * n) - 1]];
 }
 
-function report(data) {
+function report(data, replay = false) {
   validate(data);
   const names = {preact: 'Preact', vue: 'Vue', react: 'React', certus: 'Certus', chromium: 'Chromium'};
   const lines = [];
@@ -66,11 +66,13 @@ function report(data) {
   const format = (values, divisor = 1e6) => stats(values).map(v => (v / divisor).toFixed(3)).join(' / ');
   const groups = frameworks.flatMap(f => engines.map(e => [f, e,
     data.trials.filter(t => t.engine === e && t.framework === f)]));
-  lines.push('# Framework performance samples', '',
+  const title = replay ? 'Framework performance after DOM caching and batching' : 'Framework performance samples';
+  const raw = replay ? 'perf-replay.json' : 'perf.json';
+  lines.push('# ' + title, '',
     'Each cell shows the median / p95 in milliseconds or MiB. Each framework and engine pair has ' +
     data.rounds + ' fresh sessions. Repeated calls use the median of ' + data.iterations +
     ' samples within each session before computing percentiles across sessions.', '',
-    'See the [method and interpretation](../FRAMEWORK-PERFORMANCE.md) and [raw samples](perf.json).', '',
+    'See the [method and interpretation](../FRAMEWORK-PERFORMANCE.md) and [raw samples](' + raw + ').', '',
     '## Fresh processes and memory');
   table(['Engine', 'Start (ms)', 'Ready PSS (MiB)', 'Mounted PSS (MiB)']);
   for (const e of engines) {
@@ -108,4 +110,4 @@ function report(data) {
 }
 
 module.exports = {stats, validate, report};
-if (require.main === module) process.stdout.write(report(JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))));
+if (require.main === module) process.stdout.write(report(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), process.argv[3] === '--replay'));

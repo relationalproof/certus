@@ -48,3 +48,22 @@ test('reject missing trials, missing operations, mislabeled failures and invalid
     assert.throws(() => validate(copy));
   }
 });
+
+test('the replay keeps the same workload and completes every list size', () => {
+  const after = require('./perf-replay.json');
+  for (const key of ['rounds', 'warmups', 'iterations', 'sizes', 'bundles', 'versions',
+                     'playwright', 'node', 'python', 'cpu', 'affinity']) {
+    assert.deepEqual(after[key], data[key], key);
+  }
+  for (const [file, digest] of Object.entries(data.runtime)) {
+    if (file.startsWith('bench/') || file === 'transport/session.py') {
+      assert.equal(after.runtime[file], digest, file);
+    }
+  }
+  for (const trial of after.trials) {
+    if (trial.engine === 'chromium') assert.equal(trial.version, replay.chromium);
+    assert.equal(trial.lists.length, sizes.length);
+    for (const list of trial.lists) assert.equal(list.blocked, undefined);
+  }
+  assert.equal(report(after, true), fs.readFileSync(path.join(__dirname, 'results-replay.md'), 'utf8'));
+});
