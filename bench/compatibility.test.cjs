@@ -1,8 +1,11 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { chromium } = require('playwright');
-const { compare, measure, reference, score, selectors } = require('./compatibility.cjs');
+const { compare, measure, readPage, reference, sample, score, selectors } = require('./compatibility.cjs');
 const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
+const { createHash } = require('node:crypto');
 
 const html = '<!doctype html><html><head><title>Example</title></head><body>' +
   '<main><p>One <img alt="icon"></p><a href="/x?a=1&amp;b=2">Two</a>' +
@@ -91,5 +94,39 @@ test('recover malformed documents like inert Chromium', async t => {
       assert.deepEqual(result.all_mismatch, []);
       assert.deepEqual(result.first_mismatch, []);
     });
+  }
+});
+
+test('holdout replay checks the list, manifest and input bytes in its own cache', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'certus-replay-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sha = data => createHash('sha256').update(data).digest('hex');
+  fs.mkdirSync(path.join(root, 'bench'));
+  const url = 'https://example.com/';
+  const list = JSON.stringify({ group: { example: url } });
+  const record = { group: 'group', url, sha256: sha(input) };
+  for (const holdout of [false, true]) {
+    const name = holdout ? 'holdout' : 'compatibility';
+    const cache = path.join(root, '.work', name);
+    fs.mkdirSync(cache, { recursive: true });
+    const manifest = path.join(cache, 'manifest.json');
+    fs.writeFileSync(path.join(root, 'bench', holdout ? 'holdout.json' : 'sites.json'), list);
+    const report = { pages: { example: record } };
+    fs.writeFileSync(manifest, JSON.stringify(report));
+    if (holdout) {
+      assert.throws(() => sample(true, root), /Site list changed/);
+      report.sites_sha256 = sha(list);
+      fs.writeFileSync(manifest, JSON.stringify(report));
+    }
+    const result = sample(holdout, root);
+    assert.equal(result.cache, cache);
+    assert.equal(result.out, path.join(root, '.work', name + '-results.json'));
+    const page = path.join(cache, 'example.html');
+    fs.writeFileSync(page, input);
+    assert.deepEqual(readPage(cache, 'example', record), input);
+    fs.writeFileSync(page, 'changed');
+    assert.throws(() => readPage(cache, 'example', record), /example changed/);
+    fs.writeFileSync(manifest, JSON.stringify({ ...report, pages: {} }));
+    assert.throws(() => sample(holdout, root), assert.AssertionError);
   }
 });

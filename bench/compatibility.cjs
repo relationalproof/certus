@@ -9,7 +9,6 @@ const { chromium } = require('playwright');
 const { parseArgs } = require('node:util');
 
 const root = path.resolve(__dirname, '..');
-const cache = path.join(root, '.work/compatibility');
 const parser = path.join(root, 'bazel-bin/parse/certus_html');
 const selectors = [
   '*', 'html', 'body', 'head > title', 'body > div', 'main', 'article', 'section',
@@ -170,19 +169,34 @@ function measure(input, baseline) {
   return timing;
 }
 
-function readPage(name, record) {
+function readPage(cache, name, record) {
   const data = fs.readFileSync(path.join(cache, name + '.html'));
   assert.equal(createHash('sha256').update(data).digest('hex'), record.sha256, name + ' changed');
   return data;
 }
 
-async function main() {
-  const { values: { baseline } } = parseArgs({ options: { baseline: { type: 'string' } } });
+function sample(holdout, dir = root) {
+  const name = holdout ? 'holdout' : 'compatibility';
+  const cache = path.join(dir, '.work', name);
+  const out = path.join(dir, '.work', name + '-results.json');
   const report = JSON.parse(fs.readFileSync(path.join(cache, 'manifest.json')));
-  const sites = require('./sites.json');
+  const raw = fs.readFileSync(path.join(dir, 'bench', holdout ? 'holdout.json' : 'sites.json'));
+  // Older development captures predate the list digest.
+  if (holdout || report.sites_sha256 !== undefined) {
+    assert.equal(report.sites_sha256, createHash('sha256').update(raw).digest('hex'), 'Site list changed');
+  }
+  const sites = JSON.parse(raw);
   const entries = Object.entries(sites).flatMap(([group, items]) =>
     Object.entries(items).map(([name, url]) => [name, group, url]));
   assert.deepEqual(Object.entries(report.pages).map(([name, p]) => [name, p.group, p.url]), entries);
+  return { cache, out, report };
+}
+
+async function main() {
+  const { values: { baseline, holdout } } = parseArgs({
+    options: { baseline: { type: 'string' }, holdout: { type: 'boolean' } },
+  });
+  const { cache, out, report } = sample(holdout);
   const pages = Object.entries(report.pages).filter(([, p]) => !p.error);
   assert.ok(pages.length, 'No HTML captured');
   report.replay_utc = new Date().toISOString();
@@ -202,7 +216,7 @@ async function main() {
     await context.route('**/*', route => route.abort());
     const page = await context.newPage();
     for (const [name, p] of pages) {
-      const result = await compare(page, readPage(name, p));
+      const result = await compare(page, readPage(cache, name, p));
       p.comparison = result;
       console.log(name, result.same_tree, result.all_mismatch.length, result.same_hrefs,
         result.same_text, JSON.stringify(result.first_tree_diff));
@@ -210,11 +224,10 @@ async function main() {
   } finally {
     await browser.close();
   }
-  for (const [name, p] of pages) p.timing = measure(readPage(name, p), baseline);
-  const out = path.join(root, '.work/compatibility-results.json');
+  for (const [name, p] of pages) p.timing = measure(readPage(cache, name, p), baseline);
   fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
   console.log('Wrote', out);
 }
 
-module.exports = { compare, measure, reference, score, selectors };
+module.exports = { compare, measure, readPage, reference, sample, score, selectors };
 if (require.main === module) main().catch(err => { console.error(err); process.exitCode = 1; });
