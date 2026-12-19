@@ -17,7 +17,7 @@ NETWORK_BOOT = client.ROOT / "js/network.js"
 MAX_SOURCE = 256 * 1024
 MAX_FRAME = 1024 * 1024
 ARITY = {"create": 1, "create-text": 1, "tag": 1, "children": 1, "first-element": 1, "next-element": 1,
-         "connected": 1, "lookup": 1, "parent": 1, "text": 1, "attr": 2, "set-text": 2, "set-attr": 3, "remove-attr": 2}
+         "connected": 1, "lookup": 1, "lookup-text": 1, "parent": 1, "text": 1, "attr": 2, "set-text": 2, "set-attr": 3, "remove-attr": 2}
 
 
 class Resources:
@@ -104,10 +104,12 @@ class Bridge:
                 raise client.CertusError("invalid element name")
             _, handle, _ = self.page.command(f"create {args[0]}")
             return handle
-        if op == "lookup":
+        if op in ("lookup", "lookup-text"):
             client.check_string("selector", args[0], 1024)
             css = args[0].encode()
-            _, _, raw = self.page.command(f"lookup {len(css)}", css)
+            _, _, raw = self.page.command(f"{op} {len(css)}", css)
+            if op == "lookup-text":
+                return self.lookup_text(raw)
             return [x for x, in struct.iter_unpack("<Q", raw)]
         handle = args[0]
         if type(handle) is not int or not 1 <= handle <= 1048576:
@@ -128,6 +130,41 @@ class Bridge:
         if op == "attr" and not present:
             return None
         return raw.decode()
+
+    @staticmethod
+    def lookup_text(raw):
+        """A handle vector followed by either zero or one UTF-8 value per match."""
+        offset = 0
+
+        def number(limit):
+            nonlocal offset
+            if offset + 8 > len(raw):
+                raise client.CertusError("truncated lookup reply")
+            value, = struct.unpack_from("<Q", raw, offset)
+            offset += 8
+            if value > limit:
+                raise client.CertusError("oversized lookup reply")
+            return value
+
+        count = number(1024)
+        handles = [number(1048576) for _ in range(count)]
+        if 0 in handles:
+            raise client.CertusError("invalid lookup handle")
+        if offset == len(raw):
+            return handles, []
+        if not 2 <= count <= 16:
+            raise client.CertusError("invalid lookup group")
+        values = []
+        for _ in handles:
+            size = number(1024)
+            end = offset + size
+            if end > len(raw):
+                raise client.CertusError("truncated lookup text")
+            values.append(raw[offset:end].decode())
+            offset = end
+        if offset != len(raw):
+            raise client.CertusError("trailing lookup data")
+        return handles, values
 
     @staticmethod
     def construction_steps(commands):

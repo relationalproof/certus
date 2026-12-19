@@ -191,11 +191,11 @@ pub fn run(mut budget: u64) -> u8 {
                     }
                 } else { status = "detached-element"; }
             }
-            "lookup" => {
+            "lookup" | "lookup-text" => {
                 let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
                 if !staging || n > 4096 { return 2; }
                 let Some(css) = read_bytes(n) else { return 1; };
-                status = dom::lookup(&bytes, &nodes[..visible], &handles, &css, &mut out);
+                status = dom::lookup(&bytes, &nodes[..visible], &handles, &css, op == "lookup-text", &mut out);
             }
             "first-element" | "next-element" | "tag" | "children" | "text" | "attr" | "set-text" | "set-attr" | "remove-attr" | "parent" | "connected" => {
                 if !staging { return 2; }

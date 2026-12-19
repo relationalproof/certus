@@ -19,14 +19,42 @@ pub fn resolve(ids: &[usize], handle: usize) -> Option<usize> {
     None
 }
 
-pub fn lookup(s: &[u8], nodes: &[html::Node], handles: &[usize], css: &[u8], out: &mut Vec<u8>) -> &'static str {
+pub fn lookup(s: &[u8], nodes: &[html::Node], handles: &[usize], css: &[u8], with_text: bool, out: &mut Vec<u8>) -> &'static str {
     let Some(ids) = query::query_selector_all(s, nodes, css) else { return "invalid-selector"; };
     if ids.len() > 1024 { return "too-many-matches"; }
+    if with_text { out.extend_from_slice(&ids.len().to_le_bytes()); }
     for &id in ids.as_slice() {
         if id == 0 || id > handles.len() { return "invalid-node"; }
         out.extend_from_slice(&handles[id - 1].to_le_bytes());
     }
+    if with_text && ids.len() >= 2 && ids.len() <= 16 {
+        // The optional suffix is all or nothing. Large subtrees and strings
+        // keep the regular lazy text path without failing the selector.
+        if let Some(values) = short_texts(s, nodes, &ids) {
+            out.extend_from_slice(&values);
+        }
+    }
     "ok"
+}
+
+fn short_texts(s: &[u8], nodes: &[html::Node], ids: &[usize]) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    let mut visits = 0usize;
+    let mut bytes = 0usize;
+    for &id in ids {
+        if id == 0 || id > nodes.len() || nodes[id-1].1 { return None; }
+        for &(parent, is_text, lo, hi, _) in &nodes[id..] {
+            if parent < id { break; }
+            visits = visits.saturating_add(1);
+            if is_text { bytes = bytes.saturating_add(hi.saturating_sub(lo)); }
+            if visits > 128 || bytes > 4096 { return None; }
+        }
+        let value = text(s, nodes, id);
+        if value.len() > 1024 { return None; }
+        out.extend_from_slice(&value.len().to_le_bytes());
+        out.extend_from_slice(&value);
+    }
+    Some(out)
 }
 
 pub fn text(s: &[u8], nodes: &[html::Node], id: usize) -> Vec<u8> {
