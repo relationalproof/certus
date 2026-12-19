@@ -48,6 +48,10 @@ From the Certus directory, build the runtime and try a few queries.
 
 Run `./certus mcp` to serve `certus_fetch` over stdio. Add `--session` to enable `certus_session`. See the [MCP configuration example](transport/README.md#mcp).
 
+### Independent offline jobs
+
+Run `./certus batch < demo/batch.jsonl` to process local HTML documents with four prewarmed workers. Each input line gets a fresh session. Replies carry the input line number and can arrive out of order. See the [batch protocol and CLI benchmark](transport/BATCH.md) for examples, limits, and optional offline JavaScript.
+
 ### Persistent sessions
 
 Run `python3 demo/session.py` to visit the Python website, find the About link, follow it, and check that the previous snapshot has expired. This demo requires network access. Run `python3 bench/session.py` offline to compare a persistent DOM with starting a parser for each operation.
@@ -106,7 +110,7 @@ The [React inbox benchmark](bench/SPA.md) checked hydration, search, filtering, 
 
 In the [concurrent session benchmark](bench/CONCURRENCY.md), Certus and Chromium each completed all 1,281 offline sessions. At 16 concurrent sessions, Certus completed **20.54 sessions/s** with 178 MiB of total proportional memory. Chromium completed 12.64 sessions/s with 501 MiB. At 32 sessions Chromium finished the interactions faster once all pages were ready, while Certus finished most full batches sooner.
 
-In the [sustained load experiment](bench/SUSTAINED.md), four prewarmed Python workers with a fresh Rattle session per job completed **25.69 jobs/s** with 326 ms p99 latency. Fresh processes completed 12.62 jobs/s with 587 ms p99 latency. The pool is an offline benchmark prototype. Reusing a session across documents retains cookies and the remaining click budget.
+In the [sustained load experiment](bench/SUSTAINED.md), four prewarmed Python workers with a fresh Rattle session per job completed **25.69 jobs/s** with 326 ms p99 latency. Fresh processes completed 12.62 jobs/s with 587 ms p99 latency. The [batch command](transport/BATCH.md) uses this lifecycle for independent offline jobs. Reusing a session across documents retains cookies and the remaining click budget.
 
 The [pool profile](bench/POOL-PROFILE.md) measured 565 synchronous bridge calls per offline inbox job. At 32 workers those calls occupied **890 ms of the average 1,584 ms** in the slowest 5% of profiled jobs. That interval includes scheduling delays.
 

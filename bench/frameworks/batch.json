@@ -1,0 +1,105 @@
+{
+  "utc": "2026-12-19T23:21:39.663Z",
+  "commit": "4dc8576fb1000b6e52c384a3cd0372b8db1dfe06",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "0-15",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "b8fc9e7157289e3f0d909e2fe78375481f1dddf7f39247c1532a73c486a0f877",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "cd370053139593e4f94f5f19460743efe81f753a4bd5f474b8df88409790503c",
+    "transport/javascript.py": "000a9e44c57915e992be805168ec7c4e6bc281dd75e0eda8de6111828119669f",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "bebdd443110653702ca059e5f4d116c63c6540d7ff31f899daa0566bba771828",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/batch.cjs": "f4a270e93ad324ff08b206b5e6787039848a484c59c8646ba445cd810302d9d8",
+    "bench/frameworks/spa.cjs": "16f4997622fbd69e135710bb05e7fe5b01ae1ecb97772593385affedb108e310",
+    "bench/frameworks/spa-bench.cjs": "c0cba2f28b63880f7b74eaeac6b96055226a038d3691e37056731b91e19b8a48",
+    "bench/frameworks/concurrency.cjs": "726eb01a7396721afb05650e2eafa47d50b9764f1b6a5deba28a6e2f6f7fc2b4",
+    "bench/frameworks/execution.cjs": "e401cc56fc85275f4c0feff137da6f5f8aa779b478d31132ab04792f86ac0064",
+    "certus": "d3b755c8b4a6a702f5db0c1d084884beb5c9aa3bd4fd9c906fca04f595818368",
+    "transport/batch.py": "d6f2dd411022ad20572f27dbdbf838b747d4c11146596c77e226720ef518ce1b",
+    "transport/batch_worker.py": "99250adab67db5dcc5e0d548651a9b5aab2ac14e46280255b6c553447934c6e6"
+  },
+  "rounds": 3,
+  "warmups": 0,
+  "trials": [
+    {
+      "round": 0,
+      "width": 4,
+      "load": 98.94,
+      "elapsed": 2711852115
+    },
+    {
+      "round": 0,
+      "width": 16,
+      "load": 98.94,
+      "elapsed": 2301719380
+    },
+    {
+      "round": 0,
+      "width": 32,
+      "load": 99.42,
+      "elapsed": 2802743725
+    },
+    {
+      "round": 1,
+      "width": 16,
+      "load": 99.42,
+      "elapsed": 2221054435
+    },
+    {
+      "round": 1,
+      "width": 32,
+      "load": 97.95,
+      "elapsed": 2659812430
+    },
+    {
+      "round": 1,
+      "width": 4,
+      "load": 97.95,
+      "elapsed": 2684205155
+    },
+    {
+      "round": 2,
+      "width": 32,
+      "load": 99.63,
+      "elapsed": 4072506164
+    },
+    {
+      "round": 2,
+      "width": 4,
+      "load": 101.5,
+      "elapsed": 3333226229
+    },
+    {
+      "round": 2,
+      "width": 16,
+      "load": 101.5,
+      "elapsed": 3042172627
+    }
+  ],
+  "tickets": 4800,
+  "fixture": "e0e616d82999fb68f833f8c68015a4bb32f42930ef6f8e0eadc8bfe0a5027161",
+  "jobs": 96,
+  "bytes": 14530071
+}

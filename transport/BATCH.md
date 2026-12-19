@@ -1,0 +1,72 @@
+# Independent offline jobs
+
+Use `./certus batch` for a stream of local HTML documents. Each line is a complete job. Steps run in order on one document. The next job receives a fresh Rattle session and, if needed, a new QuickJS heap. Use a [persistent session](SESSION.md) when a later action depends on a previous reply.
+
+## Try it
+
+From the repository root, build Certus and run the [two-job example](../demo/batch.jsonl).
+
+```sh
+./build.sh
+./certus batch < demo/batch.jsonl
+```
+
+The default is four workers. Set `--workers` to an integer from 1 through 32. Use one worker when you need replies in input order. With multiple workers, match each reply to the **one-based input line number** in `line`. Read stdout while writing long streams to avoid filling both pipes.
+
+Each UTF-8 JSON line has exactly two fields.
+
+| Field | Value |
+| --- | --- |
+| `html` | A string loaded at `about:blank`. |
+| `steps` | An array of 1 to 64 [session commands](SESSION.md). |
+
+The default commands are `snapshot` and `query`. Take a snapshot before querying. A successful reply contains one result per step in order. For example, the second job in the demo returns the following line.
+
+```json
+{"line":2,"results":[{"epoch":2,"budget":0,"nodes":2,"url":"about:blank","markdown":"Two new tickets\n","truncated":false}]}
+```
+
+## Optional JavaScript
+
+Use only trusted local content. The processes run with the host user's privileges. Build with `./build.sh --js` and run `./certus batch --js` to allow `evaluate`, `runScripts`, and `tick`. This example edits a paragraph and reads a new snapshot.
+
+```sh
+./certus batch --js <<'EOF'
+{"html":"<p>Draft</p>","steps":[{"action":"evaluate","source":"document.querySelector('p').textContent = 'Saved'"},{"action":"snapshot"}]}
+EOF
+```
+
+Scripts in the document run only on `runScripts`. The worker skips external scripts. Each job has a zero click budget. The command rejects `click`, `navigate`, and additional `load` steps. It has no `--js-network` option. The JavaScript [resource limits](../js/README.md) still apply. A pending promise has the same meaning as in a session.
+
+## Limits and failures
+
+- Each input line can use up to 1 MiB including the newline. The dispatcher adds a newline to an unterminated last line. An oversized line is drained before the next job.
+- The compact JSON results array can use up to 1 MiB with non-ASCII characters escaped. Individual commands retain their own limits.
+- A job error produces a line with `line` and `error`. Partial results are discarded. The dispatcher continues processing other jobs and exits with status 1 if any job failed. Invalid command-line arguments exit with status 2.
+- The [dispatcher](batch.py) keeps at most one active job per [worker](batch_worker.py). It starts Python processes ahead of work. Each worker starts a session before reading a job and closes it before replying. A failed worker is retired. Its job is never retried. Input lines rejected by the dispatcher never reach a worker.
+
+These boundaries are intended for local workflows. They do not establish a sandbox or authenticate different users.
+
+## Whole-command benchmark
+
+The [CLI benchmark](../bench/frameworks/batch.cjs) sent 96 jobs through a new `certus batch --js` command in each run. Each job delivered the React bundles, hydrated the [4,800-ticket inbox](../bench/SPA.md), performed eleven interactions, and checked its own job marker. All 864 jobs passed their 10,368 application checks. The three rounds rotated worker counts. Each row divides 288 jobs by total elapsed seconds across the three invocations.
+
+| Workers | Round 1 (s) | Round 2 (s) | Round 3 (s) | Jobs/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 2.712 | 2.684 | 3.333 | 32.99 |
+| 16 | 2.302 | 2.221 | 3.042 | 38.07 |
+| 32 | 2.803 | 2.660 | 4.073 | 30.20 |
+
+Sixteen workers completed the batch fastest in all three rounds. The four-worker default favors lower concurrency based on the [separate latency profile](../bench/POOL-PROFILE.md). This benchmark records only whole-command duration. It includes process startup, transfer of 14,530,071 input bytes, output collection, and teardown. Payload generation and verification happen outside the timer. The earlier profile used per-step driver round trips and warmed every worker before timing. Its rates are not directly comparable.
+
+The [raw results](../bench/frameworks/batch.json) record [revision 4dc8576](https://github.com/relationalproof/certus/commit/4dc8576), software versions, and file digests. The shared host's one-minute load average ranged from 97.95 to 101.50 before the runs. Choose an available CPU set when reproducing these measurements.
+
+```sh
+./build.sh --js
+npm ci --prefix bench/frameworks --ignore-scripts --no-audit --no-fund
+python3 -m unittest discover -s tests -p test_batch.py
+node --test bench/frameworks/batch.test.cjs
+taskset -c 0-15 node bench/frameworks/batch.cjs
+```
+
+The benchmark writes `.work/batch.json` after all checks pass.

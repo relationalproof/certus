@@ -1,0 +1,2 @@
+{"html":"<main><p>Inbox</p></main>","steps":[{"action":"snapshot"},{"action":"query","selector":"main p"}]}
+{"html":"<p>Two new tickets</p>","steps":[{"action":"snapshot"}]}

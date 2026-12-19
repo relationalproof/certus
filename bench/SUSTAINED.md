@@ -1,6 +1,6 @@
 # Sustained load and session pooling
 
-**Start with a pool of four workers for this offline inbox workload.** At four workers the pool completed 25.69 jobs/s, about twice the fresh-process rate of 12.62 jobs/s. Its p99 latency fell from 587 to 326 ms. Each job still received a new Rattle session and QuickJS heap. The prototype is confined to the benchmark.
+**Start with a pool of four workers for this offline inbox workload.** At four workers the pool completed 25.69 jobs/s, about twice the fresh-process rate of 12.62 jobs/s. Its p99 latency fell from 587 to 326 ms. Each job still received a new Rattle session and QuickJS heap. The [batch CLI](../transport/BATCH.md) now uses the same lifecycle with one input line per job.
 
 [Timing and memory tables](frameworks/sustained-results.md) · [Three rotating runs](frameworks/sustained.json) · [Extended 32-worker run](frameworks/long-run.json)
 
@@ -42,7 +42,7 @@ Keep a session for one owner when cookie and click-budget continuity is required
 
 ## What stays warm
 
-This is a benchmark-only prototype. The CLI, MCP server, and production session protocol are unchanged. The [driver](frameworks/sustained.cjs) assigns work to a fixed number of sequential [workers](frameworks/pool.cjs). Each worker has at most one active job.
+This experiment used a benchmark-only prototype. A [later benchmark](../transport/BATCH.md#whole-command-benchmark) measures the public batch command. The MCP server and persistent session protocol are unchanged. The [driver](frameworks/sustained.cjs) assigns work to a fixed number of sequential [workers](frameworks/pool.cjs). Each worker has at most one active job.
 
 | Mode | Before a job | At completion | Ownership |
 | --- | --- | --- | --- |
