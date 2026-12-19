@@ -28,7 +28,11 @@ pub fn run(mut budget: u64) -> u8 {
     let mut epoch = 0u64;
     let mut ready = false;
     let mut staging = false;
-    let mut backup: Option<(Vec<u8>, Vec<html::Node>, Vec<usize>)> = None;
+    // Only nodes[..visible] belong to the document. Detached trees share
+    // the source and identity tables but never enter public snapshots.
+    let mut visible = 0usize;
+    let mut last_handle = 0usize;
+    let mut backup: Option<(Vec<u8>, Vec<html::Node>, Vec<usize>, usize, usize)> = None;
     let mut handles = Vec::new();
     let mut writes = 0usize;
     loop {
@@ -44,6 +48,10 @@ pub fn run(mut budget: u64) -> u8 {
         let mut out = Vec::new();
         let mut total = 0usize;
         if staging && matches!(op, "load" | "snapshot" | "click" | "event" | "query") { return 2; }
+        if visible > nodes.len() { return 2; }
+        if staging && matches!(op, "create" | "set-text" | "set-attr") && backup.is_none() {
+            backup = Some((bytes.clone(), nodes.clone(), handles.clone(), visible, last_handle));
+        }
         match op {
             "begin" => {
                 if epoch == 0 { status = "no-page"; }
@@ -58,7 +66,9 @@ pub fn run(mut budget: u64) -> u8 {
                 if !staging { return 2; }
                 staging = false;
                 if op == "abort" {
-                    if let Some((old_bytes, old_nodes, old_handles)) = backup.take() {
+                    if let Some((old_bytes, old_nodes, old_handles, old_visible, old_last)) = backup.take() {
+                        visible = old_visible;
+                        last_handle = old_last;
                         bytes = old_bytes;
                         nodes = old_nodes;
                         handles = old_handles;
@@ -67,22 +77,30 @@ pub fn run(mut budget: u64) -> u8 {
                     let Some(next) = engine::advance(epoch) else { return 2; };
                     epoch = next;
                     ready = false;
-                    live = vec![0u64; nodes.len()];
-                    frozen = vec![0u64; nodes.len()];
+                    live = vec![0u64; visible];
+                    frozen = vec![0u64; visible];
                     total = writes;
-                    if let Some(Some(id)) = query::query_selector(&bytes, &nodes, b"base[href]") {
+                    if let Some(Some(id)) = query::query_selector(&bytes, &nodes[..visible], b"base[href]") {
                         if let Some(base) = href(&bytes, &nodes, id, b"base") { out = base; }
                     }
                 }
                 backup = None;
             }
+            "create" => {
+                if !staging { return 2; }
+                let Some(name) = fields.next() else { return 2; };
+                if let Some(handle) = dom::create(&mut bytes, &mut nodes, &mut handles, name.as_bytes(), last_handle) {
+                    last_handle = handle;
+                    total = handle;
+                } else { status = "unsupported-or-oversized-edit"; }
+            }
             "lookup" => {
                 let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
                 if !staging || n > 4096 { return 2; }
                 let Some(css) = read_bytes(n) else { return 1; };
-                status = dom::lookup(&bytes, &nodes, &handles, &css, &mut out);
+                status = dom::lookup(&bytes, &nodes[..visible], &handles, &css, &mut out);
             }
-            "text" | "attr" | "set-text" | "set-attr" | "parent" => {
+            "text" | "attr" | "set-text" | "set-attr" | "parent" | "connected" => {
                 if !staging { return 2; }
                 let Some(handle) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
                 let Some(key) = fields.next() else { return 2; };
@@ -91,7 +109,9 @@ pub fn run(mut budget: u64) -> u8 {
                 let Some(data) = read_bytes(n) else { return 1; };
                 if let Some(id) = dom::resolve(&handles, handle) {
                     if id == 0 || id > nodes.len() { return 2; }
-                    if op == "parent" {
+                    if op == "connected" {
+                        if id <= visible { total = 1; }
+                    } else if op == "parent" {
                         let parent = nodes[id-1].0;
                         if parent > 0 && parent <= handles.len() { total = handles[parent-1]; }
                     } else if op == "text" { out = dom::text(&bytes, &nodes, id); }
@@ -101,15 +121,16 @@ pub fn run(mut budget: u64) -> u8 {
                             total = 1;
                         }
                     } else {
-                        // A read-only turn needs no rollback copy. Preserve all
-                        // three tables immediately before its first edit.
-                        if backup.is_none() {
-                            backup = Some((bytes.clone(), nodes.clone(), handles.clone()));
-                        }
+                        let detached = nodes.len() - visible;
                         let ok = if op == "set-text" {
                             dom::set_text(&mut bytes, &mut nodes, &mut handles, id, &data)
                         } else { dom::set_attr(&mut bytes, &mut nodes, id, key.as_bytes(), &data) };
-                        if ok { writes = writes.saturating_add(1); }
+                        if ok {
+                            if id <= visible {
+                                visible = nodes.len().saturating_sub(detached);
+                                writes = writes.saturating_add(1);
+                            }
+                        }
                         else { status = "unsupported-or-oversized-edit"; }
                     }
                 } else { status = "detached-element"; }
@@ -124,13 +145,15 @@ pub fn run(mut budget: u64) -> u8 {
                     status = "too-many-nodes";
                 } else {
                     bytes = raw;
+                    visible = tree.len();
+                    last_handle = visible;
                     nodes = tree;
                     handles = Vec::new();
-                    live = vec![0u64; nodes.len()];
-                    frozen = vec![0u64; nodes.len()];
+                    live = vec![0u64; visible];
+                    frozen = vec![0u64; visible];
                     epoch = next;
                     ready = false;
-                    if let Some(Some(id)) = query::query_selector(&bytes, &nodes, b"base[href]") {
+                    if let Some(Some(id)) = query::query_selector(&bytes, &nodes[..visible], b"base[href]") {
                         if let Some(base) = href(&bytes, &nodes, id, b"base") { out = base; }
                     }
                 }
@@ -142,7 +165,7 @@ pub fn run(mut budget: u64) -> u8 {
                     let Some(next) = engine::snapshot(&live, &mut frozen, epoch) else { return 2; };
                     epoch = next;
                     ready = true;
-                    out = extract::render(&bytes, &nodes, 0, true);
+                    out = extract::render(&bytes, &nodes[..visible], 0, true);
                 }
             }
             "query" => {
@@ -151,7 +174,7 @@ pub fn run(mut budget: u64) -> u8 {
                 let Some(css) = read_bytes(n) else { return 1; };
                 if !ready {
                     status = "snapshot-required";
-                } else if let Some(ids) = query::query_selector_all(&bytes, &nodes, &css) {
+                } else if let Some(ids) = query::query_selector_all(&bytes, &nodes[..visible], &css) {
                     total = ids.len();
                     for &id in ids.as_slice() {
                         if out.len() == 800 { break; }
@@ -164,7 +187,7 @@ pub fn run(mut budget: u64) -> u8 {
                 let Some(id) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
                 if !ready { status = "snapshot-required"; }
                 else if requested != epoch { status = "stale-snapshot"; }
-                else if id == 0 || id > nodes.len() || nodes[id-1].1 { status = "not-a-link"; }
+                else if id == 0 || id > visible || nodes[id-1].1 { status = "not-a-link"; }
                 else if op == "event" {
                     if id > handles.len() || handles[id-1] == 0 { status = "invalid-node"; }
                     else if !engine::dispatch(&live, &frozen, epoch, requested, id - 1, &mut budget) {
@@ -187,7 +210,7 @@ pub fn run(mut budget: u64) -> u8 {
             _ => return 2,
         }
         if fields.next().is_some() { return 2; }
-        println!("{} {} {} {} {} {}", status, epoch, budget, nodes.len(), total, out.len());
+        println!("{} {} {} {} {} {}", status, epoch, budget, visible, total, out.len());
         if io::stdout().write_all(&out).is_err() || io::stdout().flush().is_err() { return 1; }
     }
 }

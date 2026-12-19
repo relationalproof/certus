@@ -115,3 +115,22 @@ pub fn set_attr(s: &mut Vec<u8>, nodes: &mut [html::Node], id: usize, key: &[u8]
     nodes[id-1] = (node.0, false, start, hi, html::SOURCE);
     true
 }
+
+// New elements live after the connected preorder prefix. A tag is stored
+// directly as a name span and terminator, never reparsed as markup.
+pub fn create(s: &mut Vec<u8>, nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>, name: &[u8], last: usize) -> Option<usize> {
+    if name.is_empty() || name.len() > 128 || !name[0].is_ascii_lowercase()
+        || nodes.len() >= 1048576 || nodes.len() != ids.len() { return None; }
+    for &b in name {
+        if !b.is_ascii_lowercase() && !b.is_ascii_digit() && b != b'-' { return None; }
+    }
+    let handle = engine::allocate(last)?;
+    let lo = s.len();
+    let hi = lo.saturating_add(name.len());
+    if hi >= 6291456 { return None; }
+    if !html::append(nodes, (0, false, lo, hi, html::SOURCE), hi) { return None; }
+    s.extend_from_slice(name);
+    s.push(b'>');
+    ids.push(handle);
+    Some(handle)
+}

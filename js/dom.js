@@ -77,7 +77,7 @@
       let id = handles.get(this);
       if (id) {
         while ((id = call("parent", id))) path.push(element(id));
-        path.push(document);
+        if (this.isConnected) path.push(document);
       }
       if (path.at(-1) === document) path.push(globalThis);
       try {
@@ -176,6 +176,11 @@
       this.#handle = handle;
       handles.set(this, handle);
     }
+    get isConnected() { return call("connected", this.#handle); }
+    get parentElement() {
+      const id = call("parent", this.#handle);
+      return id ? element(id) : null;
+    }
     get textContent() { return call("text", this.#handle); }
     set textContent(value) { call("set-text", this.#handle, String(value ?? "")); }
     getAttribute(name) { return call("attr", this.#handle, String(name).toLowerCase()); }
@@ -198,6 +203,11 @@
     return call("lookup", String(css)).map(element);
   }
   const document = Object.freeze(Object.assign(new EventTarget(), {
+    createElement(name) {
+      const tag = String(name).toLowerCase();
+      if (!/^[a-z][a-z0-9-]{0,127}$/.test(tag)) throw new TypeError("invalid element name");
+      return element(call("create", tag));
+    },
     querySelector(css) { return find(css)[0] ?? null; },
     querySelectorAll(css) { return find(css); },
     getElementById(id) {
