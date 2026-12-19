@@ -7,12 +7,63 @@
   const call = (...args) => parse(bridge(stringify(args)));
   const elements = new Map();
   const handles = new WeakMap();
+  const texts = new WeakSet();
   // Only this worker can edit the page during its lifetime. A failed turn
   // discards the heap, and navigation starts a new one.
   let metadata = new WeakMap();
   function properties(node) {
     if (!metadata.has(node)) metadata.set(node, new Map());
     return metadata.get(node);
+  }
+  let parents = new WeakMap(), childLists = new WeakMap(), connected = new WeakMap();
+  function parentOf(node) {
+    if (!parents.has(node)) {
+      const id = call("parent", handles.get(node));
+      parents.set(node, id ? element(id) : null);
+    }
+    return parents.get(node);
+  }
+  function newNode(node) {
+    parents.set(node, null);
+    childLists.set(node, []);
+    connected.set(node, false);
+    return node;
+  }
+  function resetTree() {
+    parents = new WeakMap();
+    childLists = new WeakMap();
+    connected = new WeakMap();
+  }
+  function moved(child, parent, before = null) {
+    if (child === before) return;
+    // Every cached list has a matching back link for each child.
+    const previous = childLists.get(parents.get(child));
+    if (previous) previous.splice(previous.indexOf(child), 1);
+    parents.set(child, parent);
+    const next = childLists.get(parent);
+    if (next) {
+      if (next.length >= 1024) childLists.delete(parent);
+      else if (before) next.splice(next.indexOf(before), 0, child);
+      else next.push(child);
+    }
+    // A moved subtree may cross the document boundary at any depth.
+    connected = new WeakMap();
+  }
+  function replacedContent(node) {
+    if (texts.has(node)) return;
+    const old = childLists.get(node);
+    if (old && old.every(child => texts.has(child))) {
+      for (const child of old) {
+        parents.delete(child);
+        connected.delete(child);
+        childLists.delete(child);
+      }
+      childLists.delete(node);
+      return;
+    }
+    // Descendants retired by textContent must fail on their next host read.
+    resetTree();
+    metadata = new WeakMap();
   }
   const listeners = new WeakMap();
   const state = new WeakMap();
@@ -82,9 +133,8 @@
       data.target = this;
       data.stop = data.immediate = false;
       const path = [this];
-      let id = handles.get(this);
-      if (id) {
-        while ((id = call("parent", id))) path.push(element(id));
+      if (handles.has(this)) {
+        for (let node = parentOf(this); node; node = parentOf(node)) path.push(node);
         if (this.isConnected) path.push(document);
       }
       if (path.at(-1) === document) path.push(globalThis);
@@ -210,39 +260,47 @@
     appendChild(child) {
       if (!handles.has(child)) throw new TypeError("expected an element");
       call("append", this.#handle, handles.get(child));
+      moved(child, this);
       return child;
     }
     insertBefore(child, reference) {
       if (reference === null) return this.appendChild(child);
       if (!handles.has(child) || !handles.has(reference)) throw new TypeError("expected nodes");
       call("insert", this.#handle, handles.get(child), handles.get(reference));
+      moved(child, this, reference);
       return child;
     }
     removeChild(child) {
       if (!handles.has(child)) throw new TypeError("expected a node");
       call("remove", this.#handle, handles.get(child));
+      moved(child, null);
       return child;
     }
     remove() { this.parentElement?.removeChild(this); }
     replaceWith(child) {
       if (arguments.length !== 1 || !handles.has(child)) throw new TypeError("expected one element");
       call("replace", this.#handle, handles.get(child));
+      resetTree();
     }
-    get isConnected() { return call("connected", this.#handle); }
-    get parentElement() {
-      const id = call("parent", this.#handle);
-      return id ? element(id) : null;
+    get isConnected() {
+      if (!connected.has(this)) connected.set(this, call("connected", this.#handle));
+      return connected.get(this);
     }
+    get parentElement() { return parentOf(this); }
     get textContent() { return call("text", this.#handle); }
     set textContent(value) {
       call("set-text", this.#handle, String(value ?? ""));
-      // Replacing element content retires all descendant handles.
-      if (!(this instanceof Text)) metadata = new WeakMap();
+      replacedContent(this);
     }
     get ownerDocument() { return document; }
     get parentNode() { return this.parentElement ?? (this.isConnected ? document : null); }
     get childNodes() {
-      return call("children", this.#handle).map(([id, text]) => element(id, text));
+      if (!childLists.has(this)) {
+        const children = call("children", this.#handle).map(([id, text]) => element(id, text));
+        for (const child of children) parents.set(child, this);
+        childLists.set(this, children);
+      }
+      return childLists.get(this).slice();
     }
     hasChildNodes() { return this.firstChild !== null; }
     get firstChild() { return this.childNodes[0] ?? null; }
@@ -261,6 +319,10 @@
     }
   }
   class Text extends Node {
+    constructor(token, handle) {
+      super(token, handle);
+      texts.add(this);
+    }
     get nodeType() { return 3; }
     get nodeName() { return "#text"; }
     get data() { return this.textContent; }
@@ -333,7 +395,7 @@
   }
   const document = Object.assign(new EventTarget(), {
     nodeType: 9, nodeName: "#document", defaultView: globalThis,
-    createTextNode(value) { return element(call("create-text", String(value)), true); },
+    createTextNode(value) { return newNode(element(call("create-text", String(value)), true)); },
     createElementNS(namespace, name) {
       if (namespace !== htmlNS) throw new TypeError("unsupported namespace");
       return this.createElement(name);
@@ -343,7 +405,7 @@
       if (!/^[a-z][a-z0-9-]{0,127}$/.test(tag)) throw new TypeError("invalid element name");
       const node = element(call("create", tag));
       properties(node).set(null, tag);
-      return node;
+      return newNode(node);
     },
     querySelector(css) { return find(css)[0] ?? null; },
     querySelectorAll(css) { return find(css); },
