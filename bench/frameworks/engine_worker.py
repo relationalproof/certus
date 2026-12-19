@@ -68,11 +68,34 @@ def measure(session, request):
     return sample
 
 
+def sequence(session, steps):
+    """Cumulative time from a cold worker without observer turns between edits."""
+    context = session.runtime
+    if context.proc is not None:
+        raise ValueError("sequence requires a fresh worker")
+    commands = [(name, {"action": "evaluate", "source": source}) for name, source in steps.items()]
+    samples = {}
+    start = perf_counter_ns()
+    for name, command in commands:
+        result = session.run(command)
+        elapsed = perf_counter_ns() - start
+        if not samples:
+            clock = process_clock(context.proc.pid)
+        cpu = clock_gettime_ns(clock)
+        if result["value"] is not None or result.get("promisePending"):
+            raise ValueError("unexpected sequence result")
+        samples[name] = dict(ns=elapsed, cpu=cpu, calls=context.calls, writes=result["writes"])
+    return samples
+
+
 def evaluate(session, command):
-    if isinstance(command.get("source"), dict):
-        return measure(session, command["source"])
     if command["action"] not in ("load", "evaluate"):
         raise ValueError("only offline loads and evaluations are supported")
+    source = command.get("source")
+    if isinstance(source, dict):
+        if "sequence" in source:
+            return sequence(session, source["sequence"])
+        return measure(session, source)
     result = session.run(command)
     if result.get("promisePending"):
         raise ValueError("pending result")
