@@ -1,4 +1,4 @@
-// One Node driver, one live engine at a time. All durations use its monotonic clock.
+// One Node driver, one live engine type at a time. All durations use its monotonic clock.
 const assert = require('node:assert/strict');
 const {spawn, execFileSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
@@ -47,10 +47,13 @@ async function pythonPage(html, adapter, args) {
   }
 }
 
-async function browserPage(html) {
-  const browser = await chromium.launch();
+async function browserPage(html, sharedBrowser) {
+  const browser = sharedBrowser ?? await chromium.launch();
+  let page;
+  // browser.newPage owns a fresh context. Closing the page closes it too.
+  const dispose = () => sharedBrowser ? page?.close() : browser.close();
   try {
-    const page = await browser.newPage({offline: true, serviceWorkers: 'block'});
+    page = await browser.newPage({offline: true, serviceWorkers: 'block'});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.setContent(html);
@@ -58,16 +61,16 @@ async function browserPage(html) {
       version: browser.version(),
       evaluate: async source => {
         const value = await page.evaluate(source);
-        assert.deepEqual(errors, []);
+        assert.deepEqual(errors.splice(0), []);
         return value;
       },
       close: async () => {
-        await browser.close();
-        assert.deepEqual(errors, []);
+        await dispose();
+        assert.deepEqual(errors.splice(0), []);
       },
     };
   } catch (err) {
-    await browser.close();
+    await dispose();
     throw err;
   }
 }
@@ -86,9 +89,9 @@ function children(pid) {
     }
   }
 }
-function memory() {
+function memory(roots = 1) {
   const pids = children(process.pid);
-  assert.equal(pids.length, 1, 'expected one engine under the driver');
+  assert.equal(pids.length, roots, 'unexpected number of engine process trees');
   let pssKiB = 0;
   for (const pid of pids) {
     const data = fs.readFileSync('/proc/' + pid + '/smaps_rollup', 'utf8');
