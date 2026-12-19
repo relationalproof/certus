@@ -169,10 +169,12 @@
     return classLists.get(owner);
   }
 
-  class Element extends EventTarget {
+  const factory = {};
+  class Node extends EventTarget {
     #handle;
-    constructor(handle) {
+    constructor(token, handle) {
       super();
+      if (token !== factory) throw new TypeError("Illegal constructor");
       this.#handle = handle;
       handles.set(this, handle);
     }
@@ -204,8 +206,44 @@
     }
     get textContent() { return call("text", this.#handle); }
     set textContent(value) { call("set-text", this.#handle, String(value ?? "")); }
-    getAttribute(name) { return call("attr", this.#handle, String(name).toLowerCase()); }
-    setAttribute(name, value) { call("set-attr", this.#handle, String(name).toLowerCase(), String(value)); }
+    get ownerDocument() { return document; }
+    get parentNode() { return this.parentElement ?? (this.isConnected ? document : null); }
+    get childNodes() {
+      return call("children", this.#handle).map(([id, text]) => element(id, text));
+    }
+    hasChildNodes() { return this.firstChild !== null; }
+    get firstChild() { return this.childNodes[0] ?? null; }
+    get lastChild() { return this.childNodes.at(-1) ?? null; }
+    #sibling(offset) {
+      const siblings = this.parentElement?.childNodes;
+      return siblings?.[siblings.indexOf(this) + offset] ?? null;
+    }
+    get nextSibling() { return this.#sibling(1); }
+    get previousSibling() { return this.#sibling(-1); }
+    contains(other) {
+      for (let node = other; node; node = node.parentNode) {
+        if (node === this) return true;
+      }
+      return false;
+    }
+  }
+  class Text extends Node {
+    get nodeType() { return 3; }
+    get nodeName() { return "#text"; }
+    get data() { return this.textContent; }
+    set data(value) { this.textContent = value; }
+    get nodeValue() { return this.data; }
+    set nodeValue(value) { this.data = value; }
+    get length() { return this.data.length; }
+  }
+  class Element extends Node {
+    get nodeType() { return 1; }
+    get nodeValue() { return null; }
+    get localName() { return call("tag", handles.get(this)).toLowerCase(); }
+    get tagName() { return this.localName.toUpperCase(); }
+    get nodeName() { return this.tagName; }
+    getAttribute(name) { return call("attr", handles.get(this), String(name).toLowerCase()); }
+    setAttribute(name, value) { call("set-attr", handles.get(this), String(name).toLowerCase(), String(value)); }
     get id() { return this.getAttribute("id") ?? ""; }
     set id(value) { this.setAttribute("id", value); }
     get classList() { return classList(this); }
@@ -215,15 +253,19 @@
     click() { click(this); }
   }
   Object.freeze(EventTarget.prototype);
+  Object.freeze(Node.prototype);
+  Object.freeze(Text.prototype);
   Object.freeze(Element.prototype);
-  function element(id) {
-    if (!elements.has(id)) elements.set(id, Object.freeze(new Element(id)));
+  function element(id, text = false) {
+    if (!elements.has(id)) elements.set(id, text ? new Text(factory, id) : new Element(factory, id));
     return elements.get(id);
   }
   function find(css) {
-    return call("lookup", String(css)).map(element);
+    return call("lookup", String(css)).map(id => element(id));
   }
-  const document = Object.freeze(Object.assign(new EventTarget(), {
+  const document = Object.assign(new EventTarget(), {
+    nodeType: 9, nodeName: "#document", defaultView: globalThis,
+    createTextNode(value) { return element(call("create-text", String(value)), true); },
     createElement(name) {
       const tag = String(name).toLowerCase();
       if (!/^[a-z][a-z0-9-]{0,127}$/.test(tag)) throw new TypeError("invalid element name");
@@ -235,7 +277,7 @@
       if (!/^[\w-]+$/.test(String(id))) throw new TypeError("unsupported id");
       return find("#" + id)[0] ?? null;
     }
-  }));
+  });
   Object.defineProperty(globalThis, "document", {value: document});
 
   // The host advances a virtual clock. Run one due callback at a time so the
@@ -251,7 +293,7 @@
   }
   const cancel = id => { timers.delete(Number(id)); };
   Object.assign(globalThis, {
-    window: globalThis, Event, CustomEvent, EventTarget, DOMTokenList,
+    window: globalThis, Node, Element, Text, Event, CustomEvent, EventTarget, DOMTokenList,
     performance: Object.freeze({now: () => now}),
     setTimeout: schedule.bind(null, false), clearTimeout: cancel,
     setInterval: schedule.bind(null, true), clearInterval: cancel,

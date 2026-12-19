@@ -140,3 +140,36 @@ class DomEdits(unittest.TestCase):
                     link.remove(); """ + action)
             self.assertEqual(self.op(query("main > a"))["epoch"], epoch)
             self.assertEqual(self.op(SNAP)["markdown"], self.initial["markdown"])
+
+    def test_parsed_children_and_text_identity(self):
+        self.assertEqual(self.js("""const p=document.querySelector('p'), [t,b]=p.childNodes;
+            [p.nodeName, p.localName, p.ownerDocument===document, p.nodeType,
+             t instanceof Node, t instanceof Text, t.nodeType, t.nodeName, t.data,
+             p.firstChild===t, t.nextSibling===b, b.previousSibling===t,
+             b.lastChild.nodeValue, p.contains(b.firstChild), t.hasChildNodes()]"""),
+                         ["P", "p", True, 1, True, True, 3, "#text", "Hi ",
+                          True, True, True, "there", True, False])
+        self.assertEqual(self.js("""t.data='&amp; <b>'; t.meta=42;
+            [p.textContent, t===p.firstChild, t.nodeValue]"""),
+                         ["&amp; <b>there", True, "&amp; <b>"])
+        self.assertEqual(self.js("p.firstChild.meta"), 42)
+
+    def test_empty_text_nodes_and_moves(self):
+        self.assertEqual(self.js("""const p=document.querySelector('p'), t=document.createTextNode('');
+            p.insertBefore(t,p.lastChild);
+            [t.data,t.length,t.parentNode===p,p.childNodes.length,p.textContent]"""),
+                         ["", 0, True, 3, "Hi there"])
+        self.assertEqual(self.op(SNAP)["markdown"], self.initial["markdown"])
+        self.assertEqual(self.js("""t.nodeValue='new '; p.appendChild(t);
+            [t===p.lastChild,p.textContent, t.length]"""), [True, "Hi therenew ", 4])
+        self.assertEqual(self.js("""t.nodeValue=''; t.remove(); p.textContent='X';
+            const first=p.firstChild; first.nodeValue='Y'; p.appendChild(t);
+            [p.firstChild===first, t===p.lastChild, p.textContent]"""), [True, True, "Y"])
+
+    def test_text_edits_rollback_and_reject_invalid_parents(self):
+        for edit in ["t.appendChild(document.createElement('i'))",
+                     "document.createElement('script').appendChild(t)", "throw Error('rollback')"]:
+            with self.subTest(edit=edit), self.assertRaisesRegex(client.CertusError, "invalid-tree-edit|rollback"):
+                self.js("""const t=document.querySelector('p').firstChild; t.data='changed';
+                    t.parentElement.appendChild(document.createTextNode('new')); """ + edit)
+            self.assertEqual(self.js("document.querySelector('p').textContent"), "Hi there")

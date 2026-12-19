@@ -49,7 +49,7 @@ pub fn run(mut budget: u64) -> u8 {
         let mut total = 0usize;
         if staging && matches!(op, "load" | "snapshot" | "click" | "event" | "query") { return 2; }
         if visible > nodes.len() { return 2; }
-        if staging && matches!(op, "create" | "append" | "replace" | "insert" | "remove" | "set-text" | "set-attr") && backup.is_none() {
+        if staging && matches!(op, "create-text" | "create" | "append" | "replace" | "insert" | "remove" | "set-text" | "set-attr") && backup.is_none() {
             backup = Some((bytes.clone(), nodes.clone(), handles.clone(), visible, last_handle));
         }
         match op {
@@ -86,6 +86,15 @@ pub fn run(mut budget: u64) -> u8 {
                 }
                 backup = None;
             }
+            "create-text" => {
+                let Some(n) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+                if !staging || n > 65536 { return 2; }
+                let Some(data) = read_bytes(n) else { return 1; };
+                if let Some(handle) = dom::create_text(&mut bytes, &mut nodes, &mut handles, &data, last_handle) {
+                    last_handle = handle;
+                    total = handle;
+                } else { status = "unsupported-or-oversized-edit"; }
+            }
             "create" => {
                 if !staging { return 2; }
                 let Some(name) = fields.next() else { return 2; };
@@ -120,7 +129,7 @@ pub fn run(mut budget: u64) -> u8 {
                 let Some(css) = read_bytes(n) else { return 1; };
                 status = dom::lookup(&bytes, &nodes[..visible], &handles, &css, &mut out);
             }
-            "text" | "attr" | "set-text" | "set-attr" | "parent" | "connected" => {
+            "tag" | "children" | "text" | "attr" | "set-text" | "set-attr" | "parent" | "connected" => {
                 if !staging { return 2; }
                 let Some(handle) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
                 let Some(key) = fields.next() else { return 2; };
@@ -134,6 +143,18 @@ pub fn run(mut budget: u64) -> u8 {
                     } else if op == "parent" {
                         let parent = nodes[id-1].0;
                         if parent > 0 && parent <= handles.len() { total = handles[parent-1]; }
+                    } else if op == "tag" {
+                        out.extend_from_slice(html::tag(&bytes, nodes[id-1]));
+                    } else if op == "children" {
+                        for (i, node) in nodes.iter().enumerate().skip(id) {
+                            if node.0 < id { break; }
+                            if node.0 == id {
+                                if i >= handles.len() { return 2; }
+                                if out.len() >= 9216 { status = "too-many-children"; break; }
+                                out.extend_from_slice(&handles[i].to_le_bytes());
+                                out.push(if node.1 { 1 } else { 0 });
+                            }
+                        }
                     } else if op == "text" { out = dom::text(&bytes, &nodes, id); }
                     else if op == "attr" {
                         if let Some(raw) = query::attr(&bytes, nodes[id-1], key.as_bytes()) {
@@ -143,7 +164,10 @@ pub fn run(mut budget: u64) -> u8 {
                     } else {
                         let detached = nodes.len() - visible;
                         let ok = if op == "set-text" {
-                            dom::set_text(&mut bytes, &mut nodes, &mut handles, id, &data)
+                            let fresh = if nodes[id-1].1 || data.is_empty() { 0 } else { engine::allocate(last_handle).unwrap_or(0) };
+                            let edited = dom::set_text(&mut bytes, &mut nodes, &mut handles, id, &data, fresh);
+                            if edited && fresh > 0 { last_handle = fresh; }
+                            edited
                         } else { dom::set_attr(&mut bytes, &mut nodes, id, key.as_bytes(), &data) };
                         if ok {
                             if id <= visible {

@@ -16,7 +16,8 @@ BOOT = client.ROOT / "js/dom.js"
 NETWORK_BOOT = client.ROOT / "js/network.js"
 MAX_SOURCE = 256 * 1024
 MAX_FRAME = 1024 * 1024
-ARITY = {"create": 1, "connected": 1, "lookup": 1, "parent": 1, "text": 1, "attr": 2, "set-text": 2, "set-attr": 3}
+ARITY = {"create": 1, "create-text": 1, "tag": 1, "children": 1,
+         "connected": 1, "lookup": 1, "parent": 1, "text": 1, "attr": 2, "set-text": 2, "set-attr": 3}
 
 
 class Resources:
@@ -82,6 +83,14 @@ class Bridge:
             return None
         if len(args) != ARITY.get(op) or not all(isinstance(s, str) for s in args[1:]):
             raise client.CertusError("invalid DOM arguments")
+        if op == "create-text":
+            if not isinstance(args[0], str):
+                raise client.CertusError("invalid DOM value")
+            value = args[0].encode()
+            if len(value) > 65536 or b"\0" in value:
+                raise client.CertusError("invalid DOM value")
+            _, handle, _ = self.page.command(f"create-text {len(value)}", value)
+            return handle
         if op == "create":
             if not isinstance(args[0], str) or not re.fullmatch("[a-z][a-z0-9-]{0,127}", args[0]):
                 raise client.CertusError("invalid element name")
@@ -102,6 +111,8 @@ class Bridge:
         if len(value) > 65536 or b"\0" in value:
             raise client.CertusError("invalid DOM value")
         _, present, raw = self.page.command(f"{op} {handle} {key} {len(value)}", value)
+        if op == "children":
+            return list(struct.iter_unpack("<QB", raw))
         if op == "connected":
             return bool(present)
         if op == "parent":

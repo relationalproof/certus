@@ -142,7 +142,7 @@ pub fn render_many(s: &[u8], nodes: &[html::Node], roots: &[usize], markdown: bo
         }
         let active = roots.is_empty() || selected || inherited;
         if text {
-            if !blocked && active && lo < hi && hi <= s.len() { write_text(&mut out, &query::decode_text(&s[lo..hi]), markdown); }
+            if node.4 != crate::dom::EMPTY_TEXT && !blocked && active && lo < hi && hi <= s.len() { write_text(&mut out, &query::decode_text(&s[lo..hi]), markdown); }
         } else {
             let skip = blocked || hidden(s, node, html::tag(s, node));
             let start = out.len();
