@@ -138,6 +138,28 @@ class Resources(unittest.TestCase):
             self.op(query("p"))
         self.assertEqual(self.op(SNAP)["markdown"], "42\n")
 
+    def test_request_objects_resolve_without_fetching(self):
+        self.ctx.load(SITE + "path/page", b'<base href="../assets/">')
+        with patch.object(worker, "connect", side_effect=AssertionError("premature request")):
+            result = self.op(evaluate("""const request = new Request('data', {method: 'get'});
+                const copy = request.clone();
+                [request.url, copy.url, request !== copy, copy.method, copy.mode, copy.credentials]"""))
+        self.assertEqual(result["resources"], 0)
+        self.assertEqual(result["value"], [SITE+"assets/data"] * 2 + [True, "GET", "same-origin", "omit"])
+        with patch.object(worker, "connect", return_value=data()) as connect:
+            result = self.op(evaluate("fetch(copy).then(r=>r.json()).then(obj=>obj.n)"))
+        self.assertEqual((result["value"], result["resources"], connect.call_count), (42, 1, 1))
+
+    def test_request_objects_obey_fetch_policy(self):
+        with patch.object(worker, "connect", side_effect=AssertionError("unexpected network access")):
+            self.assertEqual(self.js("""try {new Request('/x',{credentials:'include'})}
+                                       catch(e){e.name}"""), "TypeError")
+            self.assertEqual(self.js("fetch(new Request('/x'),{method:'POST'}).catch(e=>e.name)"), "TypeError")
+            self.assertIn("cross-origin", self.js("fetch(new Request('https://other.example/')).catch(e=>e.message)"))
+        with Session(js=True) as session:
+            session.run(load())
+            self.assertEqual(session.run(evaluate("typeof Request"))["value"], "undefined")
+
     def test_task_order_and_multiple_requests(self):
         with patch.object(worker, "connect", side_effect=[data(), data(b"missing",404,b"text/plain")]):
             result = self.js("""const order = [];

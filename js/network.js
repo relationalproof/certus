@@ -25,20 +25,42 @@
     }
     async json() { return parse(await this.text()); }
   }
+  function validate(input, init) {
+    if (input instanceof Request) input = input.url;
+    if (typeof input !== "string" || !init || typeof init !== "object" ||
+        Object.keys(init).some(k => !["method", "mode", "credentials", "redirect"].includes(k)) ||
+        String(init.method ?? "GET").toUpperCase() !== "GET" ||
+        (init.mode ?? "same-origin") !== "same-origin" ||
+        (init.credentials ?? "omit") !== "omit" || (init.redirect ?? "follow") !== "follow") {
+      throw new TypeError("only same-origin GET without credentials is supported");
+    }
+    if (input.length > 8192) throw new TypeError("fetch limit exceeded");
+    return input;
+  }
+  class Request {
+    constructor(input, init = {}) {
+      const ref = validate(input, init);
+      const reply = parse(bridge(stringify(["resolve-url", ref])));
+      if (reply.error) throw new TypeError(reply.error);
+      this.url = reply.url;
+      this.method = "GET";
+      this.mode = "same-origin";
+      this.credentials = "omit";
+      this.redirect = "follow";
+      this.body = null;
+      this.bodyUsed = false;
+      Object.freeze(this);
+    }
+    clone() { return new Request(this); }
+  }
   function fetch(input, init = {}) {
     return new Promise((resolve, reject) => {
-      if (typeof input !== "string" || !init || typeof init !== "object" ||
-          Object.keys(init).some(k => !["method", "mode", "credentials", "redirect"].includes(k)) ||
-          String(init.method ?? "GET").toUpperCase() !== "GET" ||
-          (init.mode ?? "same-origin") !== "same-origin" ||
-          (init.credentials ?? "omit") !== "omit" || (init.redirect ?? "follow") !== "follow") {
-        throw new TypeError("only same-origin GET without credentials is supported");
-      }
-      if (input.length > 8192 || pending.length >= 8) throw new TypeError("fetch limit exceeded");
-      pending.push({input, resolve, reject});
+      const ref = validate(input, init);
+      if (pending.length >= 8) throw new TypeError("fetch limit exceeded");
+      pending.push({input: ref, resolve, reject});
     });
   }
-  Object.assign(globalThis, {fetch, Response});
+  Object.assign(globalThis, {fetch, Request, Response});
   globalThis.__networkTask = () => {
     if (!pending.length) return false;
     const {input, resolve, reject} = pending.shift();

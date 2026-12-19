@@ -28,10 +28,7 @@ class Resources:
         self.count = 0
         self.spent = 0
 
-    def get(self, ref, kind):
-        if self.count >= 8 or self.spent >= 20:
-            raise client.CertusError("resource budget exceeded")
-        self.count += 1
+    def resolve(self, ref):
         if not self.document.startswith(("http://", "https://")):
             raise client.CertusError("resources require a navigated document")
         try:
@@ -43,6 +40,13 @@ class Resources:
             client.check_string("url", url, 8192)
         except ValueError as exc:
             raise client.CertusError("invalid resource URL") from exc
+        return url
+
+    def get(self, ref, kind):
+        if self.count >= 8 or self.spent >= 20:
+            raise client.CertusError("resource budget exceeded")
+        self.count += 1
+        url = self.resolve(ref)
         start = time.monotonic()
         try:
             return self.worker.get(self.document, url, kind, min(10, 20 - self.spent))
@@ -63,8 +67,10 @@ class Bridge:
         if not isinstance(request, list) or not request or not isinstance(request[0], str):
             raise client.CertusError("invalid DOM operation")
         op, *args = request
-        if op == "fetch" and self.resources and len(args) == 1:
+        if op in ("resolve-url", "fetch") and self.resources and len(args) == 1:
             try:
+                if op == "resolve-url":
+                    return {"url": self.resources.resolve(args[0])}
                 meta, body = self.resources.get(args[0], "fetch")
                 return {**meta, "body": body.decode()}
             except client.CertusError as exc:
