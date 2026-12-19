@@ -20,6 +20,9 @@ def main():
         mode.add_argument("--" + name, dest="format", action="store_const", const=name, help=help_text)
     mode.add_argument("--attr", metavar="NAME", help="one attribute from each matching element")
     fetch.add_argument("--json", action="store_true", help="include final URL, status and redirect count")
+    batch = sub.add_parser("batch", help="run independent offline HTML jobs from JSON lines")
+    batch.add_argument("--workers", type=int, default=4, help="parallel workers, 1 to 32 (default 4)")
+    batch.add_argument("--js", action="store_true", help="enable offline QuickJS steps for trusted content")
     mcp = sub.add_parser("mcp", help="serve MCP over stdio")
     mcp.add_argument("--session", action="store_true", help="enable stateful certus_session")
     session = sub.add_parser("session", help="browse static pages over JSON lines on stdio")
@@ -33,6 +36,15 @@ def main():
     html.add_argument("args", nargs=argparse.REMAINDER, help="dump, query, query-all, attr, text, markdown or guard")
     sub.add_parser("replay", help="replay an offline action trace from stdin")
     args = parser.parse_args()
+    if args.command == "batch":
+        from transport.batch import serve
+        try:
+            return serve(sys.stdin.buffer, sys.stdout.buffer, args.workers, args.js)
+        except ValueError as error:
+            parser.error(str(error))
+        except OSError as error:
+            print(f"certus: {error}", file=sys.stderr)
+            return 1
     if args.command in ("mcp", "session"):
         from transport import mcp, session
         if args.js_network and not args.js:
