@@ -1,19 +1,23 @@
 # JavaScript compatibility with Chromium
 
-On December 19, 2026, Certus matched Chromium on **8 of 12** small application scenarios. A separate interaction probe matched on **83 of 83** cached HTML documents. The probe uses the same local program on each document. Site scripts stay disabled, so these results cannot predict how many production applications will run.
+On December 19, 2026, Certus matched Chromium on **12 of 12** small application scenarios after the DOM and Fetch updates. The first run matched 8. A separate interaction probe matched on **83 of 83** cached HTML documents. The probe uses the same local program on each document. Site scripts stay disabled, so these results cannot predict how many production applications will run.
 
-[Scenario definitions](dynamic.cjs) · [Certus runner](dynamic.py) · [Recorded results](dynamic-results.json) · [Tests](dynamic.test.cjs)
+[Scenario definitions](dynamic.cjs) · [Certus runner](dynamic.py) · [First run](dynamic-results.json) · [Replay](dynamic-replay.json) · [Tests](dynamic.test.cjs)
 
 ## Application scenarios
 
 Each scenario starts with fresh server-rendered markup containing a button and a counter. The same trusted functions run in a new Chromium page and a new persistent Certus session. A scenario passes when all observed return values and the number of resource requests agree. A script error or a pending promise fails the scenario. Chromium must first produce the expected values and request count, or the run stops.
 
-| Group | Matches | Matched behavior | First unsupported operation |
-| --- | ---: | --- | --- |
-| DOM updates | 2/3 | Text and class changes, subtree replacement | Add a class through `classList` |
-| Event dispatch | 2/3 | Bubbling with a one-time listener, canceling a custom event | Register a capture listener |
-| Asynchronous Fetch | 2/3 | Read JSON after a microtask, resolve two requests with `Promise.all` | Construct a `Request` object |
-| Hydration | 2/3 | Attach a counter to existing nodes, retain a listener after a data refresh | Create a replacement element to repair a mismatch |
+| Group | First run | Replay | Newly matched behavior |
+| --- | ---: | ---: | --- |
+| DOM updates | 2/3 | 3/3 | Add a class through `classList` |
+| Event dispatch | 2/3 | 3/3 | Register a capture listener |
+| Asynchronous Fetch | 2/3 | 3/3 | Construct a `Request` object and fetch JSON |
+| Hydration | 2/3 | 3/3 | Create a replacement element to repair a mismatch |
+
+The [replay](https://github.com/relationalproof/certus/commit/a33b2ad) kept all 12 Chromium reference results and request counts unchanged. All 83 snapshot digests and probe outputs matched the first run. The 17 download failures were carried forward. No sites were fetched again.
+
+The [subtree test](dynamic.test.cjs) also ran 96 seeded moves and replacements in one persistent session and checked each turn against Chromium. It compared element order, identity, parents, connectivity, and text. This test is separate from the 12 scenarios. [Transaction tests](../tests/test_dom_edits.py) cover cycles, reattachment, rollback, and stale clicks.
 
 The hydration cases use plain JavaScript. One initializes a counter from a server-supplied attribute and checks the sequence 2, 3, 4 across three calls. Another reuses the same element after fetching new data and tests the listener on a later turn. These checks leave framework bootstrapping, module loading, reconciliation, and rendering untested.
 
@@ -31,7 +35,7 @@ The first heading was the target on 70 pages. The other 13 used the body, so tho
 
 ## Reproduction
 
-The [recorded benchmark](https://github.com/relationalproof/certus/commit/0595101) used the Rattle parser and QuickJS worker built with `./build.sh --js`, Node.js 26.13.1, Playwright 1.58.2, and Chromium 145.0.7632.6. The results include both executable digests, per-turn values, and error messages. Use the [build instructions](../README.md#quick-start) and [Playwright setup](../README.md#chromium-demo) first.
+The [first benchmark](https://github.com/relationalproof/certus/commit/0595101) used the Rattle parser and QuickJS worker built with `./build.sh --js`, Node.js 26.13.1, Playwright 1.58.2, and Chromium 145.0.7632.6. Both reports include executable digests and per-turn results or errors. The replay also records hashes of the DOM and network scripts and the Python bridge. The worker loads these files at runtime, so its executable digest alone cannot identify their versions. Use the [build instructions](../README.md#quick-start) and [Playwright setup](../README.md#chromium-demo) first.
 
 Run the application scenarios without any capture.
 

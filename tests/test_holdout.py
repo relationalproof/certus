@@ -183,3 +183,16 @@ class Holdout(unittest.TestCase):
             self.assertCountEqual(outcomes, [True, True, False])
         for case in cases:
             self.assertEqual(case["match"], case["reference"] == case["actual"])
+
+    def test_dynamic_replay_preserves_reference_and_input_digests(self):
+        original = json.loads((BENCH / "dynamic-results.json").read_text())
+        replay = json.loads((BENCH / "dynamic-replay.json").read_text())
+        self.assertEqual(replay["pages"], original["pages"])
+        self.assertEqual(replay["chromium"], original["chromium"])
+        self.assertEqual(len(replay["fixtures"]), 12)
+        for before, after in zip(original["fixtures"], replay["fixtures"]):
+            with self.subTest(case=before["name"]):
+                for key in ("group", "name", "reference"):
+                    self.assertEqual(before[key], after[key])
+                self.assertTrue(after["match"])
+                self.assertEqual(after["actual"], before["reference"])

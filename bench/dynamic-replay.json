@@ -1,0 +1,2296 @@
+{
+  "utc": "2026-12-19T19:39:05.173Z",
+  "node": "v26.13.1",
+  "chromium": "145.0.7632.6",
+  "playwright": "1.58.2",
+  "parser_sha256": "1c0998d1ce6fe13a3ccb24efb42d1d70f2d8f6ba552f0582382a34b1bb11f9ff",
+  "worker_sha256": "b75a85d83a201454ec39bdefd34c7311b8ea58ff55dd2bbfb7e518e969554600",
+  "runtime_sha256": {
+    "js/dom.js": "d561e21a5ec215ff436bf00b9446b6c49e5c578002dddd8401e059ce4dd96f5d",
+    "js/network.js": "edea6f59422d1d1ea494a159a190fdc95a5afbe771994c857b54e9c5e65d14f8",
+    "transport/javascript.py": "aa76bc4c3f6e48f01d20e359564adac1f699db3828abb3a1629793e51abf2f5f"
+  },
+  "fixtures": [
+    {
+      "group": "dom",
+      "name": "text and attribute",
+      "reference": {
+        "values": [
+          true,
+          "A & B"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          true,
+          "A & B"
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    {
+      "group": "dom",
+      "name": "subtree replacement",
+      "reference": {
+        "values": [
+          0,
+          "replaced"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          "replaced"
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    {
+      "group": "dom",
+      "name": "classList",
+      "reference": {
+        "values": [
+          "2"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          "2"
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    {
+      "group": "events",
+      "name": "bubble and once",
+      "reference": {
+        "values": [
+          "2",
+          "2AB",
+          "2ABA"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          "2",
+          "2AB",
+          "2ABA"
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    {
+      "group": "events",
+      "name": "cancel custom event",
+      "reference": {
+        "values": [
+          false,
+          "done"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          false,
+          "done"
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    {
+      "group": "events",
+      "name": "capture listener",
+      "reference": {
+        "values": [
+          "2",
+          "capture"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          "2",
+          "capture"
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    {
+      "group": "fetch",
+      "name": "JSON and microtask",
+      "reference": {
+        "values": [
+          [
+            200,
+            "ready",
+            true
+          ],
+          "Certus 42"
+        ],
+        "requests": 1
+      },
+      "actual": {
+        "values": [
+          [
+            200,
+            "ready",
+            true
+          ],
+          "Certus 42"
+        ],
+        "requests": 1
+      },
+      "match": true
+    },
+    {
+      "group": "fetch",
+      "name": "two promises",
+      "reference": {
+        "values": [
+          84
+        ],
+        "requests": 2
+      },
+      "actual": {
+        "values": [
+          84
+        ],
+        "requests": 2
+      },
+      "match": true
+    },
+    {
+      "group": "fetch",
+      "name": "Request object",
+      "reference": {
+        "values": [
+          42
+        ],
+        "requests": 1
+      },
+      "actual": {
+        "values": [
+          42
+        ],
+        "requests": 1
+      },
+      "match": true
+    },
+    {
+      "group": "hydration",
+      "name": "attach to server markup",
+      "reference": {
+        "values": [
+          "2",
+          "3",
+          "4"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          "2",
+          "3",
+          "4"
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    {
+      "group": "hydration",
+      "name": "refresh after attachment",
+      "reference": {
+        "values": [
+          true,
+          "42",
+          "42!"
+        ],
+        "requests": 1
+      },
+      "actual": {
+        "values": [
+          true,
+          "42",
+          "42!"
+        ],
+        "requests": 1
+      },
+      "match": true
+    },
+    {
+      "group": "hydration",
+      "name": "replace mismatched node",
+      "reference": {
+        "values": [
+          true,
+          "client"
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          true,
+          "client"
+        ],
+        "requests": 0
+      },
+      "match": true
+    }
+  ],
+  "pages": {
+    "linux": {
+      "sha256": "3240311b59890b021f631dd817260611e8d5e24133f95e0419ba70971528268e",
+      "reference": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "debian": {
+      "sha256": "40b4c0177d96be575975e3b9516682634c0c9bf13f46b642e202f4fb0b32f042",
+      "reference": {
+        "values": [
+          4,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          4,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "freebsd": {
+      "sha256": "e8008fc4dbec1cee3edec4b78e17eb09c9e2236e61a1f9d58aa5d192961686c9",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "git": {
+      "sha256": "a9d1b3f836bfdde5b58c40754aca78d109fb6c0f64da40fa7704b73c1d1726e9",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "curl": {
+      "sha256": "adfbe9e5ac783deee3a0b1531e863e7d006ec742e9cec18612ce66e013b76d34",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "redis": {
+      "sha256": "bac920907e8d3f75ab2f788ad8f53eda40655f7f21ed51fb1df8ecdc6331410f",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "ruby": {
+      "sha256": "16d4eb4b78709209c6e0df6d0be37690b256fea241b8d7fc369f0ce09d32f2fd",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "julia": {
+      "sha256": "5e05a1209338ac5f5116a887f1bcc6c1e230f03cec56c06ffe65850a4cef3e05",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "blender": {
+      "error": "HTTP status 403"
+    },
+    "libreoffice": {
+      "sha256": "50d67e9eb1c8ddf63ae237552f307264f1bcf4b245646e00d739bfe1f3a747eb",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "typescript": {
+      "sha256": "e14436a220f04778f0b976e74f1fd705caaa8e5b203ec505e6b49a80eedb39f4",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "vue": {
+      "sha256": "2d980ebdac5847ee07b0d94368762a3e6894ce677e05ed5c1cffc3d284b2cbe6",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "svelte": {
+      "sha256": "510ba8e588d96c248bd17a27305166e66bebb7e1aac418b98d92f0dd42401b37",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "django": {
+      "sha256": "2c8e82c4c2aa949b30520b1aa5bd796cbcc2bcb2ce664cc4043af44487869ca2",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "pandas": {
+      "sha256": "18f9590820aa803bf539ee96918468668e20c416939a6a0a1db0535e26336edd",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "numpy": {
+      "sha256": "f7f8855d724b294817c5d871aefa512b9e346f7c15457c4bfa251348ef95a06e",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "docker": {
+      "sha256": "78ec9047803cb7214c63b5a9d23e48a2edb815dd9edaa2f3a995b8909bf48ed8",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "nginx": {
+      "sha256": "f8ce6a3dd8c04aa112d59802e308212610e9b0d705f54d131431544f8f893f4e",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "zig": {
+      "sha256": "67a61a8cdabbdf9009f10b0d319e76a52a3cb2deae65341f1c6e459a35ccce80",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "tailwind": {
+      "sha256": "32a930b410faf82b275f5d83b177deedda8c01e6600d10bfb58bdf7b2a65fbb4",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "reuters": {
+      "error": "HTTP status 401"
+    },
+    "ap": {
+      "sha256": "a0df47cbddbc18ffd7223d54355bb4e01812cb9c74d81ee3cb191f2140e7c6fa",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "aljazeera": {
+      "sha256": "d82bb3fe9791c8f9fdc1cbe20cb6333b220497fc205ed7e3c0823157bbbc3a88",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "dw": {
+      "sha256": "cd191a8a58937c67f3111b10ff25af6610ba32fb7be1533c741fecc1653573f3",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "economist": {
+      "error": "HTTP status 403"
+    },
+    "wired": {
+      "sha256": "761e4271a192a38ef7273226047d0b7c2378b28a8fba360ac68e5a1e790badd0",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "verge": {
+      "sha256": "cea1933e0e0acb703bb60ba6aa05c89c39deff40fd7f008a61097f29e9e544e5",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "arstechnica": {
+      "sha256": "a7f3888614b2f5c406fbdde53e4a717f659d0d8ea0e0949d5c622a6e249c12f7",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "techcrunch": {
+      "sha256": "4be99225849b8a04d034fc00585e258d4c550aa9fe66653549bc328486e22bc3",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "propublica": {
+      "sha256": "a801d208fd6ad4a1f6dca72531e7810602cfa3ca407e12ad9c4155b8e21acaeb",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "mit": {
+      "sha256": "8f5fe98e4719db24068ffb97eba5399f4aee90da006bbd2cab9e5aa03179ab24",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "stanford": {
+      "sha256": "e776c2cedfe421b3e5fa84d8da6984a9cd731eaaccbcff6c2b4517eddf7911aa",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "berkeley": {
+      "sha256": "97b4edb0d8987fc3b3a50ccca0ee65ee351f780ecca337e276f1e69d27a8b03f",
+      "reference": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "oxford": {
+      "error": "HTTP status 403"
+    },
+    "cambridge": {
+      "sha256": "d3776cb6de74422fbf292f424f81f04353cfd480e6ec570b2d8e917a4602b54a",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "eth": {
+      "sha256": "70d2b34550bc3405b007f45431ae3e15e1910cb447d4d353f4f86c65b03fbf6f",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "toronto": {
+      "sha256": "cc4527b8a38f46c8c8eee5612de39c9bb95ad58683933e5af6c3ee135757a20d",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "tokyo": {
+      "sha256": "e0a2f52be1c1cb1c84260625fdf383323c9d94894f17b7f709bedbc444decd27",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "nus": {
+      "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "melbourne": {
+      "error": "HTTP status 403"
+    },
+    "gutenberg": {
+      "sha256": "4fb73359e734f3a1523ffca3db8b2e1238d1d3a124b37b444560499dcffa0a66",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "openlibrary": {
+      "sha256": "7bf3ac293311dd78dc7acde51c310f46eb5e858440f1d77e6a99b5443864bdf2",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "wikipedia": {
+      "sha256": "39c7369ba4677ad31975322243440a4b29dae502198b6f69af3d41ac7800ea9d",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "smithsonian": {
+      "error": "HTTP status 403"
+    },
+    "met": {
+      "error": "HTTP status 429"
+    },
+    "moma": {
+      "error": "HTTP status 403"
+    },
+    "louvre": {
+      "sha256": "280c8599a6f548afaff6bf7516e23613ee035a5c610678faa8c8bc168b43074a",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "rijksmuseum": {
+      "sha256": "cec69166ab8b9e0a13c6593cc33876070195946bf694279e077c575ffa4e4d0b",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "britishmuseum": {
+      "sha256": "4d0f63ca3e1adbf2823bf4845f73f3414d06f829b9eb76afb5db449b4ae13c1f",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "loc": {
+      "sha256": "808448bf25e2303ac3104c1447467ade7af0f7e45b92472f4aef361f18d87ceb",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "canada": {
+      "sha256": "1e4217f15a5afa797a18717cbab5befa60d26533cc2a601c779228cd8341833a",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "australia": {
+      "sha256": "936346778354d9f2ee1a87da70412c7b3e5c50b8f810bc0a309aaac54cbe3b70",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "newzealand": {
+      "error": "HTTP status 403"
+    },
+    "singapore": {
+      "sha256": "ecfb8cd97d2341a4da9c6f69402a11a2de3996786b013fd7621427fc83e0bc5f",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "india": {
+      "sha256": "55931a33ecc49d2f6d6e2e2efa16f0d0812760aa04608f9e18d4757261843a60",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "sweden": {
+      "error": "HTTP status 403"
+    },
+    "netherlands": {
+      "sha256": "0965209f641e11e70de92381497b518e4f91af8f6a889ae917daa93b28fbc88f",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "switzerland": {
+      "sha256": "b7c1cd5c711bbf8f39bddfb0a86f5cac1b6e13358996a65b88c5943cb2bfb1ab",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "mexico": {
+      "sha256": "5b3c4c6fe2fcf61a257a25cdc219ab1af0cfe888926fff0cb4d414a85e0797a7",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "southafrica": {
+      "sha256": "6dc89c162b2e5072228103be09b6e4916f69fd451e41b8d7d27f79d4c809e712",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "esa": {
+      "sha256": "c48a51996a4365ca80b9bbdd8491f12024d963fdb6fd2fe015d016aa40d5d39c",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "noaa": {
+      "error": "HTTP status 403"
+    },
+    "usgs": {
+      "error": "HTTP status 403"
+    },
+    "nature": {
+      "sha256": "83b238c6861886574ac857dc0480769cf05709b64ac82373e76a159839cfe373",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "science": {
+      "error": "HTTP status 403"
+    },
+    "plos": {
+      "error": "HTTP status 403"
+    },
+    "biorxiv": {
+      "sha256": "3d09d23eb2e9547a0b17809f561ae83c5749f140b84775d361e70a3eb49f8c77",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "pubmed": {
+      "sha256": "2b6efc9b7bd6e4b60b471d4e02e531358ee7c3c961a5eb6c9f8d3e2007b66495",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "ourworldindata": {
+      "sha256": "36b11d2ead30131b379ccef111d631a1528d57da6c135c67a78455e0a6bf67be",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "crossref": {
+      "sha256": "8e3635b7773ba3c0a661f994de562266942e73949d99e0161e86686a02cb332f",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "cloudflare": {
+      "sha256": "1e6d6f214611b9569a518af8e220045be41418e968dda6df2f66cc204058ceb2",
+      "reference": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "netlify": {
+      "sha256": "bb226f6a430887feef8c5dcea32ce91656b2642ff0c9edd8520c38cd12dde9f1",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "digitalocean": {
+      "sha256": "9e6441194cd6ff13c799bceb9c032807a16d81ee1bd04a4fd72ceda9286078ad",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "stripe": {
+      "sha256": "2457bd222cb2322ad70e51db9ff4fd6f875c7b1abb22a251705a01c182f5805b",
+      "reference": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          2,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "figma": {
+      "sha256": "0c44f03a7b25ca99a6b529f7107565c84defade9fdf1ab396609db9cbcd4486d",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "slack": {
+      "sha256": "c464ce09dfe24f58d6573af0c7e139cc2d2baa72579e0801ec3a8330d60d52a7",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "notion": {
+      "sha256": "592aa0fb8063d9e5b19ae44f3983383e4ed868e8717d8bed136e42341d346072",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "atlassian": {
+      "sha256": "f3f57d217b22123cf76db481991f987147e3a8b284a42c7f918edcad114d6242",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "dropbox": {
+      "sha256": "290160fb69d918d9ef69b169403e66090ef454c4c2d41be50117175ff191be52",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "gitlab": {
+      "sha256": "94d193ed3d8332489d8a827065b5bd90a99fe15bc5036f82535678271f99cf6d",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "ikea": {
+      "sha256": "d6bfeeeeb0e91b290355d61d1d34dcace7814a0120e881e83950d767c4e57c50",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "ebay": {
+      "error": "HTTP status 403"
+    },
+    "etsy": {
+      "error": "HTTP status 403"
+    },
+    "target": {
+      "sha256": "057d04818e5f0a5cca2b7c5e0199841feb275affc3aa4573e1dacc1f08b5b48c",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "apple": {
+      "sha256": "925837e29408535d10396b4e774bb1583e24bc317f540e66ca7978ec6a0824dd",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "patagonia": {
+      "sha256": "dd4b3a76c808270a1b6502edadbd8177150aac0187d69f5d6439023cfcd9adb4",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "airbnb": {
+      "sha256": "e308c6a1b17792fb962f35b268992be17214a391ed0918ed77e2c3abd959ac07",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "booking": {
+      "sha256": "7aecd7c6ed9a7de9c4740f8cae83c2e15e64b7ec321c8ecf8b8c574a764cce62",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "lonelyplanet": {
+      "sha256": "78546191f8577d844ce1535cf90979b418c1477b38c8c8f826945e5e0ef74162",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "amtrak": {
+      "sha256": "44988ebf06ff64fd39e7aa4338870fb6505e11bba0e2d439703c5c50dfac5adb",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "nhk": {
+      "sha256": "1762631bec617c69ec8101c3770912b38a0bb9d94f5ed5dd303772a1cd7b44b1",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "asahi": {
+      "sha256": "97ca9d0a45ba6f2dc6db78f7f72cdd06612fd967a994201650ceeeadb42f81ce",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "naver": {
+      "sha256": "c7f89497204fa3b7a9d2a3c9c4fe93c6042056cf94d5dcf8d9b1324242f7943c",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "cna": {
+      "sha256": "f5cfc6e9faa7d7f58b04436c0198aca4f4125f0cdcdf0325ab8082f64d3b7d60",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "udn": {
+      "sha256": "0b107c30e03e2df67d96a3dc01b68823c4ac6048cb1fb00c66e6cc07391af7fc",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "lemonde": {
+      "sha256": "a8c18cbb83e8da48ef5e1609b7b450eb3b6d29889824f844371da62ae53f44fe",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "elpais": {
+      "error": "HTTP status 403"
+    },
+    "spiegel": {
+      "sha256": "a16ca03fa6e538dce57e80c16f2195e272f880ed04dc8c1bb700d06282bac1c4",
+      "reference": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          0,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "globo": {
+      "sha256": "0c7414bd3890fddcd90ea1ee27bbf5ad91b71cd958ec350dc5cd570f5fd65f5c",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    },
+    "hurriyet": {
+      "sha256": "bab129bb8bdcb0f38ba8bc0ff2218865eba4aa40f71680c8fde0e16caeb6405e",
+      "reference": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "actual": {
+        "values": [
+          1,
+          [
+            "attached",
+            true
+          ]
+        ],
+        "requests": 0
+      },
+      "match": true
+    }
+  }
+}
