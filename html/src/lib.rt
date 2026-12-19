@@ -341,6 +341,19 @@ fn table_parent(s: &[u8], nodes: &[Node], parent: usize, section: bool) -> usize
     id
 }
 
+// A form end tag removes only the form from the open stack. Its children
+// keep their DOM parents. When the last child closes, skip the retired form.
+// Nested form starts are ignored, so every form up to this ID has closed.
+fn skip_form(s: &[u8], nodes: &[Node], parent: usize, retired: usize) -> usize
+    ensures { result ≤ parent }
+{
+    if parent > 0 && parent <= retired && parent <= nodes.len() {
+        let node = nodes[parent - 1];
+        if node.0 < parent && tag(s, node).eq_ignore_ascii_case(b"form") { return node.0; }
+    }
+    parent
+}
+
 // Iterative construction uses the parent links as the stack of open elements.
 pub fn parse(s: &[u8]) -> Vec<Node>
     ensures bound { length result ≤ length s.now }
@@ -352,6 +365,8 @@ pub fn parse(s: &[u8]) -> Vec<Node>
     // Avoid walking the ancestor chain on every block start in deep documents.
     let mut paragraph = 0usize;
     let mut anchor = 0usize;
+    let mut form = 0usize;
+    let mut retired = 0usize;
     let mut i = 0usize;
     let mut raw: &[u8] = b"";
     while i < s.len() {
@@ -367,6 +382,14 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         if anchor > parent { anchor = 0; }
         if paragraph > parent { paragraph = 0; }
         if kind == CLOSE {
+            if name.eq_ignore_ascii_case(b"form") {
+                if form != 0 {
+                    retired = form;
+                    form = 0;
+                    parent = skip_form(s, &nodes, parent, retired);
+                }
+                continue;
+            }
             if name.eq_ignore_ascii_case(b"head") && parent > 0
                 && tag(s, nodes[parent - 1]).eq_ignore_ascii_case(b"head") {
                 after_head = true;
@@ -377,11 +400,12 @@ pub fn parse(s: &[u8]) -> Vec<Node>
                     let empty = append(&mut nodes, (parent, false, lo, hi, false), s.len());
                     prove! { empty ≡ true };
                 }
-                parent = up;
+                parent = skip_form(s, &nodes, up, retired);
             }
             raw = b"";
             continue;
         }
+        if form != 0 && kind == OPEN && name.eq_ignore_ascii_case(b"form") { continue; }
         if after_head && raw.is_empty() {
             let metadata = if kind == TEXT { only_space(name) } else { head_content(name) };
             if !metadata {
@@ -410,12 +434,14 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         if kind == OPEN && (name.len() == 2 || (anchor != 0 && name.len() == 1)) {
             parent = peer_parent(s, &nodes, parent, name);
         }
+        parent = skip_form(s, &nodes, parent, retired);
         let added = append(&mut nodes, (parent, kind == TEXT, lo, hi, false), s.len());
         prove! { added ≡ true };
         if kind == OPEN && name.eq_ignore_ascii_case(b"template") {
             i = after_template(s, i);
         } else if added && kind == OPEN && !is_void(name) {
             parent = nodes.len();
+            if name.eq_ignore_ascii_case(b"form") { form = parent; }
             if name.eq_ignore_ascii_case(b"p") { paragraph = parent; }
             if anchor == 0 && name.eq_ignore_ascii_case(b"a") { anchor = parent; }
             if is_raw(name) { raw = name; }

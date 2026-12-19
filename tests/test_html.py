@@ -120,6 +120,20 @@ class HTML(unittest.TestCase):
         self.assertEqual(run(b"<p><button><div>x</div></button></p>", "query",
                              "p > button > div"), b"3\n")
 
+    def test_form_end_preserves_open_descendants(self):
+        page = (b"<main><form><div><div><input></form><a>help</a></div>"
+                b"<span>note</span></div><button>next</button></main>")
+        self.assertEqual(run(page, "query", "form > div > div > a"), b"6\n")
+        self.assertEqual(run(page, "query", "form > div > span"), b"8\n")
+        self.assertEqual(run(page, "query", "main > button"), b"10\n")
+        self.assertEqual(run(page, "query", "form button"), b"")
+
+    def test_nested_and_sequential_forms(self):
+        page = b"<main><form><form><input></form></form><form><input></form><hr>"
+        self.assertEqual(run(page, "query-all", "main > form"), b"2\n4\n")
+        self.assertEqual(run(page, "query-all", "form > input"), b"3\n5\n")
+        self.assertEqual(run(page, "query", "main > hr"), b"6\n")
+
     def test_deep(self):
         depth = 8192
         nodes = self.tree(b"<div>" * depth + b"x" + b"</div>" * depth + b"<hr>")
