@@ -1,4 +1,5 @@
 """Functional tests for byte-oriented attributes, selectors, and extraction."""
+from html.entities import html5
 import random
 import subprocess
 import unittest
@@ -33,6 +34,20 @@ class Query(unittest.TestCase):
         page = '<div id="寶&#x5bf6;" class="a&#32;b">x&#65;&#x1F30E;&amp;lt;&unknown;</div>'.encode()
         self.assertEqual(run(page, "query", "#寶寶.b"), b"1\n")
         self.assertEqual(run(page, "text"), "xA🌎&lt;&unknown;\n".encode())
+
+    def test_all_named_references(self):
+        # Attribute output preserves whitespace, including Tab, NewLine, and nbsp.
+        keys = sorted(key for key in html5 if key.endswith(";"))
+        self.assertEqual(len(keys), 2125)
+        page = '<p title="' + '|'.join('&' + key for key in keys) + '">'
+        expected = '|'.join(html5[key] for key in keys) + '\n'
+        self.assertEqual(run(page.encode(), "attr", "1", "title"), expected.encode())
+
+    def test_named_references_are_case_sensitive_and_decoded_once(self):
+        page = (b'<p id="x&trade;">&NotEqualTilde; &mdash; &rsquo; &equiv; &middot; '
+                b'&reg; &amp;trade; &TRADE; &TrAdE; &trade &amp;&lt;</p>')
+        self.assertEqual(run(page, "query", "#x™"), b"1\n")
+        self.assertEqual(run(page, "text"), "≂\u0338 — ’ ≡ · ® &trade; ™ &TrAdE; &trade &<\n".encode())
 
     def test_reject(self):
         for css in ["", " ", "a >", "a>>b", ">", "[", "a[]", "[a='x]", "a#", ".",

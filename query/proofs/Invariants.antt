@@ -1,7 +1,7 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.query.crate.given use query_selector_all-given, has_word-given, step-given, collect-given, compile-given, ident-given, decode-given, run-given, attr-given
+from Rattle.query.crate.given use named-given, query_selector_all-given, has_word-given, step-given, collect-given, compile-given, ident-given, decode-given, run-given, attr-given
 from Rattle.query.specs use picked, run as prefix
 from RattleGenerated.Prelude use ⊤, length, ◌≤◌, ◌<◌, ◌-◌, ◌+◌, ◌≡◌, ◌++◌
 
@@ -61,4 +61,12 @@ collect = record {
 abbrev pub query_selector_all {𝓁} : query_selector_all-given {𝓁, _}
 query_selector_all = record {
   loop-test = λ now. length now.flags ≡ length now.nodes.now;
+}
+
+abbrev pub named {𝓁} : named-given {𝓁, _}
+named = record {
+  loop-low = λ now. ⊤;
+  loop-low-measure = λ now. now.high - now.low;
+  loop-j = λ now. ⊤;
+  loop-j-measure = λ now. length now.table - now.j;
 }

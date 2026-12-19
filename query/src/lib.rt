@@ -1,6 +1,8 @@
 #![targets("x86_64-linux")]
 #![total]
 
+mod entities;
+
 // Attribute scanner modes: spaces, name, unquoted value or the quote byte.
 fn accepts(mode: u8, b: u8) -> bool
     ensures { result ≡ specs.accepts mode b }
@@ -63,15 +65,33 @@ pub fn attr<'a>(s: &'a [u8], node: html::Node, key: &[u8]) -> Option<&'a [u8]> {
     None
 }
 
-fn entity(s: &[u8]) -> Option<char> {
-    if s == b"amp" { return Some('&'); }
-    if s == b"lt" { return Some('<'); }
-    if s == b"gt" { return Some('>'); }
-    if s == b"quot" { return Some('"'); }
-    if s == b"apos" { return Some('\''); }
-    if s == b"nbsp" { return Some(' '); }
-    if s == b"copy" { return Some('©'); }
-    if s == b"hellip" { return Some('…'); }
+// Each width has its own sorted bucket. Values can contain two Unicode scalars.
+fn named(name: &[u8], out: &mut Vec<u8>) -> bool {
+    if name.len() > 31 { return false; }
+    let table = entities::bucket(name.len());
+    let width = name.len() + 6;
+    let mut low = 0usize;
+    let mut high = table.len() / width;
+    while low < high {
+        let mid = low + (high - low) / 2;
+        let i = mid.saturating_mul(width);
+        if i > table.len() || table.len() - i < width { return false; }
+        let end = i + name.len();
+        let key = &table[i..end];
+        if key == name {
+            let mut j = end;
+            while j < end + 6 && j < table.len() && table[j] != 0 {
+                out.push(table[j]);
+                j += 1;
+            }
+            return true;
+        }
+        if key < name { low = mid + 1; } else { high = mid; }
+    }
+    false
+}
+
+fn numeric(s: &[u8]) -> Option<char> {
     if s.len() < 2 || s[0] != b'#' { return None; }
     let hex = s[1] == b'x' || s[1] == b'X';
     let start = if hex { 2usize } else { 1usize };
@@ -94,11 +114,21 @@ pub fn decode(s: &[u8]) -> Vec<u8> {
     while i < s.len() {
         if s[i] == b'&' {
             let mut j = i + 1;
-            while j < s.len() && j - i < 16 && s[j] != b';' { j += 1; }
+            while j < s.len() && j - i < 32 && s[j] != b';' && s[j] != b'&' { j += 1; }
             if j < s.len() && s[j] == b';' {
-                if let Some(c) = entity(&s[i+1..j]) {
+                let key = &s[i+1..j];
+                if key == b"amp" {
+                    out.push(b'&');
+                    i = j + 1;
+                    continue;
+                }
+                if let Some(c) = numeric(key) {
                     let mut buf = [0u8; 4];
                     out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+                    i = j + 1;
+                    continue;
+                }
+                if named(key, &mut out) {
                     i = j + 1;
                     continue;
                 }
