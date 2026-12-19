@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { parseArgs } = require('node:util');
 
 const root = path.resolve(__dirname, '..');
 const cache = path.join(root, '.work/compatibility');
@@ -127,29 +128,43 @@ function score(input, ref) {
   };
 }
 
-function measure(input) {
+function measure(input, baseline) {
   const modes = ['bench', 'bench-query', 'bench-markdown'];
   const timing = {};
-  const batch = (mode, n) => {
-    const ns = Number(command(input, mode, String(n)));
+  const batch = (binary, mode, n) => {
+    const ns = Number(execFileSync(binary, [mode, String(n)], { input, timeout: 15000 }));
     assert.ok(Number.isSafeInteger(ns) && ns > 0);
     return ns;
   };
   for (const mode of modes) {
     const probe = Math.max(1, Math.floor(524288 / input.length));
-    const ns = batch(mode, probe);
+    const ns = batch(parser, mode, probe);
     const iterations = Math.max(1, Math.min(100000, Math.round(10000000 * probe / ns)));
     timing[mode] = { iterations, batches_ns: [] };
+    if (baseline) {
+      batch(baseline, mode, probe);
+      timing[mode].baseline_batches_ns = [];
+    }
   }
-  for (let i = 0; i < 9; i++) {
+  // Rotate the three workloads and alternate which binary goes first.
+  for (let i = 0; i < (baseline ? 12 : 9); i++) {
     for (const mode of modes) {
       const t = timing[mode];
-      t.batches_ns.push(batch(mode, t.iterations));
+      if (baseline && i % 2 === 0) t.baseline_batches_ns.push(batch(baseline, mode, t.iterations));
+      t.batches_ns.push(batch(parser, mode, t.iterations));
+      if (baseline && i % 2 === 1) t.baseline_batches_ns.push(batch(baseline, mode, t.iterations));
     }
     modes.push(modes.shift());
   }
   for (const t of Object.values(timing)) {
-    t.median_ns = Math.round([...t.batches_ns].sort((a, b) => a - b)[4] / t.iterations);
+    const perPage = samples => {
+      const sorted = [...samples].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      return Math.round(median / t.iterations);
+    };
+    t.median_ns = perPage(t.batches_ns);
+    if (baseline) t.baseline_median_ns = perPage(t.baseline_batches_ns);
   }
   return timing;
 }
@@ -161,6 +176,7 @@ function readPage(name, record) {
 }
 
 async function main() {
+  const { values: { baseline } } = parseArgs({ options: { baseline: { type: 'string' } } });
   const report = JSON.parse(fs.readFileSync(path.join(cache, 'manifest.json')));
   const sites = require('./sites.json');
   const entries = Object.entries(sites).flatMap(([group, items]) =>
@@ -168,6 +184,8 @@ async function main() {
   assert.deepEqual(Object.entries(report.pages).map(([name, p]) => [name, p.group, p.url]), entries);
   const pages = Object.entries(report.pages).filter(([, p]) => !p.error);
   assert.ok(pages.length, 'No HTML captured');
+  report.replay_utc = new Date().toISOString();
+  if (baseline) report.baseline_sha256 = createHash('sha256').update(fs.readFileSync(baseline)).digest('hex');
   report.selectors = selectors;
   report.cpu = os.cpus()[0].model;
   report.affinity = fs.readFileSync('/proc/self/status', 'utf8').match(/Cpus_allowed_list:\s*(.*)/)[1];
@@ -191,11 +209,11 @@ async function main() {
   } finally {
     await browser.close();
   }
-  for (const [name, p] of pages) p.timing = measure(readPage(name, p));
+  for (const [name, p] of pages) p.timing = measure(readPage(name, p), baseline);
   const out = path.join(root, '.work/compatibility-results.json');
   fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
   console.log('Wrote', out);
 }
 
-module.exports = { compare, reference, score, selectors };
+module.exports = { compare, measure, reference, score, selectors };
 if (require.main === module) main().catch(err => { console.error(err); process.exitCode = 1; });

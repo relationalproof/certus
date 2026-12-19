@@ -125,3 +125,15 @@ python3 bench/compatibility_report.py
 Only the capture step contacts the listed sites. It makes one stateless fetch per URL, follows allowed redirects, and replaces the local manifest in `.work/compatibility/`. Page bodies remain local. Reuse the last two commands to compare the same inputs offline. To match the recorded CPU affinity, use `taskset -c 14 node bench/compatibility.cjs` if CPU 14 is available.
 
 The offline comparator verifies each body against its manifest and writes `.work/compatibility-results.json`. In each page's `comparison` object, the count arrays follow the top-level selector list. The mismatch and shared-empty arrays contain zero-based selector indices. Compare SHA-256 digests across captures before attributing changes to a parser revision. Public pages change over time.
+
+### Compare two parser binaries
+
+To measure a change on the same host, save the baseline executable outside Bazel's output tree before rebuilding. Keep the captured pages and manifest in place. The following command assumes the older binary is at `.work/certus-baseline` and the current build is in `bazel-bin`.
+
+```sh
+export NODE_PATH="$PWD/.work/node_modules"
+node bench/compatibility.cjs --baseline .work/certus-baseline
+python3 bench/compatibility_report.py
+```
+
+This mode compares the current build with Chromium and measures both binaries after Chromium exits. It warms up both implementations, uses identical iteration counts per page and operation, and runs 12 rounds. It alternates the binary order every round and rotates the three operations. The report records both binary digests and both sets of raw batch timings. The median per-page change is the median of the current-to-baseline time ratios minus one. It can differ from the ratio of the two overall medians.

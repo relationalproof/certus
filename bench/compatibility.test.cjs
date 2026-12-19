@@ -1,13 +1,36 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { chromium } = require('playwright');
-const { compare, reference, score, selectors } = require('./compatibility.cjs');
+const { compare, measure, reference, score, selectors } = require('./compatibility.cjs');
+const path = require('node:path');
 
 const html = '<!doctype html><html><head><title>Example</title></head><body>' +
   '<main><p>One <img alt="icon"></p><a href="/x?a=1&amp;b=2">Two</a>' +
   '<span hidden>hidden</span><span aria-hidden="true">hidden</span></main>' +
   '<script>document.querySelector("main").remove()</script></body></html>';
 const input = Buffer.from(html);
+
+test('single and paired timings use the recorded batch size and median', () => {
+  const parser = path.resolve(__dirname, '../bazel-bin/parse/certus_html');
+  for (const baseline of [undefined, parser]) {
+    const result = measure(input, baseline);
+    assert.deepEqual(Object.keys(result), ['bench', 'bench-query', 'bench-markdown']);
+    for (const t of Object.values(result)) {
+      assert.ok(t.iterations > 0);
+      assert.equal(t.batches_ns.length, baseline ? 12 : 9);
+      const batches = [...t.batches_ns].sort((a, b) => a - b);
+      const median = baseline ? (batches[5] + batches[6]) / 2 : batches[4];
+      assert.equal(t.median_ns, Math.round(median / t.iterations));
+      if (baseline) {
+        assert.equal(t.baseline_batches_ns.length, 12);
+        const old = [...t.baseline_batches_ns].sort((a, b) => a - b);
+        assert.equal(t.baseline_median_ns, Math.round((old[5] + old[6]) / 2 / t.iterations));
+      } else {
+        assert.equal(t.baseline_batches_ns, undefined);
+      }
+    }
+  }
+});
 
 test('static DOM metrics', async t => {
   const browser = await chromium.launch();

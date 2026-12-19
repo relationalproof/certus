@@ -53,8 +53,20 @@ def report(data):
     print("| Operation | Median | p95 |")
     print("| --- | ---: | ---: |")
     print("| Download (ms) |", distribution(p["fetch_ns"] / 1e6 for p in available), "|")
-    for mode, label in [("bench", "Parse"), ("bench-query", "Query"), ("bench-markdown", "Markdown")]:
+    modes = [("bench", "Parse"), ("bench-query", "Query"), ("bench-markdown", "Markdown")]
+    for mode, label in modes:
         print(f"| {label} (µs) |", distribution(p["timing"][mode]["median_ns"] / 1000 for p in available), "|")
+
+    if "baseline_sha256" in data:
+        print()
+        print("| Operation | Baseline median | Current median | Median per-page change |")
+        print("| --- | ---: | ---: | ---: |")
+        for mode, label in modes:
+            timings = [p["timing"][mode] for p in available]
+            old = [t["baseline_median_ns"] for t in timings]
+            new = [t["median_ns"] for t in timings]
+            delta = median(b / a - 1 for a, b in zip(old, new))
+            print(f"| {label} | {median(old)/1000:.2f} µs | {median(new)/1000:.2f} µs | {delta:+.1%} |")
 
     def mark(same):
         return "Yes" if same else "No"
