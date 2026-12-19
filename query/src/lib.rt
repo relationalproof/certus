@@ -91,20 +91,60 @@ fn named(name: &[u8], out: &mut Vec<u8>) -> bool {
     false
 }
 
-fn numeric(s: &[u8]) -> Option<char> {
+// HTML uses Windows-1252 replacements for these legacy control references.
+fn scalar(code: u32) -> char {
+    match code {
+        0 => '�',
+        128 => '€',
+        130 => '‚',
+        131 => 'ƒ',
+        132 => '„',
+        133 => '…',
+        134 => '†',
+        135 => '‡',
+        136 => 'ˆ',
+        137 => '‰',
+        138 => 'Š',
+        139 => '‹',
+        140 => 'Œ',
+        142 => 'Ž',
+        145 => '‘',
+        146 => '’',
+        147 => '“',
+        148 => '”',
+        149 => '•',
+        150 => '–',
+        151 => '—',
+        152 => '˜',
+        153 => '™',
+        154 => 'š',
+        155 => '›',
+        156 => 'œ',
+        158 => 'ž',
+        159 => 'Ÿ',
+        _ => char::from_u32(code).unwrap_or('�'),
+    }
+}
+
+// Start after '&'. Consume the maximal run of digits and an optional semicolon.
+fn numeric(s: &[u8]) -> Option<(char, usize)>
+    ensures { elim result [ None ↦ ⊤ | Some a ↦ (0 < a.1) × (a.1 ≤ length s.now) ] }
+{
     if s.len() < 2 || s[0] != b'#' { return None; }
     let hex = s[1] == b'x' || s[1] == b'X';
     let start = if hex { 2usize } else { 1usize };
-    if start == s.len() { return None; }
     let radix = if hex { 16u32 } else { 10u32 };
     let mut code = 0u32;
-    for &b in &s[start..] {
-        let d = (b as char).to_digit(radix)?;
-        if code > 1114111 || d >= 16 { return None; }
-        code = code * radix + d;
+    let mut i = start;
+    while i < s.len() {
+        let Some(d) = (s[i] as char).to_digit(radix) else { break; };
+        // Keep advancing over an out-of-range reference without overflowing.
+        if code <= 1114111 && d < 16 { code = code * radix + d; }
+        i += 1;
     }
-    if code == 0 { return None; }
-    char::from_u32(code)
+    if i == start { return None; }
+    if i < s.len() && s[i] == b';' { i += 1; }
+    Some((scalar(code), i))
 }
 
 // Unknown references are preserved. Each recognized reference is decoded once.
@@ -113,18 +153,18 @@ pub fn decode(s: &[u8]) -> Vec<u8> {
     let mut i = 0usize;
     while i < s.len() {
         if s[i] == b'&' {
+            if let Some((c, consumed)) = numeric(&s[i+1..]) {
+                let mut buf = [0u8; 4];
+                out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+                i = i + 1 + consumed;
+                continue;
+            }
             let mut j = i + 1;
             while j < s.len() && j - i < 32 && s[j] != b';' && s[j] != b'&' { j += 1; }
             if j < s.len() && s[j] == b';' {
                 let key = &s[i+1..j];
                 if key == b"amp" {
                     out.push(b'&');
-                    i = j + 1;
-                    continue;
-                }
-                if let Some(c) = numeric(key) {
-                    let mut buf = [0u8; 4];
-                    out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
                     i = j + 1;
                     continue;
                 }

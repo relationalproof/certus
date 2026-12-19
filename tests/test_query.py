@@ -49,6 +49,16 @@ class Query(unittest.TestCase):
         self.assertEqual(run(page, "query", "#x™"), b"1\n")
         self.assertEqual(run(page, "text"), "≂\u0338 — ’ ≡ · ® &trade; ™ &TrAdE; &trade &<\n".encode())
 
+    def test_numeric_reference_boundaries(self):
+        self.assertEqual(run(b"<p>Gracie&#39s &#x41g&#X42; &#65&#66</p>", "text"),
+                         b"Gracie's AgB AB\n")
+        self.assertEqual(run(b'<a title="&#x80 &#159; &#xD800; &#0; &#1114112;">',
+                             "attr", "1", "title"), "€ Ÿ � � �\n".encode())
+        self.assertEqual(run(b"<p>&#; &#x; &#xyz &#-2; &amp;#65;</p>", "text"),
+                         b"&#; &#x; &#xyz &#-2; &#65;\n")
+        page = b"<p>&#" + b"9" * 4096 + b"X &#x" + b"0" * 4096 + b"1f30e;</p>"
+        self.assertEqual(run(page, "text"), "�X 🌎\n".encode())
+
     def test_reject(self):
         for css in ["", " ", "a >", "a>>b", ">", "[", "a[]", "[a='x]", "a#", ".",
                     "a[b=]", "a:visited", "a+b", "a,b", "a]*", "p * >"]:
