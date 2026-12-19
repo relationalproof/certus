@@ -106,6 +106,8 @@ The [React inbox benchmark](bench/SPA.md) checked hydration, search, filtering, 
 
 In the [concurrent session benchmark](bench/CONCURRENCY.md), Certus and Chromium each completed all 1,281 offline sessions. At 16 concurrent sessions, Certus completed **20.54 sessions/s** with 178 MiB of total proportional memory. Chromium completed 12.64 sessions/s with 501 MiB. At 32 sessions Chromium finished the interactions faster once all pages were ready, while Certus finished most full batches sooner.
 
+In the [sustained load experiment](bench/SUSTAINED.md), four prewarmed Python workers with a fresh Rattle session per job completed **25.69 jobs/s** with 326 ms p99 latency. Fresh processes completed 12.62 jobs/s with 587 ms p99 latency. The pool is an offline benchmark prototype. Reusing a session across documents retains cookies and the remaining click budget.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

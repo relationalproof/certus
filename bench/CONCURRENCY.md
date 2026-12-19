@@ -34,6 +34,8 @@ The time spent waiting for all pages to become ready matters for short sessions.
 
 For a pool of already open pages, the post-release figures are more relevant than the cold batch totals. The test includes one workflow per page. It does not isolate the contributions of the driver, operating system scheduler, JavaScript workers, or DOM bridge to the slowdown.
 
+The [sustained load experiment](SUSTAINED.md) follows up with immediate replacement jobs and three Certus worker lifecycles. It reports p99 latency and memory changes, including a longer run with 32 workers.
+
 ## What runs together
 
 The [driver](frameworks/concurrency.cjs) launches one batch at a time. Each session hydrates the [React inbox](SPA.md) with 4,800 local tickets and eight visible rows. It searches, filters, changes pages, stars a ticket, tries an empty submission, types and saves a note, returns to the edited page, and tests an empty search and reset. Each session must pass all 12 state and identity checks.
