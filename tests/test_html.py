@@ -158,6 +158,18 @@ class HTML(unittest.TestCase):
         self.assertEqual(run(page, "query-all", "form > input"), b"3\n5\n")
         self.assertEqual(run(page, "query", "main > hr"), b"6\n")
 
+    def test_duplicate_html_preserves_root_and_insertion_point(self):
+        page = b'<html id="root"><!--note--><HTML><head></head><body><html><p>ok'
+        self.assertEqual(run(page, "query-all", "html"), b"1\n")
+        self.assertEqual(run(b'<html><html class="app"><html class="later">', "query-all", "html.app"),
+                         b"1\n")
+        self.assertEqual(run(page, "query", "#root > body > p"), b"4\n")
+
+    def test_bare_break_end_tags(self):
+        page = b"<p>one</br></BR>two</p><script></br></script>"
+        self.assertEqual(run(page, "query-all", "p > br"), b"3\n4\n")
+        self.assertEqual(run(page, "text"), b"one\ntwo\n")
+
     def test_head_noscript_moves_content_to_body(self):
         page = (b'<html><head><noscript><!-- note --><img alt="logo"></noscript>'
                 b'<script>init()</script></head><body class="late"><p>page</p></body></html>')
