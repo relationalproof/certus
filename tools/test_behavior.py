@@ -1,4 +1,5 @@
 """Exercise Certus without a bootstrapped Rattle compiler. No proofs run here."""
+import argparse
 import ast
 import hashlib
 from pathlib import Path
@@ -83,7 +84,20 @@ def build_quickjs(work):
                     "-o", target], cwd=folder, check=True)
 
 
+def test_frameworks(work):
+    folder = work / "bench/frameworks"
+    shutil.copytree(ROOT / "bench/frameworks", folder,
+                    ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
+    subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+                   cwd=folder, check=True)
+    subprocess.run(["node", "--test", "app.test.cjs"], cwd=folder, check=True)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--frameworks", action="store_true",
+                        help="Install pinned npm packages and replay offline framework tests")
+    args = parser.parse_args()
     # Never write into a checkout's bazel-bin or pick up its verified binaries.
     with tempfile.TemporaryDirectory(prefix="certus-behavior-") as temp:
         work = Path(temp).resolve()
@@ -102,6 +116,8 @@ def main():
         shutil.copy2(ROOT / "certus", work)
         subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
                        cwd=work, check=True)
+        if args.frameworks:
+            test_frameworks(work)
 
 
 if __name__ == "__main__":

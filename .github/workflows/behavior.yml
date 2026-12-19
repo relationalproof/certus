@@ -23,5 +23,7 @@ jobs:
           rustc --version
           gcc --version
           python3 --version
+          node --version
+          npm --version
       - name: Build test binaries and run offline integration tests
-        run: python3 tools/test_behavior.py
+        run: python3 tools/test_behavior.py --frameworks
