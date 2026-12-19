@@ -216,5 +216,5 @@ async function main() {
   console.log('Wrote', out);
 }
 
-module.exports = {browserPage, certusPage, pythonPage, metadata, timed, measureList, order, sizes, iterations, frameworks, engines};
+module.exports = {browserPage, certusPage, pythonPage, metadata, timed, memory, measureList, order, sizes, iterations, frameworks, engines};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
