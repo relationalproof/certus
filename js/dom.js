@@ -11,12 +11,15 @@
 
   // Negative references only exist inside one construction batch. Flush
   // before consulting the host or accepting the result of a script turn.
-  const pending = [], created = [], appends = [];
+  const pending = [], created = [], edits = [];
+  // One parent, then up to 32 children. Removals always precede appends.
+  let removed = 0;
   function flush() {
-    if (appends.length) {
+    if (edits.length) {
       applyMoves();
-      request(["append-many", ...appends]);
-      appends.length = 0;
+      if (removed) request(["edit-many", edits[0], removed, ...edits.slice(1)]);
+      else request(["append-many", ...edits]);
+      removed = edits.length = 0;
     }
     if (!pending.length) return;
     const ids = request(["build", pending]);
@@ -38,7 +41,7 @@
       return newNode(element(request([op, value]), text));
     }
     // Leave room for the text child of a newly created element.
-    if (appends.length || pending.length === 8 ||
+    if (edits.length || pending.length === 8 ||
         (!text && pending.length === 7 && pending.at(-1)[0] === "leaves")) flush();
     const ref = -1 - created.length;
     const node = text ? new Text(factory, ref) : new HTMLElement(factory, ref);
@@ -61,11 +64,29 @@
     group[1].push([tag, text, null]);
     return true;
   }
+  function queueEdit(parent, child, remove) {
+    if (pending.length || edits.length === 33 ||
+        (edits.length && (edits[0] !== handles.get(parent) || (remove && edits.length > removed + 1)))) flush();
+    if (!edits.length) edits.push(handles.get(parent));
+    edits.push(handles.get(child));
+    if (remove) removed++;
+  }
+  function separateTree(parent, child) {
+    if (parents.get(child) !== null || texts.has(parent)) return false;
+    // Only a complete, cached path to another root rules out a cycle.
+    // A missing link or deep path falls back to synchronous validation.
+    for (let i = 0; i < 32; i++) {
+      if (parent === child) return false;
+      parent = parents.get(parent);
+      if (parent === null) return true;
+      if (parent === undefined) return false;
+    }
+    return false;
+  }
   function append(parent, child) {
     invalidateReads();
-    const separate = parents.get(child) === null && parents.get(parent) === null &&
-      child !== parent && !texts.has(parent);
     const ref = handles.get(child);
+    const separate = (ref > 0 || parents.get(parent) === null) && separateTree(parent, child);
     if (separate && ref < 0) {
       const last = pending.at(-1);
       if (last[0] === "leaves" && ref === 1 - created.length && last[1].at(-1)[2] === null) {
@@ -77,10 +98,7 @@
     } else if (ref > 0 && (separate || parents.get(child) === parent)) {
       // Joining independent roots and moving a direct child to the end
       // cannot introduce a cycle. Other moves require a synchronous check.
-      if (pending.length || appends.length === 33 ||
-          (appends.length && appends[0] !== handles.get(parent))) flush();
-      if (!appends.length) appends.push(handles.get(parent));
-      appends.push(ref);
+      queueEdit(parent, child, false);
       if (!separate) {
         // A direct child stays under the same parent. Its entire subtree
         // keeps the same connectivity, even while the parent is detached.
@@ -395,7 +413,11 @@
     }
     removeChild(child) {
       if (!handles.has(child)) throw new TypeError("expected a node");
-      call("remove", this, child);
+      if (parents.get(child) === this && handles.get(child) > 0 && handles.get(this) > 0) {
+        queueEdit(this, child, true);
+      } else {
+        call("remove", this, child);
+      }
       invalidateReads();
       moved(child, null);
       return child;

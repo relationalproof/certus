@@ -420,3 +420,57 @@ class DomCache(unittest.TestCase):
             document.querySelector('main #other b').textContent]"""), [None, 'there'])
         self.session.run(load('<main><p id="name"><b>new</b></p></main>'))
         self.assertEqual(self.js("document.querySelector('main #name b').textContent"), 'new')
+
+    def test_remove_and_append_group_preserves_links_counts_and_authorization(self):
+        self.session.run(load('<main><ul><li>A</li><li>B</li><li>C</li></ul><a href="/next">Go</a></main>'))
+        snapshot = self.session.run(dict(action='snapshot'))
+        link = self.session.run(dict(action='query', selector='a'))['ids'][0]
+        self.js("""const main=document.querySelector('main'), list=main.firstChild;
+            const [a,b,c]=list.childNodes, d=document.createElement('li');
+            main.parentElement; d.textContent='D'; a.isConnected; list.textContent""")
+        self.calls.clear()
+        result = self.session.run(evaluate("""list.removeChild(a); list.removeChild(c);
+            const alone=b.previousSibling===null && b.nextSibling===null && !a.parentElement;
+            list.appendChild(d); list.appendChild(a);
+            alone && list.firstChild===b && b.nextSibling===d && d.nextSibling===a &&
+              a.parentElement===list && list.lastChild===a"""))
+        self.assertTrue(result['value'])
+        self.assertEqual((result['writes'], result['budget']), (4, 32))
+        self.assertEqual(self.calls, {'edit-many': 1})
+        self.assertEqual(self.js("[list.textContent, c.isConnected, a.isConnected]"), ['BDA', False, True])
+        with self.assertRaisesRegex(client.CertusError, 'stale-snapshot|snapshot-required'):
+            self.session.run(dict(action='click', epoch=snapshot['epoch'], id=link))
+        self.assertEqual(self.session.run(dict(action='snapshot'))['budget'], 32)
+
+    def test_edit_groups_split_at_32_parent_changes_reads_and_direction_changes(self):
+        self.session.run(load('<main>' + '<i>x</i>' * 33 + '</main><aside><b>B</b></aside>'))
+        self.js("""const box=document.querySelector('main'), side=document.querySelector('aside');
+            const items=box.childNodes, b=side.firstChild; box.parentElement; side.parentElement; void 0""")
+        self.calls.clear()
+        result = self.session.run(evaluate("""for(const i of items) box.removeChild(i);
+            side.removeChild(b); side.appendChild(b);
+            const check=side.textContent;
+            box.appendChild(items[0]); box.removeChild(items[0]); box.appendChild(items[1]);
+            [check,box.firstChild===items[1],box.textContent]"""))
+        self.assertEqual((result['writes'], result['value']), (38, ['B', True, 'x']))
+        self.assertEqual(self.calls, {'edit-many': 4, 'append-many': 1, 'text': 2})
+
+    def test_uncertain_paths_and_cycles_stay_synchronous_and_abort_queued_edits(self):
+        self.session.run(load('<main><div><i>A</i><b>B</b></div></main>'))
+        self.js("""const main=document.querySelector('main'), div=main.firstChild;
+            const [i,b]=div.childNodes, leaf=document.createElement('u'); void 0""")
+        self.calls.clear()
+        self.js("div.appendChild(leaf); main.parentElement; void 0")
+        self.assertEqual(self.calls['append'], 1)
+        self.calls.clear()
+        with self.assertRaisesRegex(client.CertusError, 'invalid-tree-edit'):
+            self.js("div.removeChild(i); div.appendChild(i); b.appendChild(main)")
+        self.assertEqual(self.calls, {'edit-many': 1, 'append': 1})
+        self.assertEqual(self.js("document.querySelector('main').textContent"), 'AB')
+
+    def test_uncached_wrong_parent_does_not_queue_a_removal(self):
+        self.session.run(load('<main><div><i>A</i></div><aside></aside></main>'))
+        with self.assertRaisesRegex(client.CertusError, 'invalid-tree-edit'):
+            self.js("document.querySelector('aside').removeChild(document.querySelector('i'))")
+        self.assertEqual(self.calls['remove'], 1)
+        self.assertEqual(self.calls['edit-many'], 0)

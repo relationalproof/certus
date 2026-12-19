@@ -6,8 +6,9 @@ const {plan} = require('./spa.cjs');
 test('untimed inbox counters separate application, observation and isolation requests', async () => {
   const counts = await trace(plan(4800), current);
   assert.equal(counts.application['set-text'], 12);
-  assert.equal(counts.application.append, 40);
-  assert.equal(counts.application.remove, 40);
+  assert.equal(counts.application['edit-many'], 6);
+  assert.equal(counts.application.append, undefined);
+  assert.equal(counts.application.remove, undefined);
   assert.ok(counts.application['lookup-text'] > 0 && counts.checks['lookup-text'] > 0);
   assert.equal(counts.isolation['set-attr'], 1);
   assert.ok(Object.values(counts.checks).reduce((a, b) => a + b, 0) < 168);
