@@ -94,6 +94,8 @@ With [batched DOM edits](bench/MUTATIONS.md), Preact, Vue, and React each mounte
 
 The [paired subtree benchmark](bench/REORDER.md) measured the effect of moving consecutive subtrees together in Rattle. At 1,024 rows, median React mount time fell from 36.755 to **20.334 ms**. The median time to move one row and insert another fell from 48.552 to **37.236 ms**. Chromium took 5.427 and 5.918 ms, respectively. Preact and Vue did not use the new paths.
 
+The [QuickJS cache benchmark](bench/CACHE.md) measured 1,023 consecutive DOM moves at **1.591 ms**, down from 3.194 ms. In a separate 1,024-row React test on one CPU, the worker used 4.3% less median CPU time for the move and insertion. End-to-end latency varied across pairs.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

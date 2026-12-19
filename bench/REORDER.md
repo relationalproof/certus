@@ -20,6 +20,8 @@ React's move and insertion went from 8.20× to 6.29× the Chromium median in thi
 
 The [untimed request counts](frameworks/scale-replay-calls.json) matched the earlier replay exactly for all 45 operations. Preact and Vue issued no grouped appends, so they did not exercise either new path. Their results varied. Preact mount and removal medians rose from 21.036 to 22.568 ms and from 11.347 to 13.043 ms. Both were slower in 15 of 21 pairs. Vue mount and removal medians went from 16.790 to 15.680 ms and from 4.671 to 4.656 ms. These measurements alone cannot identify the cause of the variation.
 
+The [subsequent QuickJS benchmark](CACHE.md) keeps the optimized native host fixed and changes how the worker updates its cached child list.
+
 ## Why measure these moves?
 
 The [earlier replay](MUTATIONS.md) showed that React used 32 grouped appends when moving and inserting into a list of 1,024 rows. The JavaScript worker already sent up to 32 child handles in one request. The Rattle host still resolved the handles and rebuilt the node and handle tables for each individual sibling move.
