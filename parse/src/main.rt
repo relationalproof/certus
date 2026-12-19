@@ -20,6 +20,43 @@ fn guard(tree: &[html::Node], id: usize, changed: usize) -> bool {
     engine::dispatch(&live, &saved, epoch, epoch, id - 1, &mut budget)
 }
 
+// Time the same create, resolve and append operations as the session, without
+// IPC. Build a detached list and publish it under a connected main element.
+#[unconfined]
+fn bench_append(rows: usize) -> Option<u128> {
+    if rows == 0 || rows > 1024 { return None; }
+    let mut source = b"<main></main>".to_vec();
+    let mut nodes = html::parse(&source);
+    let mut ids = dom::handles(&nodes);
+    if nodes.len() != 1 { return None; }
+    let start = Instant::now();
+    let list = dom::create(&mut source, &mut nodes, &mut ids, b"ul", 1)?;
+    let mut last = list;
+    for _ in 0..rows {
+        let item = dom::create(&mut source, &mut nodes, &mut ids, b"li", last)?;
+        last = dom::create_text(&mut source, &mut nodes, &mut ids, b"x", item)?;
+        let row = dom::resolve(&ids, item)?;
+        let child = dom::resolve(&ids, last)?;
+        if dom::relocate(&source, &mut nodes, &mut ids, 1, row, child, false, 0, false)? != 1 { return None; }
+        let parent = dom::resolve(&ids, list)?;
+        let row = dom::resolve(&ids, item)?;
+        if dom::relocate(&source, &mut nodes, &mut ids, 1, parent, row, false, 0, false)? != 1 { return None; }
+    }
+    let root = dom::resolve(&ids, list)?;
+    let visible = dom::relocate(&source, &mut nodes, &mut ids, 1, 1, root, false, 0, false)?;
+    black_box((&nodes, &ids, &source));
+    let elapsed = start.elapsed().as_nanos();
+    if visible != nodes.len() || visible != ids.len() || visible != rows * 2 + 2 { return None; }
+    for (i, &node) in nodes.iter().enumerate() {
+        if i >= ids.len() || ids[i] != i.saturating_add(1) { return None; }
+        let parent = if i < 2 || i % 2 == 1 { i } else { 2 };
+        if node.0 != parent || node.1 != (i > 1 && i % 2 == 1) { return None; }
+    }
+    let text = dom::text(&source, &nodes, 1);
+    if text.len() != rows || text.iter().any(|&v| v != b'x') { return None; }
+    Some(elapsed)
+}
+
 #[unconfined]
 fn main() -> u8 {
     let mut args = std::env::args().skip(1);
@@ -28,6 +65,13 @@ fn main() -> u8 {
         let Some(budget) = args.next().and_then(|v| v.parse::<u64>().ok()) else { return 2; };
         if args.next().is_some() { return 2; }
         return session::run(budget);
+    }
+    if mode.as_str() == "bench-append" {
+        let Some(rows) = args.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
+        if args.next().is_some() { return 2; }
+        let Some(ns) = bench_append(rows) else { return 2; };
+        println!("{}", ns);
+        return 0;
     }
     let mut input = Vec::new();
     if io::stdin().read_to_end(&mut input).is_err() { return 1; }
@@ -141,7 +185,7 @@ fn main() -> u8 {
             }
         }
         _ => {
-            eprintln!("certus_html [dump | query CSS | query-all CSS | attr ID NAME | text [CSS] | markdown [CSS] | guard ID REPLACED_ID | bench COUNT] < page.html");
+            eprintln!("certus_html [dump | query CSS | query-all CSS | attr ID NAME | text [CSS] | markdown [CSS] | guard ID REPLACED_ID | bench COUNT | bench-append ROWS] < page.html");
             return 2;
         }
     }

@@ -269,3 +269,10 @@ class HTML(unittest.TestCase):
         for target, changed, expected in [(2, 0, b"allow"), (2, 2, b"deny"), (4, 2, b"allow"),
                                           (3, 0, b"deny"), (0, 0, b"deny"), (6, 0, b"deny")]:
             self.assertEqual(run(page, "guard", str(target), str(changed)).strip(), expected)
+
+    def test_checked_append_benchmark(self):
+        for size in [1, 64, 128, 256, 512, 1024]:
+            self.assertGreater(int(run(b"", "bench-append", str(size))), 0)
+        for args in [[], ["0"], ["1025"], ["2", "extra"]]:
+            result = subprocess.run([BINARY, "bench-append", *args], timeout=5)
+            self.assertEqual(result.returncode, 2)
