@@ -1,0 +1,102 @@
+"""Exercise Certus without a bootstrapped Rattle compiler. No proofs run here."""
+import ast
+import hashlib
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def rust_source(path):
+    # As in bench/run.py, executable statements use the shared Rust syntax.
+    annotations = ('#![targets(', '#![total]', '#[unconfined]', 'prove! ', 'requires ', 'ensures ')
+    lines = (line for line in path.read_text().splitlines()
+             if not line.lstrip().startswith(annotations))
+    source = "\n".join(lines) + "\n"
+    if path.name == "main.rt":
+        source = source.replace("fn main() -> u8", "fn run() -> u8")
+        source += "fn main() { std::process::exit(run() as i32); }\n"
+    return source
+
+
+def build_rust(work):
+    # Keep the crate boundaries so rustc checks the real imports.
+    crates = [
+        ("engine", None, ()),
+        ("html", None, ()),
+        ("policy", None, ()),
+        ("query", None, ("html",)),
+        ("cli", "certus", ("engine",)),
+        ("gate", "certus_policy", ("policy",)),
+        ("parse", "certus_html", ("html", "query", "engine")),
+    ]
+    for name, binary, deps in crates:
+        src = work / name
+        src.mkdir()
+        for path in (ROOT / name / "src").glob("*.rt"):
+            (src / path.with_suffix(".rs").name).write_text(rust_source(path))
+        args = ["rustc", "--edition=2021", "-O", "-L", work, "--crate-name", name]
+        for dep in deps:
+            args.extend(["--extern", f"{dep}={work}/lib{dep}.rlib"])
+        if binary:
+            target = work / "bazel-bin" / name / binary
+            target.parent.mkdir(parents=True)
+            args.extend([src / "main.rs", "-o", target])
+        else:
+            args.extend(["--crate-type=lib", src / "lib.rs", "--out-dir", work])
+        subprocess.run(args, check=True)
+
+
+def rule(path, kind, name):
+    # Read literal arguments from the existing Bazel rules without executing them.
+    for statement in ast.parse((ROOT / path).read_text()).body:
+        if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call):
+            call = statement.value
+            if isinstance(call.func, ast.Name) and call.func.id == kind:
+                fields = {item.arg: item.value for item in call.keywords}
+                if ast.literal_eval(fields["name"]) == name:
+                    return fields
+    raise ValueError(f"Missing {kind} {name} in {path}")
+
+
+def build_quickjs(work):
+    archive = rule("MODULE.bazel", "http_archive", "quickjs")
+    engine = rule("js/quickjs.BUILD", "cc_library", "engine")
+    url, = ast.literal_eval(archive["urls"])
+    source = work / "quickjs.tar.xz"
+    subprocess.run(["curl", "-fsSL", "--retry", "3", "--max-time", "60",
+                    url, "-o", source], check=True)
+    if hashlib.sha256(source.read_bytes()).hexdigest() != ast.literal_eval(archive["sha256"]):
+        raise SystemExit("QuickJS source checksum mismatch")
+    subprocess.run(["tar", "-xJf", source, "-C", work], check=True)
+    folder = work / ast.literal_eval(archive["strip_prefix"])
+    target = work / "bazel-bin/js/certus_js"
+    target.parent.mkdir()
+    # Bazel tokenizes copts, including escaped quotes around CONFIG_VERSION.
+    flags = [arg for opt in ast.literal_eval(engine["copts"]) for arg in shlex.split(opt)]
+    subprocess.run(["gcc", *flags, "-I.", ROOT / "js/worker.c",
+                    *ast.literal_eval(engine["srcs"]), *ast.literal_eval(engine["linkopts"]),
+                    "-o", target], cwd=folder, check=True)
+
+
+def main():
+    # Never write into a checkout's bazel-bin or pick up its verified binaries.
+    with tempfile.TemporaryDirectory(prefix="certus-behavior-") as temp:
+        work = Path(temp).resolve()
+        print("Building Rust test binaries without proof checking", flush=True)
+        build_rust(work)
+        print("Building the pinned QuickJS worker", flush=True)
+        build_quickjs(work)
+        for folder in ("transport", "tests", "demo", "js"):
+            shutil.copytree(ROOT / folder, work / folder, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(ROOT / "certus", work)
+        subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+                       cwd=work, check=True)
+
+
+if __name__ == "__main__":
+    main()

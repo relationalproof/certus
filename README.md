@@ -3,6 +3,7 @@
 **Verifiable Browser Runtime for AI Agents**
 
 [![Status: Research PoC](https://img.shields.io/badge/status-research_PoC-b45309)](#why-snapshots-matter)
+[![Behavior tests](https://github.com/relationalproof/certus/actions/workflows/behavior.yml/badge.svg?branch=main)](https://github.com/relationalproof/certus/actions/workflows/behavior.yml)
 [![Core: Rattle](https://img.shields.io/badge/core-Rattle-0e7490)](https://github.com/anthropics/rattle)
 [![Proofs: AnTT](https://img.shields.io/badge/proofs-AnTT-6d28d9)](#action-engine-proofs)
 [![JavaScript: QuickJS](https://img.shields.io/badge/JavaScript-QuickJS-2563eb)](js/README.md)
@@ -23,6 +24,8 @@ In the [offline demo](demo/javascript.jsonl), an agent sees node 2 pointing to `
 
 ## Quick start
 
+To run the [behavior tests](CONTRIBUTING.md#behavior-tests) without bootstrapping Rattle, use `python3 tools/test_behavior.py`. For a verified build, follow the steps below.
+
 Use Linux x86-64 and Python 3.10 or later. Clone Certus and [Rattle](https://github.com/anthropics/rattle) into the same parent directory. These commands select the Rattle revision used for testing.
 
 ```sh
@@ -32,7 +35,7 @@ git -C rattle checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
 cd certus
 ```
 
-Follow the [Rattle build instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) to bootstrap the toolchain. Certus looks for `../rattle/rattle/build/bazel` by default. Set `BAZEL` to override the executable path. The first build checks the standard library proofs.
+Follow the [Rattle build instructions](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) to bootstrap the toolchain. Allow several hours for the initial bootstrap. Install Bazelisk as `bazel` on your `PATH`. Certus uses `BAZEL` if set, then `../rattle/rattle/build/bazel` if available, then `bazel` on your `PATH`. The first build checks the standard library proofs.
 
 From the Certus directory, build the runtime and try a few queries.
 
@@ -166,6 +169,10 @@ The [benchmark script](bench/run.py) strips Rattle annotations and contracts fro
 # With rustc on PATH, you can also run python3 bench/run.py directly.
 mise x rust@1.100.1 -- python3 bench/run.py --cpu 14 --out .work/results.json
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the CI test environment, local proof checks, and benchmark reporting guidelines.
 
 ## License
 

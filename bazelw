@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 cd "$(dirname "$0")"
-exec "${BAZEL:-../rattle/rattle/build/bazel}" "$@"
+if [[ -z ${BAZEL:-} && -x ../rattle/rattle/build/bazel ]]; then
+    BAZEL=../rattle/rattle/build/bazel
+fi
+exec "${BAZEL:-bazel}" "$@"
