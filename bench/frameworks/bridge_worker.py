@@ -13,9 +13,10 @@ class Trace(Slot):
         action = command["action"]
         if action == "open":
             self.counts = {}
+            self.turns = []
         if action != "evaluate":
             result = super().run(command)
-            return self.counts if action == "finish" else result
+            return dict(counts=self.counts, turns=self.turns) if action == "finish" else result
 
         source = command["source"]
         group = "checks" if source == "inspectInbox()" else "application"
@@ -23,12 +24,21 @@ class Trace(Slot):
             group = "isolation"
         calls = self.counts.setdefault(group, Counter())
         original = javascript.Bridge.call
+        evaluate = self.session.run
+        requests = []
+
+        def observed(args):
+            result = evaluate(args)
+            state = {key: result[key] for key in ("epoch", "budget", "nodes", "writes")}
+            self.turns.append(dict(group=group, requests=requests, **state))
+            return result
 
         def counted(bridge, request):
+            requests.append(request)
             calls[request[0]] += 1
             return original(bridge, request)
 
-        with patch.object(javascript.Bridge, "call", counted):
+        with patch.object(javascript.Bridge, "call", counted), patch.object(self.session, "run", observed):
             return super().run(command)
 
 

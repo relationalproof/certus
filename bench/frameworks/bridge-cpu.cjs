@@ -47,7 +47,7 @@ async function main() {
   data.before = createHash('sha256').update(fs.readFileSync(before)).digest('hex');
   assert.notEqual(data.before, data.runtime['js/dom.js']);
   Object.assign(data, {tickets, fixture: digest(input), trials: await pairs(input, before, rounds)});
-  save(data, 'bridge-cpu', false);
+  save(data, process.argv.includes('--edits') ? 'edits-cpu' : 'bridge-cpu', false);
 }
 
 module.exports = {pairs, rounds};

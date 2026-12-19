@@ -13,17 +13,36 @@ const {trial, schedule, rounds, targetNs, minimum} = require('./pool-profile.cjs
 const root = path.resolve(__dirname, '../..');
 const current = path.join(root, 'js/dom.js');
 
-async function trace(input, dom) {
-  let counts;
-  const lane = slot('pool', 0, result => { counts = result; },
+async function traceJob(input, dom) {
+  let job;
+  const lane = slot('pool', 0, result => { job = result; },
     () => pythonClient('bridge_worker.py', [dom, '--trace']));
   try {
     assert.equal(await lane.run(input), null);
+    const {counts} = job;
     assert.ok(counts.application && counts.checks && counts.isolation);
-    return counts;
+    return job;
   } finally {
     await lane.close();
   }
+}
+
+async function trace(input, dom) {
+  return (await traceJob(input, dom)).counts;
+}
+
+// Normalize only the framing of sibling edits. Keep every other operation,
+// argument, transaction boundary, epoch, and write count intact.
+function expand(turns) {
+  return turns.map(({requests, ...state}) => ({...state, requests: requests.flatMap(request => {
+    const [op, parent, ...args] = request;
+    if (op !== 'append-many' && op !== 'edit-many') return [request];
+    const n = op === 'edit-many' ? args.shift() : 0;
+    assert.ok(Number.isInteger(n) && n >= (op === 'edit-many' ? 1 : 0) && n <= args.length);
+    assert.ok(args.length >= 1 && args.length <= 32);
+    for (const id of [parent, ...args]) assert.ok(Number.isInteger(id) && id > 0 && id <= 1048576);
+    return args.map((id, i) => [i < n ? 'remove' : 'append', parent, id]);
+  })}));
 }
 
 function order(round) {
@@ -32,6 +51,7 @@ function order(round) {
 
 async function main() {
   const smoke = process.argv.includes('--smoke');
+  const edits = process.argv.includes('--edits');
   const input = plan(tickets);
   const dom = {before: path.resolve(process.argv[2]), after: current};
   const data = metadata(smoke ? 1 : rounds, ['pool_worker.py', 'pool.cjs', 'pool-profile.cjs',
@@ -42,12 +62,15 @@ async function main() {
   assert.notEqual(data.before, data.runtime['js/dom.js']);
   Object.assign(data, {tickets, fixture: digest(input), targetNs: smoke ? 1 : targetNs,
     minimum: smoke ? 8 : minimum, counts: {}});
+  if (edits) data.turns = {};
   for (const [version, file] of Object.entries(dom)) {
-    const counts = await trace(input, file);
-    assert.deepEqual(await trace(input, file), counts);
+    const {counts, turns} = await traceJob(input, file);
+    assert.deepEqual(await traceJob(input, file), {counts, turns});
+    if (edits) data.turns[version] = turns;
     console.log(version, counts);
     data.counts[version] = counts;
   }
+  if (edits) assert.deepEqual(expand(data.turns.before), expand(data.turns.after));
   for (let round = 0; round < data.rounds; round++) {
     for (const {width, version} of order(round)) {
       if (smoke && width !== 4) continue;
@@ -56,10 +79,10 @@ async function main() {
       const jobs = run.samples.flatMap(s => s.durations).length;
       console.log(round, width, version, jobs, (jobs * 1e9 / run.elapsed).toFixed(2), 'jobs/s');
       data.trials.push({round, width, version, ...run});
-      save(data, 'bridge', smoke);
+      save(data, edits ? 'edits' : 'bridge', smoke);
     }
   }
 }
 
-module.exports = {current, trace, order};
+module.exports = {current, trace, traceJob, expand, order};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

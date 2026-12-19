@@ -30,3 +30,17 @@ test('CPU controls alternate order and exclude both warm-ups', async () => {
     assert.ok(row[key].adapter > 0 && row[key].children > 0);
   }
 });
+
+test('edit traces compare every ordered command and transaction boundary', () => {
+  const {expand} = require('./bridge.cjs');
+  const turns = [{writes: 4, requests: [['edit-many', 2, 2, 3, 7, 9, 3], ['text', 2]]},
+    {writes: 2, requests: [['append-many', 8, 1, 5]]}];
+  assert.deepEqual(expand(turns), [
+    {writes: 4, requests: [['remove', 2, 3], ['remove', 2, 7], ['append', 2, 9], ['append', 2, 3], ['text', 2]]},
+    {writes: 2, requests: [['append', 8, 1], ['append', 8, 5]]},
+  ]);
+  for (const request of [['edit-many', 2, 0, 3], ['edit-many', 1, 2, 3],
+    ['append-many', 8, -1], ['append-many', 1, ...Array(33).fill(3)]]) {
+    assert.throws(() => expand([{requests: [request]}]), assert.AssertionError);
+  }
+});
