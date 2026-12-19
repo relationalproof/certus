@@ -27,3 +27,12 @@ test('all frameworks use identical inputs and expected observations', () => {
     assert.equal(steps.filter(s => s.expected).length, {render:1,event:2,list:3,hydration:2}[scenario]);
   }
 });
+
+test('scoring rejects missing checks, lost identity and late exceptions', () => {
+  const {score} = require('./run.cjs');
+  const expected = {initial: {sameA: true}, updated: {sameButton: true}};
+  assert.ok(score(expected, {observations: expected}));
+  assert.ok(!score(expected, {observations: {initial: expected.initial}}));
+  assert.ok(!score(expected, {observations: {...expected, updated: {sameButton:false}}}));
+  assert.ok(!score(expected, {observations: expected, failed_at: 'updated', error: 'error'}));
+});
