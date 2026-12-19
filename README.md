@@ -104,6 +104,8 @@ In the [QuickJS and Node V8 experiment](bench/ENGINES.md), QuickJS started faste
 
 The [React inbox benchmark](bench/SPA.md) checked hydration, search, filtering, pagination, local edits, and form handling in **126 offline sessions**. With 4,800 tickets and eight rows per page, the eleven interactions took a median of 33.332 ms on Certus QuickJS, 42.363 ms on the Node V8 prototype, and 53.135 ms on Chromium. These times include automation round trips and exclude startup and hydration.
 
+In the [concurrent session benchmark](bench/CONCURRENCY.md), Certus and Chromium each completed all 1,281 offline sessions. At 16 concurrent sessions, Certus completed **20.54 sessions/s** with 178 MiB of total proportional memory. Chromium completed 12.64 sessions/s with 501 MiB. At 32 sessions Chromium finished the interactions faster once all pages were ready, while Certus finished most full batches sooner.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

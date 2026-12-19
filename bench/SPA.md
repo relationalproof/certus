@@ -4,6 +4,8 @@
 
 [Detailed results](frameworks/spa-results.md) · [Raw sessions](frameworks/spa.json) · [Measured revision](https://github.com/relationalproof/certus/commit/96d5c12)
 
+The [concurrency experiment](CONCURRENCY.md) runs the larger inbox in batches of 1, 4, 8, 16, and 32 independent sessions. Its clock includes validation and the wait for all pages to become ready.
+
 ## Results
 
 The table shows median elapsed milliseconds, except for the final memory snapshots in MiB. Each run starts a fresh process tree and hydrates the same server-rendered inbox. Each page displays up to eight rows.
