@@ -20,3 +20,12 @@ test('baseline and new DOM alternate order within each width', () => {
     assert.equal(pairs.filter(pair => pair[0] === 'after').length, 2);
   }
 });
+
+test('CPU controls alternate order and exclude both warm-ups', async () => {
+  const {pairs} = require('./bridge-cpu.cjs');
+  const rows = await pairs(plan(240), current, 2);
+  assert.deepEqual(rows.map(r => r.first), ['before', 'after']);
+  for (const row of rows) for (const key of ['before', 'after']) {
+    assert.ok(row[key].adapter > 0 && row[key].children > 0);
+  }
+});
