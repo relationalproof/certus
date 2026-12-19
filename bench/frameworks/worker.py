@@ -47,4 +47,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 2 and sys.argv[1] in ('--profile', '--control', '--pure'):
+        import execution_worker
+        execution_worker.main(cpu_ns)
+    else:
+        main()
