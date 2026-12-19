@@ -1,0 +1,813 @@
+{
+  "preact": [
+    {
+      "operation": "mount",
+      "attempts": 35,
+      "calls": {
+        "lookup": 1,
+        "children": 10,
+        "create": 5,
+        "create-text": 3,
+        "append": 8,
+        "parent": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 24,
+      "calls": {
+        "lookup": 1,
+        "parent": 13,
+        "connected": 1,
+        "set-text": 1,
+        "children": 8
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 2,
+      "attempts": 22,
+      "calls": {
+        "children": 7,
+        "create": 3,
+        "create-text": 2,
+        "append": 5,
+        "parent": 5
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 2,
+      "attempts": 19,
+      "calls": {
+        "parent": 7,
+        "children": 7,
+        "create": 1,
+        "create-text": 1,
+        "append": 3
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 2,
+      "attempts": 13,
+      "calls": {
+        "parent": 7,
+        "remove": 1,
+        "children": 5
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 8,
+      "attempts": 70,
+      "calls": {
+        "children": 19,
+        "create": 9,
+        "create-text": 8,
+        "append": 17,
+        "parent": 17
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 8,
+      "attempts": 45,
+      "calls": {
+        "parent": 21,
+        "children": 19,
+        "insert": 2,
+        "create": 1,
+        "create-text": 1,
+        "append": 1
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 8,
+      "attempts": 37,
+      "calls": {
+        "parent": 19,
+        "remove": 1,
+        "children": 17
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 16,
+      "blocked": true,
+      "attempts": 129,
+      "calls": {
+        "children": 33,
+        "create": 17,
+        "create-text": 16,
+        "append": 32,
+        "parent": 31
+      }
+    }
+  ],
+  "vue": [
+    {
+      "operation": "mount",
+      "attempts": 17,
+      "calls": {
+        "lookup": 1,
+        "set-text": 4,
+        "create": 5,
+        "append": 5,
+        "remove-attr": 1,
+        "set-attr": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 11,
+      "calls": {
+        "lookup": 1,
+        "parent": 7,
+        "connected": 1,
+        "children": 1,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 2,
+      "attempts": 8,
+      "calls": {
+        "create": 3,
+        "set-text": 2,
+        "append": 3
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 2,
+      "attempts": 4,
+      "calls": {
+        "create": 1,
+        "set-text": 1,
+        "insert": 2
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 2,
+      "attempts": 2,
+      "calls": {
+        "parent": 1,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 8,
+      "attempts": 26,
+      "calls": {
+        "create": 9,
+        "set-text": 8,
+        "append": 9
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 8,
+      "attempts": 4,
+      "calls": {
+        "create": 1,
+        "set-text": 1,
+        "insert": 2
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 8,
+      "attempts": 2,
+      "calls": {
+        "parent": 1,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 16,
+      "attempts": 50,
+      "calls": {
+        "create": 17,
+        "set-text": 16,
+        "append": 17
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 16,
+      "attempts": 4,
+      "calls": {
+        "create": 1,
+        "set-text": 1,
+        "insert": 2
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 16,
+      "attempts": 2,
+      "calls": {
+        "parent": 1,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 24,
+      "attempts": 74,
+      "calls": {
+        "create": 25,
+        "set-text": 24,
+        "append": 25
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 24,
+      "attempts": 4,
+      "calls": {
+        "create": 1,
+        "set-text": 1,
+        "insert": 2
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 24,
+      "attempts": 2,
+      "calls": {
+        "parent": 1,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 32,
+      "attempts": 98,
+      "calls": {
+        "create": 33,
+        "set-text": 32,
+        "append": 33
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 32,
+      "attempts": 4,
+      "calls": {
+        "create": 1,
+        "set-text": 1,
+        "insert": 2
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 32,
+      "attempts": 2,
+      "calls": {
+        "parent": 1,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 64,
+      "blocked": true,
+      "attempts": 129,
+      "calls": {
+        "create": 44,
+        "set-text": 43,
+        "append": 42
+      }
+    }
+  ],
+  "react": [
+    {
+      "operation": "mount",
+      "attempts": 25,
+      "calls": {
+        "lookup": 3,
+        "tag": 5,
+        "create": 5,
+        "children": 3,
+        "set-text": 4,
+        "append": 5
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "click",
+      "attempts": 22,
+      "calls": {
+        "lookup": 3,
+        "parent": 5,
+        "connected": 1,
+        "tag": 10,
+        "children": 2,
+        "set-text": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 2,
+      "attempts": 18,
+      "calls": {
+        "tag": 5,
+        "create": 3,
+        "children": 2,
+        "set-text": 3,
+        "append": 3,
+        "lookup": 2
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 2,
+      "attempts": 12,
+      "calls": {
+        "tag": 5,
+        "create": 1,
+        "children": 1,
+        "set-text": 1,
+        "lookup": 2,
+        "append": 2
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 2,
+      "attempts": 8,
+      "calls": {
+        "tag": 5,
+        "lookup": 2,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 8,
+      "attempts": 42,
+      "calls": {
+        "tag": 5,
+        "create": 9,
+        "children": 8,
+        "set-text": 9,
+        "append": 9,
+        "lookup": 2
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 8,
+      "attempts": 18,
+      "calls": {
+        "tag": 5,
+        "create": 1,
+        "children": 1,
+        "set-text": 1,
+        "lookup": 2,
+        "append": 8
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 8,
+      "attempts": 8,
+      "calls": {
+        "tag": 5,
+        "lookup": 2,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 16,
+      "attempts": 74,
+      "calls": {
+        "tag": 5,
+        "create": 17,
+        "children": 16,
+        "set-text": 17,
+        "append": 17,
+        "lookup": 2
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 16,
+      "attempts": 26,
+      "calls": {
+        "tag": 5,
+        "create": 1,
+        "children": 1,
+        "set-text": 1,
+        "lookup": 2,
+        "append": 16
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 16,
+      "attempts": 8,
+      "calls": {
+        "tag": 5,
+        "lookup": 2,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 24,
+      "attempts": 106,
+      "calls": {
+        "tag": 5,
+        "create": 25,
+        "children": 24,
+        "set-text": 25,
+        "append": 25,
+        "lookup": 2
+      }
+    },
+    {
+      "operation": "insert",
+      "size": 24,
+      "attempts": 34,
+      "calls": {
+        "tag": 5,
+        "create": 1,
+        "children": 1,
+        "set-text": 1,
+        "lookup": 2,
+        "append": 24
+      }
+    },
+    {
+      "operation": "remove",
+      "size": 24,
+      "attempts": 8,
+      "calls": {
+        "tag": 5,
+        "lookup": 2,
+        "remove": 1
+      }
+    },
+    {
+      "operation": "mount",
+      "size": 32,
+      "blocked": true,
+      "attempts": 129,
+      "calls": {
+        "tag": 1,
+        "create": 33,
+        "children": 32,
+        "set-text": 32,
+        "append": 31
+      }
+    }
+  ]
+}
