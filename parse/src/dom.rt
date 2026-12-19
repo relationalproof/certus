@@ -280,9 +280,53 @@ pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
     Some(connected)
 }
 
+// Moving contiguous siblings to the end rotates two preorder ranges. Only
+// descendants inside those ranges have a parent whose slot changes. Validate
+// the whole run before changing either table so any miss can fall back.
+fn move_siblings(s: &[u8], nodes: &mut [html::Node], ids: &mut [usize],
+    visible: usize, to: usize, group: &[usize]) -> Option<usize> {
+    if group.len() < 2 || group.len() > 32 || nodes.len() != ids.len()
+        || visible > nodes.len() || nodes.len() > 1048576 { return None; }
+    let target = resolve(ids, to)?;
+    let first = resolve(ids, group[0])?;
+    if target == 0 || first <= target || first > nodes.len() || nodes[first-1].0 != target
+        || nodes[target-1].1 { return None; }
+    let name = html::tag(s, nodes[target-1]);
+    if name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
+        || name.eq_ignore_ascii_case(b"base") { return None; }
+    let start = first - 1;
+    let mut split = start;
+    for &handle in group {
+        if split >= ids.len() || split >= nodes.len() || ids[split] != handle
+            || nodes[split].0 != target { return None; }
+        split = subtree_end(nodes, split + 1);
+    }
+    let end = subtree_end(nodes, target);
+    if split <= start || split > end || end > nodes.len() || end > ids.len()
+        || (target <= visible && end > visible) { return None; }
+    let count = if target <= visible { group.len() } else { 0 };
+    if split == end { return Some(count); }
+    let width = split - start;
+    let tail = end - split;
+    for node in &mut nodes[start..end] {
+        if node.0 > split {
+            node.0 -= width;
+        } else if node.0 > start {
+            node.0 += tail;
+        }
+    }
+    nodes[start..end].rotate_left(width);
+    ids[start..end].rotate_left(width);
+    Some(count)
+}
+
 // Both the session and the native benchmark use the same ordered edits.
 pub fn append_many(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
     visible: &mut usize, writes: &mut usize, to: usize, group: &[usize]) -> &'static str {
+    if let Some(count) = move_siblings(s, nodes, ids, *visible, to, group) {
+        *writes = writes.saturating_add(count);
+        return "ok";
+    }
     for &from in group {
         let Some(target) = resolve(ids, to) else { return "detached-element"; };
         let Some(child) = resolve(ids, from) else { return "detached-element"; };
