@@ -49,12 +49,20 @@ function order(round) {
   return schedule(round).map(({width, mode}) => ({width, version: mode === 'control' ? 'before' : 'after'}));
 }
 
+const repeatRounds = 8;
+function repeatOrder(round) {
+  return order(round).filter(item => item.width === 16);
+}
+
 async function main() {
   const smoke = process.argv.includes('--smoke');
-  const edits = process.argv.includes('--edits');
+  const repeat = process.argv.includes('--repeat-16');
+  const edits = repeat || process.argv.includes('--edits');
+  const runOrder = repeat ? repeatOrder : order;
+  const name = repeat ? 'edits-repeat' : edits ? 'edits' : 'bridge';
   const input = plan(tickets);
   const dom = {before: path.resolve(process.argv[2]), after: current};
-  const data = metadata(smoke ? 1 : rounds, ['pool_worker.py', 'pool.cjs', 'pool-profile.cjs',
+  const data = metadata(smoke ? 1 : repeat ? repeatRounds : rounds, ['pool_worker.py', 'pool.cjs', 'pool-profile.cjs',
     'bridge.cjs', 'bridge_worker.py', 'spa.cjs', 'spa-bench.cjs', 'concurrency.cjs', 'execution.cjs']);
   delete data.sizes;
   delete data.iterations;
@@ -72,17 +80,17 @@ async function main() {
   }
   if (edits) assert.deepEqual(expand(data.turns.before), expand(data.turns.after));
   for (let round = 0; round < data.rounds; round++) {
-    for (const {width, version} of order(round)) {
-      if (smoke && width !== 4) continue;
+    for (const {width, version} of runOrder(round)) {
+      if (smoke && !repeat && width !== 4) continue;
       const run = await trial(input, {mode: 'control', width}, data.targetNs, data.minimum,
         () => pythonClient('bridge_worker.py', [dom[version]]));
       const jobs = run.samples.flatMap(s => s.durations).length;
       console.log(round, width, version, jobs, (jobs * 1e9 / run.elapsed).toFixed(2), 'jobs/s');
       data.trials.push({round, width, version, ...run});
-      save(data, edits ? 'edits' : 'bridge', smoke);
+      save(data, name, smoke);
     }
   }
 }
 
-module.exports = {current, trace, traceJob, expand, order};
+module.exports = {current, trace, traceJob, expand, order, repeatRounds, repeatOrder};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

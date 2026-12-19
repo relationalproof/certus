@@ -44,3 +44,13 @@ test('edit traces compare every ordered command and transaction boundary', () =>
     assert.throws(() => expand([{requests: [request]}]), assert.AssertionError);
   }
 });
+
+test('the follow-up has eight adjacent pairs at 16 workers only', () => {
+  const {repeatRounds, repeatOrder} = require('./bridge.cjs');
+  assert.equal(repeatRounds, 8);
+  for (let i = 0; i < repeatRounds; i++) {
+    const rows = repeatOrder(i);
+    assert.deepEqual(rows.map(t => t.width), [16, 16]);
+    assert.deepEqual(rows.map(t => t.version), i % 2 ? ['before', 'after'] : ['after', 'before']);
+  }
+});
