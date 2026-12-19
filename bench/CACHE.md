@@ -81,6 +81,7 @@ cmp .work/cache-calls.json bench/frameworks/scale-replay-calls.json
 node bench/frameworks/scale.cjs --dom .work/dom-before.js
 taskset -c 14 node bench/frameworks/cache-cpu.cjs .work/dom-before.js
 node bench/frameworks/cache-report.cjs .work/cache.json .work/cache-scale.json .work/cache-cpu.json > .work/cache-results.md
+./bazelw build //js:certus_profile
 node --test bench/frameworks/*.test.cjs
 ```
 

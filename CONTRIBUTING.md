@@ -4,13 +4,13 @@ Use US English for public documentation and examples. Keep multilingual test fix
 
 ## Behavior tests
 
-Run the same suite as [GitHub Actions](.github/workflows/behavior.yml) from the repository root on Linux x86-64. You need Python 3.10 or later, a current stable Rust compiler, GCC, curl, GNU tar, xz, Node.js 22 or later, and npm.
+Run the same suite as [GitHub Actions](.github/workflows/behavior.yml) from the repository root on Linux x86-64. You need Python 3.10 or later, a current stable Rust compiler, GCC, curl, GNU tar, xz, Node.js 22 or later with Node-API development headers, and npm.
 
 ```sh
 python3 tools/test_behavior.py --frameworks
 ```
 
-The [test driver](tools/test_behavior.py) builds everything in a temporary directory. It removes the Rattle annotations and contracts from the shared Rust syntax, adapts the executable entry points, and compiles the resulting crates with rustc. It downloads the QuickJS archive pinned in [MODULE.bazel](MODULE.bazel), checks its SHA-256 digest, and builds the C worker. With `--frameworks`, the driver also installs locked npm packages with lifecycle scripts disabled. It runs the Preact, Vue, and React scenarios against recorded Chromium observations. The tests use offline fixtures and require no browser installation. Omit `--frameworks` to run the Python suite alone without Node.js or npm. The driver removes the temporary directory on exit and leaves local Bazel outputs untouched.
+The [test driver](tools/test_behavior.py) builds everything in a temporary directory. It removes the Rattle annotations and contracts from the shared Rust syntax, adapts the executable entry points, and compiles the resulting crates with rustc. It downloads the QuickJS archive pinned in [MODULE.bazel](MODULE.bazel), checks its SHA-256 digest, and builds the standard and profiling workers. With `--frameworks`, the driver also installs locked npm packages with lifecycle scripts disabled. It runs the Preact, Vue, and React scenarios against recorded Chromium observations. The tests use offline fixtures and require no browser installation. Omit `--frameworks` to run the Python suite alone without Node.js or npm. The driver removes the temporary directory on exit and leaves local Bazel outputs untouched.
 
 The **Behavior tests** badge reports this suite on `main`. It covers the CLI, MCP, HTML queries, sessions, network policy behavior, JavaScript, and resource loading. It cannot detect a broken AnTT proof or a difference between the Rattle and Rust compilers.
 
@@ -33,5 +33,7 @@ python3 -m unittest discover -s tests -v
 JavaScript integration tests are skipped when the worker is missing. Build it with `./build.sh --js` before relying on those results.
 
 ## Benchmarks
+
+For the full local framework test suite, run `./build.sh --js` and `./bazelw build //js:certus_profile` first. The [execution profile](bench/EXECUTION.md) uses a separate benchmark executable with a thread CPU clock. The standard worker omits the profiling globals. The pure JavaScript tests compile a temporary Node-API clock helper using `cc`.
 
 Use the Rattle build for performance reports. Include the commit, toolchain versions, hardware, workload, and number of samples. Distinguish initial load time from repeated operations and offline measurements from live requests. See the [component guides](README.md#components-and-benchmarks) for the commands and measurement boundaries.

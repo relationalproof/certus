@@ -96,6 +96,8 @@ The [paired subtree benchmark](bench/REORDER.md) measured the effect of moving c
 
 The [QuickJS cache benchmark](bench/CACHE.md) measured 1,023 consecutive DOM moves at **1.591 ms**, down from 3.194 ms. In a separate 1,024-row React test on one CPU, the worker used 4.3% less median CPU time for the move and insertion. End-to-end latency varied across pairs.
 
+In the [execution profile](bench/EXECUTION.md), rotating the same 1,024 React rows in opposite directions took **46.021 ms** of worker CPU for last to first and **10.452 ms** for first to last. React issued 1,023 appends in one direction and one in the other. The report also compares QuickJS and Node.js V8 on four JavaScript loops without DOM calls.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |
