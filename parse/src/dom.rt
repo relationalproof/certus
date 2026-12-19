@@ -209,6 +209,12 @@ fn follows(nodes: &[html::Node], target: usize, child: usize) -> bool {
     cursor == target
 }
 
+fn restricted_parent(s: &[u8], node: html::Node) -> bool {
+    let name = html::tag(s, node);
+    name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
+        || name.eq_ignore_ascii_case(b"base")
+}
+
 // Move the child's contiguous preorder range. For replacement, retain the
 // displaced subtree as a detached tree, minus the child if it came from there.
 pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
@@ -223,11 +229,7 @@ pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
     let parent = if detach { 0 } else if replace { nodes[target-1].0 } else { target };
     let last = subtree_end(nodes, child);
     if !engine::outside(child, last, parent) { return None; }
-    if parent > 0 && parent <= size {
-        let name = html::tag(s, nodes[parent-1]);
-        if name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
-            || name.eq_ignore_ascii_case(b"base") { return None; }
-    }
+    if parent > 0 && parent <= size && restricted_parent(s, nodes[parent-1]) { return None; }
     // No slot changes here. Publishing a detached subtree can only extend
     // the connected prefix at its exact boundary. Keep any later roots private.
     if !replace && !detach && before == 0 && child > visible
@@ -280,27 +282,31 @@ pub fn relocate(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
     Some(connected)
 }
 
-// Moving contiguous siblings to the end rotates two preorder ranges. Only
-// descendants inside those ranges have a parent whose slot changes. Validate
-// the whole run before changing either table so any miss can fall back.
-fn move_siblings(s: &[u8], nodes: &mut [html::Node], ids: &mut [usize],
+// Rotate two complete preorder ranges. Only descendants inside the ranges
+// can have a parent whose slot changes. Validate the whole run before
+// changing either table so any miss can fall back to individual edits.
+fn append_run(s: &[u8], nodes: &mut [html::Node], ids: &mut [usize],
     visible: usize, to: usize, group: &[usize]) -> Option<usize> {
     if group.len() < 2 || group.len() > 32 || nodes.len() != ids.len()
         || visible > nodes.len() || nodes.len() > 1048576 { return None; }
     let target = resolve(ids, to)?;
     let first = resolve(ids, group[0])?;
-    if target == 0 || first <= target || first > nodes.len() || nodes[first-1].0 != target
-        || nodes[target-1].1 { return None; }
-    let name = html::tag(s, nodes[target-1]);
-    if name.eq_ignore_ascii_case(b"script") || name.eq_ignore_ascii_case(b"style")
-        || name.eq_ignore_ascii_case(b"base") { return None; }
+    if target == 0 || target > nodes.len() || first == 0 || first > nodes.len()
+        || nodes[target-1].1 || restricted_parent(s, nodes[target-1]) { return None; }
+    // Either move direct children within their parent, or attach a run of
+    // detached roots to a later detached root. Requiring a root destination
+    // in the latter case keeps all references into the rotated range local.
+    let adopt = first < target && first > visible && nodes[target-1].0 == 0;
+    if !adopt && first <= target { return None; }
+    let owner = if adopt { 0 } else { target };
     let start = first - 1;
     let mut split = start;
     for &handle in group {
         if split >= ids.len() || split >= nodes.len() || ids[split] != handle
-            || nodes[split].0 != target { return None; }
+            || nodes[split].0 != owner { return None; }
         split = subtree_end(nodes, split + 1);
     }
+    if adopt && split >= target { return None; }
     let end = subtree_end(nodes, target);
     if split <= start || split > end || end > nodes.len() || end > ids.len()
         || (target <= visible && end > visible) { return None; }
@@ -308,6 +314,13 @@ fn move_siblings(s: &[u8], nodes: &mut [html::Node], ids: &mut [usize],
     if split == end { return Some(count); }
     let width = split - start;
     let tail = end - split;
+    // Parent IDs are one-based. Roots adopted from the left range now
+    // point to the destination in the right range, which shifts left.
+    if adopt {
+        for node in &mut nodes[start..split] {
+            if node.0 == 0 { node.0 = target; }
+        }
+    }
     for node in &mut nodes[start..end] {
         if node.0 > split {
             node.0 -= width;
@@ -323,7 +336,7 @@ fn move_siblings(s: &[u8], nodes: &mut [html::Node], ids: &mut [usize],
 // Both the session and the native benchmark use the same ordered edits.
 pub fn append_many(s: &[u8], nodes: &mut Vec<html::Node>, ids: &mut Vec<usize>,
     visible: &mut usize, writes: &mut usize, to: usize, group: &[usize]) -> &'static str {
-    if let Some(count) = move_siblings(s, nodes, ids, *visible, to, group) {
+    if let Some(count) = append_run(s, nodes, ids, *visible, to, group) {
         *writes = writes.saturating_add(count);
         return "ok";
     }

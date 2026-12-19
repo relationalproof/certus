@@ -79,3 +79,52 @@ class Reorder(unittest.TestCase):
             with self.assertRaisesRegex(client.CertusError, 'invalid-tree-edit'):
                 call(['append-many', 1, 2, 4])
             page.command('abort')
+
+    def adopt(self, grouped):
+        with Session() as session:
+            original = session.load('about:blank', b'<main></main>')
+            page = session.page
+            page.command('begin')
+            call = javascript.Bridge(page).call
+            # Earlier roots, an intervening tree, a destination with children,
+            # and a later tree all share the same private arena.
+            refs = call(['build', [
+                ['leaves', [['i', value, None] for value in '0123']],
+                ['leaves', [['b', value, None] for value in '45']],
+                ['leaves', [['aside', 'gap', None], ['ul', 'x', None], ['p', 'last', None]]],
+            ]])
+            target = refs[14]
+            for group in (refs[:8:2], refs[8:12:2]):
+                if grouped:
+                    call(['append-many', target, *group])
+                else:
+                    for child in group:
+                        call(['append', target, child])
+            state, writes, _ = page.command('commit')
+            self.assertEqual((state['nodes'], state['epoch'], writes), (1, original['epoch'], 0))
+            page.command('begin')
+            call = javascript.Bridge(page).call
+            self.assertEqual(call(['text', target]), 'x012345')
+            self.assertEqual(call(['lookup', 'i']), [])
+            call(['append', 1, target])
+            self.assertEqual(call(['text', 1]), 'x012345')
+            self.assertEqual(call(['lookup', 'i']), refs[:8:2])
+            tree = [(call(['parent', i]), call(['children', i]), call(['connected', i]),
+                     call(['text', i])) for i in refs]
+            self.assertFalse(call(['connected', refs[12]]))
+            self.assertFalse(call(['connected', refs[16]]))
+            return tree, page.command('commit')
+
+    def test_adopt_before_later_detached_root_matches_individual_appends(self):
+        self.assertEqual(self.adopt(True), self.adopt(False))
+
+    def test_cannot_adopt_the_target_itself(self):
+        with Session() as session:
+            session.load('about:blank', b'<main></main>')
+            page = session.page
+            page.command('begin')
+            call = javascript.Bridge(page).call
+            a, b, target = call(['build', [['create', name] for name in ('a', 'b', 'div')]])
+            with self.assertRaisesRegex(client.CertusError, 'invalid-tree-edit'):
+                call(['append-many', target, a, b, target])
+            page.command('abort')
