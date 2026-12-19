@@ -98,6 +98,28 @@ class HTML(unittest.TestCase):
         self.assertEqual(run(page, "query-all", "ul > li > ol > li"), b"8\n10\n")
         self.assertEqual(run(page, "query-all", "b li"), b"")
 
+    def test_reconstruct_link_across_list_items(self):
+        page = b'<ul><li><a href="/one">one</li>\n<li> <a href="/two">two</a></li></ul>'
+        self.assertEqual(self.tree(page, ordered_spans=False), [
+            (0, b"E", b"ul"), (1, b"E", b"li"), (2, b"E", b"a"), (3, b"T", b"one"),
+            (1, b"E", b"a"), (5, b"T", b"\n"), (1, b"E", b"li"), (7, b"E", b"a"),
+            (8, b"T", b" "), (7, b"E", b"a"), (10, b"T", b"two")])
+        self.assertEqual(run(page, "query-all", "li > a"), b"3\n8\n10\n")
+        self.assertEqual(run(page, "matches-attr", "a", "href"), b"/one\n" * 3 + b"/two\n")
+
+    def test_link_reconstruction_boundaries(self):
+        start = b"<OL><LI><A href=/x>X"
+        end = b"<a href=/y>Y</a></li></ol>"
+        for middle, copies in [(b"</LI>\n<li>", 2), (b"</li><li> ", 1),
+                               (b"</li><li>", 0), (b"</a></li>\n<li> ", 0),
+                               (b"</li></ol> <ul><li> ", 0)]:
+            with self.subTest(middle=middle):
+                page = start + middle + end
+                self.assertEqual(run(page, "matches-attr", "a", "href"),
+                                 b"/x\n" * (1 + copies) + b"/y\n")
+        page = start + b"</li>\n<li>Next</li></ol>"
+        self.assertEqual(run(page, "query-all", "ol > a > li"), b"7\n")
+
     def test_anchors_do_not_nest(self):
         page = b"<main><a href=/a>First<a href=/b>Second</a></a></main>"
         self.assertEqual(run(page, "query-all", "main > a"), b"2\n4\n")

@@ -1,7 +1,7 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.html.crate.given use peer_parent-given, after_template-given, table_parent-given, close-given, parse-given, tag_scan-given, name_end-given, data_end-given, comment_end-given
+from Rattle.html.crate.given use starts_with_link-given, peer_parent-given, after_template-given, table_parent-given, close-given, parse-given, tag_scan-given, name_end-given, data_end-given, comment_end-given
 from Rattle.html.specs use Valid, scan, final_mode
 from RattleGenerated.Prelude use length, ◌≤◌, ◌<◌, ◌-◌, ◌+◌, ◌≡◌
 
@@ -59,4 +59,10 @@ abbrev pub peer_parent {𝓁} : peer_parent-given {𝓁, _}
 peer_parent = record {
   loop-id = λ now. now.id ≤ now.parent;
   loop-id-measure = λ now. now.id;
+}
+
+abbrev pub starts_with_link {𝓁} : starts_with_link-given {𝓁, _}
+starts_with_link = record {
+  loop-i = λ now. (now.start ≤ now.i) × (now.i ≤ length now.s.now);
+  loop-i-measure = λ now. length now.s - now.i;
 }

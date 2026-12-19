@@ -374,6 +374,22 @@ fn bind_body(nodes: &mut [Node], id: usize, lo: usize, hi: usize, size: usize)
     }
 }
 
+// Look ahead only when a reconstructed anchor wraps the gap between
+// list items. A new anchor after leading text splits the old one at the li.
+fn starts_with_link(s: &[u8], start: usize) -> bool
+    requires { start ≤ length s.now }
+{
+    let mut i = start;
+    while i < s.len() {
+        let (kind, lo, hi, end) = next(s, i, b"");
+        if kind != TEXT && kind != SKIP {
+            return kind == OPEN && s[lo..hi].eq_ignore_ascii_case(b"a");
+        }
+        i = end;
+    }
+    false
+}
+
 // Iterative construction uses the parent links as the stack of open elements.
 pub fn parse(s: &[u8]) -> Vec<Node>
     ensures bound { length result ≤ length s.now }
@@ -387,6 +403,8 @@ pub fn parse(s: &[u8]) -> Vec<Node>
     // Avoid walking the ancestor chain on every block start in deep documents.
     let mut paragraph = 0usize;
     let mut anchor = 0usize;
+    let mut pending_link = 0usize;
+    let mut split_link = false;
     let mut form = 0usize;
     let mut retired = 0usize;
     let mut i = 0usize;
@@ -414,7 +432,39 @@ pub fn parse(s: &[u8]) -> Vec<Node>
                 }
             }
         }
+        if pending_link != 0 {
+            // Reuse the original tag span and attributes with a fresh node ID.
+            // A split can also require an empty link before the next anchor.
+            if (kind == TEXT || split_link) && anchor == 0 {
+                if pending_link <= nodes.len() && nodes.len() < lo {
+                    let source = nodes[pending_link - 1];
+                    if source.2 < source.3 && source.3 <= s.len() {
+                        let copied = append(&mut nodes, (parent, false, source.2, source.3, SOURCE), s.len());
+                        prove! { copied ≡ true };
+                        if copied {
+                            parent = nodes.len();
+                            anchor = parent;
+                        }
+                    }
+                }
+                if split_link { pending_link = 0; }
+                split_link = false;
+            } else if kind == OPEN && s[lo..hi].eq_ignore_ascii_case(b"li") {
+                if anchor != 0 {
+                    if starts_with_link(s, end) {
+                        parent = close(s, &nodes, parent, b"a");
+                        anchor = 0;
+                        split_link = true;
+                    } else {
+                        pending_link = 0;
+                    }
+                }
+            } else if kind != TEXT {
+                pending_link = 0;
+            }
+        }
         prove! { length nodes < end };
+        prove! { parent ≤ length nodes };
         if kind == TEXT && !after_head {
             let text = append(&mut nodes, (parent, true, lo, hi, SOURCE), s.len());
             prove! { text ≡ true };
@@ -437,6 +487,14 @@ pub fn parse(s: &[u8]) -> Vec<Node>
                 after_head = true;
             } else {
                 let up = close(s, &nodes, parent, name);
+                if up < anchor && up > 0 && name.eq_ignore_ascii_case(b"li") {
+                    let container = tag(s, nodes[up - 1]);
+                    if container.eq_ignore_ascii_case(b"ul") || container.eq_ignore_ascii_case(b"ol")
+                        || container.eq_ignore_ascii_case(b"menu") {
+                        pending_link = anchor;
+                        anchor = 0;
+                    }
+                }
                 // An unmatched bare </p> creates an empty paragraph at this position.
                 if up == parent && name.eq_ignore_ascii_case(b"p") && end - hi == 1 {
                     let empty = append(&mut nodes, (parent, false, lo, hi, SOURCE), s.len());
@@ -479,12 +537,16 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         // outermost possible anchor so inner table cells cannot hide it.
         if kind == OPEN && (name.len() == 2 || (anchor != 0 && name.len() == 1)) {
             parent = peer_parent(s, &nodes, parent, name);
+            if parent < anchor { anchor = 0; }
         }
         parent = skip_form(s, &nodes, parent, retired);
         if kind == OPEN && name.eq_ignore_ascii_case(b"noscript") && parent > 0
             && tag(s, nodes[parent - 1]).eq_ignore_ascii_case(b"head") {
             head_noscript = true;
         }
+        prove! { length nodes < end };
+        prove! { parent ≤ length nodes };
+        prove! { specs.Valid nodes (length s.now) };
         let added = append(&mut nodes, (parent, kind == TEXT, lo, hi, SOURCE), s.len());
         prove! { added ≡ true };
         if kind == OPEN && name.eq_ignore_ascii_case(b"template") {

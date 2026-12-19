@@ -80,6 +80,15 @@ class JavaScript(unittest.TestCase):
             self.op(click(old))
         self.assertEqual(self.op(query())["budget"], 32)
 
+    def test_reconstructed_links_have_independent_attributes(self):
+        self.op(load('<ul><li><a href="/one">one</li>\n<li> <a href="/two">two</a></li></ul>'))
+        result = self.op(evaluate("""const links = document.querySelectorAll('a');
+            links[1].setAttribute('href', '/changed');
+            Array.from(links, link => link.getAttribute('href'))"""))
+        self.assertEqual(result["value"], ["/one", "/changed", "/one", "/two"])
+        self.op(SNAP)
+        self.assertEqual(self.op(query('a[href="/one"]'))["total"], 2)
+
     def test_same_slot_retarget_and_click_policy(self):
         old = self.op(query())
         self.op(evaluate("document.querySelector('a').setAttribute('href', 'https://127.0.0.1/')"))
