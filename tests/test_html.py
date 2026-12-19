@@ -120,6 +120,17 @@ class HTML(unittest.TestCase):
         page = start + b"</li>\n<li>Next</li></ol>"
         self.assertEqual(run(page, "query-all", "ol > a > li"), b"7\n")
 
+    def test_nested_link_in_block_heading(self):
+        page = (b'<main><a href="/outer"><div><img></div><div><h2>'
+                b'<a href="/inner">more</a></h2></div></a></main>')
+        self.assertEqual(run(page, "query-all", "main > div > a"), b"6\n")
+        self.assertEqual(run(page, "query-all", "div > h2 > a"), b"8\n9\n")
+        self.assertEqual(run(page, "matches-attr", "a", "href"), b"/outer\n" * 3 + b"/inner\n")
+        self.assertEqual(run(page, "query-all", "a a"), b"")
+        self.assertEqual(run(page, "query-all", "a > div > img"), b"4\n")
+        valid = b'<a href="/one"><div><h2>title</h2></div></a><a href="/two">next</a>'
+        self.assertEqual(run(valid, "matches-attr", "a", "href"), b"/one\n/two\n")
+
     def test_anchors_do_not_nest(self):
         page = b"<main><a href=/a>First<a href=/b>Second</a></a></main>"
         self.assertEqual(run(page, "query-all", "main > a"), b"2\n4\n")

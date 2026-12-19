@@ -394,6 +394,25 @@ fn starts_with_link(s: &[u8], start: usize) -> bool
     false
 }
 
+// A new anchor starts inside one or two block starts. Split the old
+// anchor at each boundary, keeping the arena in preorder. Limit lookahead
+// to these blocks so long runs of nested tags cannot force repeated scans.
+fn link_block(name: &[u8]) -> bool {
+    name.eq_ignore_ascii_case(b"div") || (name.len() == 2
+        && (name[0] == b'h' || name[0] == b'H') && name[1] >= b'1' && name[1] <= b'6')
+}
+
+fn nested_link(s: &[u8], start: usize) -> bool
+    requires { start ≤ length s.now }
+{
+    if start == s.len() { return false; }
+    let (kind, lo, hi, end) = next(s, start, b"");
+    if kind == OPEN && link_block(&s[lo..hi]) {
+        return starts_with_link(s, end);
+    }
+    starts_with_link(s, start)
+}
+
 // Iterative construction uses the parent links as the stack of open elements.
 pub fn parse(s: &[u8]) -> Vec<Node>
     ensures bound { length result ≤ length s.now }
@@ -544,6 +563,13 @@ pub fn parse(s: &[u8]) -> Vec<Node>
         if kind == OPEN && name.eq_ignore_ascii_case(b"head") {
             if head != 0 { continue; }
             head = nodes.len() + 1;
+        }
+        if anchor != 0 && parent == anchor && kind == OPEN && link_block(name)
+            && nested_link(s, end) {
+            pending_link = anchor;
+            split_link = true;
+            parent = close(s, &nodes, parent, b"a");
+            anchor = 0;
         }
         if paragraph != 0 && kind != TEXT && ends_paragraph(name) {
             parent = close(s, &nodes, parent, b"p");
