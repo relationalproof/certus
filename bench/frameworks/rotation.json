@@ -1,0 +1,1856 @@
+{
+  "utc": "2026-12-19T21:58:09.420Z",
+  "commit": "36da4558de7c0611f5df168ffaa2df55ea43bb30",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "14",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "b8fc9e7157289e3f0d909e2fe78375481f1dddf7f39247c1532a73c486a0f877",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "2272d4175d449c6f60d15bf8714d9760e443a0c4df4401eb7db867882758d2d8",
+    "transport/javascript.py": "000a9e44c57915e992be805168ec7c4e6bc281dd75e0eda8de6111828119669f",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "120b64f7cc36f2976114558614107967cf2dcb17aeb6f1e7688c78933c906d3e",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/rotation.cjs": "66e813bf6012f2da5dd22a7cbe60e0c8aa920589eb58c8b6f22c4413669c2d46",
+    "bench/frameworks/execution.cjs": "e401cc56fc85275f4c0feff137da6f5f8aa779b478d31132ab04792f86ac0064",
+    "bench/frameworks/execution_worker.py": "bf9908c5a7062895747f2d49998f78c3ca0a4e887436c86ca8f8291d9cbdd285",
+    "bench/frameworks/dom-probes.js": "44ab1bbd670892ecdcb91e71c6f17225d50bff4ee5301a3d05b9cb57cdb743d8",
+    "bench/frameworks/scale.cjs": "dca23cf2cec1a01e5cf2a4e84b4e12406a5df6962cc210e00ccf796bb597a1f5",
+    "bazel-bin/js/certus_profile": "68661f6485c2d90254d0badd06ed0fd1dc4c892f88c793b3d5833f8ce69c4d09",
+    "js/worker.c": "5aa36e6c97721285d23fec2c595be5e2779d712d412abc3e88a3466280a62392",
+    "js/profile.h": "7f9f93c025980774a296dd54cf82a1e29178793e4b32433d8cdb8410023db730"
+  },
+  "rounds": 21,
+  "warmups": 1,
+  "sizes": [
+    1024
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 53863334,
+        "cpu": 44713973,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 1,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 10656955,
+        "cpu": 9755662,
+        "writes": 1
+      }
+    },
+    {
+      "round": 1,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 13370259,
+        "cpu": 10505484,
+        "writes": 1,
+        "view": 1268908,
+        "render": 9182313,
+        "dom": 182375,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 758695,
+          "cpu": 37903,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 430769,
+        "page": 348304
+      }
+    },
+    {
+      "round": 1,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 51729548,
+        "cpu": 46147469,
+        "writes": 1023,
+        "view": 1301041,
+        "render": 44793229,
+        "dom": 3696865,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 4951726,
+          "cpu": 340375,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2422779,
+        "page": 1751771
+      }
+    },
+    {
+      "round": 2,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 52640900,
+        "cpu": 46829525,
+        "writes": 1023,
+        "view": 1279029,
+        "render": 45497286,
+        "dom": 3624126,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 4890585,
+          "cpu": 321887,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2435622,
+        "page": 1791809
+      }
+    },
+    {
+      "round": 2,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 12775142,
+        "cpu": 10805265,
+        "writes": 1,
+        "view": 1297525,
+        "render": 9446656,
+        "dom": 203402,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 761680,
+          "cpu": 44383,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 417575,
+        "page": 326083
+      }
+    },
+    {
+      "round": 2,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 10572036,
+        "cpu": 9821735,
+        "writes": 1
+      }
+    },
+    {
+      "round": 2,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 53188948,
+        "cpu": 45776064,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 3,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 50877960,
+        "cpu": 45863980,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 3,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 14004570,
+        "cpu": 11104924,
+        "writes": 1
+      }
+    },
+    {
+      "round": 3,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11983465,
+        "cpu": 10025341,
+        "writes": 1,
+        "view": 1273189,
+        "render": 8694264,
+        "dom": 187803,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 722276,
+          "cpu": 37662,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 413296,
+        "page": 324469
+      }
+    },
+    {
+      "round": 3,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 59979616,
+        "cpu": 47332254,
+        "writes": 1023,
+        "view": 1291372,
+        "render": 45967245,
+        "dom": 3679635,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 6385817,
+          "cpu": 340580,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2699543,
+        "page": 1980154
+      }
+    },
+    {
+      "round": 4,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 73427451,
+        "cpu": 47178122,
+        "writes": 1023,
+        "view": 1308605,
+        "render": 45807770,
+        "dom": 4255946,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 10598980,
+          "cpu": 416401,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 4658325,
+        "page": 3790117
+      }
+    },
+    {
+      "round": 4,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11913915,
+        "cpu": 10737315,
+        "writes": 1,
+        "view": 1321818,
+        "render": 9358009,
+        "dom": 204977,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 853392,
+          "cpu": 46500,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 506780,
+        "page": 370716
+      }
+    },
+    {
+      "round": 4,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 20050048,
+        "cpu": 11394008,
+        "writes": 1
+      }
+    },
+    {
+      "round": 4,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 50918165,
+        "cpu": 45569686,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 5,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 52964376,
+        "cpu": 45580692,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 5,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 11427853,
+        "cpu": 10464392,
+        "writes": 1
+      }
+    },
+    {
+      "round": 5,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11507853,
+        "cpu": 10542892,
+        "writes": 1,
+        "view": 1242700,
+        "render": 9248345,
+        "dom": 197232,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 741350,
+          "cpu": 46268,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 411613,
+        "page": 317776
+      }
+    },
+    {
+      "round": 5,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 53665212,
+        "cpu": 47291667,
+        "writes": 1023,
+        "view": 1424773,
+        "render": 45802404,
+        "dom": 3870953,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 5237182,
+          "cpu": 371577,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2612885,
+        "page": 1889587
+      }
+    },
+    {
+      "round": 6,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 64035710,
+        "cpu": 46467485,
+        "writes": 1023,
+        "view": 1293976,
+        "render": 45116503,
+        "dom": 4297960,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 13357415,
+          "cpu": 435519,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 3233779,
+        "page": 2357726
+      }
+    },
+    {
+      "round": 6,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 12577982,
+        "cpu": 10642868,
+        "writes": 1,
+        "view": 1402808,
+        "render": 9181922,
+        "dom": 201718,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 804780,
+          "cpu": 51035,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 447670,
+        "page": 352082
+      }
+    },
+    {
+      "round": 6,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 12578643,
+        "cpu": 10452342,
+        "writes": 1
+      }
+    },
+    {
+      "round": 6,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 53565545,
+        "cpu": 46474334,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 7,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 52117306,
+        "cpu": 45899549,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 7,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 10971526,
+        "cpu": 10069907,
+        "writes": 1
+      }
+    },
+    {
+      "round": 7,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 12720309,
+        "cpu": 10049937,
+        "writes": 1,
+        "view": 1302943,
+        "render": 8699364,
+        "dom": 166042,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 625904,
+          "cpu": 38471,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 365807,
+        "page": 294231
+      }
+    },
+    {
+      "round": 7,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 56291272,
+        "cpu": 47346648,
+        "writes": 1023,
+        "view": 1357345,
+        "render": 45939781,
+        "dom": 3573129,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 4946659,
+          "cpu": 293049,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2392468,
+        "page": 1739173
+      }
+    },
+    {
+      "round": 8,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 52839742,
+        "cpu": 46580288,
+        "writes": 1023,
+        "view": 1290620,
+        "render": 45236939,
+        "dom": 3649712,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 5249923,
+          "cpu": 312069,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2683980,
+        "page": 2011648
+      }
+    },
+    {
+      "round": 8,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 13580975,
+        "cpu": 10613764,
+        "writes": 1,
+        "view": 1230347,
+        "render": 9332622,
+        "dom": 189454,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 696258,
+          "cpu": 34625,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 392197,
+        "page": 303150
+      }
+    },
+    {
+      "round": 8,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 11280015,
+        "cpu": 10226956,
+        "writes": 1
+      }
+    },
+    {
+      "round": 8,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 101970542,
+        "cpu": 49385215,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 9,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 59872915,
+        "cpu": 46219617,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 9,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 13247739,
+        "cpu": 10476297,
+        "writes": 1
+      }
+    },
+    {
+      "round": 9,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 15620633,
+        "cpu": 11849002,
+        "writes": 1,
+        "view": 2292099,
+        "render": 9496810,
+        "dom": 229540,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 2747728,
+          "cpu": 45837,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 474030,
+        "page": 360507
+      }
+    },
+    {
+      "round": 9,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 92997829,
+        "cpu": 48369849,
+        "writes": 1023,
+        "view": 1784466,
+        "render": 46527102,
+        "dom": 4274739,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 16072170,
+          "cpu": 421734,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 7305363,
+        "page": 6378847
+      }
+    },
+    {
+      "round": 10,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 54654990,
+        "cpu": 45819151,
+        "writes": 1023,
+        "view": 1458274,
+        "render": 44307366,
+        "dom": 3692112,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 6106513,
+          "cpu": 323485,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2515055,
+        "page": 1783408
+      }
+    },
+    {
+      "round": 10,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11812975,
+        "cpu": 10346474,
+        "writes": 1,
+        "view": 1250014,
+        "render": 9042238,
+        "dom": 178296,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 723738,
+          "cpu": 32323,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 398087,
+        "page": 311304
+      }
+    },
+    {
+      "round": 10,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 13038937,
+        "cpu": 10719473,
+        "writes": 1
+      }
+    },
+    {
+      "round": 10,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 53293274,
+        "cpu": 46021301,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 11,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 100237098,
+        "cpu": 46622878,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 11,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 11250249,
+        "cpu": 9942671,
+        "writes": 1
+      }
+    },
+    {
+      "round": 11,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11043040,
+        "cpu": 10055158,
+        "writes": 1,
+        "view": 1346816,
+        "render": 8658078,
+        "dom": 162087,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 643448,
+          "cpu": 30618,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 363512,
+        "page": 286388
+      }
+    },
+    {
+      "round": 11,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 55483015,
+        "cpu": 47516321,
+        "writes": 1023,
+        "view": 1382873,
+        "render": 46076381,
+        "dom": 3859283,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 6736647,
+          "cpu": 358258,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2596344,
+        "page": 1919715
+      }
+    },
+    {
+      "round": 12,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 60387170,
+        "cpu": 46781590,
+        "writes": 1023,
+        "view": 1299426,
+        "render": 45426920,
+        "dom": 3902877,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 6977672,
+          "cpu": 348534,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2656243,
+        "page": 1931161
+      }
+    },
+    {
+      "round": 12,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11076142,
+        "cpu": 9936427,
+        "writes": 1,
+        "view": 1264159,
+        "render": 8620291,
+        "dom": 176102,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 631406,
+          "cpu": 29286,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 362870,
+        "page": 287048
+      }
+    },
+    {
+      "round": 12,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 11529132,
+        "cpu": 10355417,
+        "writes": 1
+      }
+    },
+    {
+      "round": 12,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 53697573,
+        "cpu": 46675023,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 13,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 59349784,
+        "cpu": 44143198,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 13,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 11195577,
+        "cpu": 10408652,
+        "writes": 1
+      }
+    },
+    {
+      "round": 13,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11675988,
+        "cpu": 10468463,
+        "writes": 1,
+        "view": 1317300,
+        "render": 9101180,
+        "dom": 176459,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 693722,
+          "cpu": 34745,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 401334,
+        "page": 314130
+      }
+    },
+    {
+      "round": 13,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 53323391,
+        "cpu": 46696519,
+        "writes": 1023,
+        "view": 1314295,
+        "render": 45329005,
+        "dom": 3915261,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 5717474,
+          "cpu": 359108,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2721837,
+        "page": 1958867
+      }
+    },
+    {
+      "round": 14,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 55491050,
+        "cpu": 46726910,
+        "writes": 1023,
+        "view": 1238173,
+        "render": 45433383,
+        "dom": 3906277,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 5732696,
+          "cpu": 365227,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2944397,
+        "page": 2222986
+      }
+    },
+    {
+      "round": 14,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 12262610,
+        "cpu": 10173847,
+        "writes": 1,
+        "view": 1299757,
+        "render": 8814930,
+        "dom": 197370,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 844716,
+          "cpu": 41217,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 540343,
+        "page": 448783
+      }
+    },
+    {
+      "round": 14,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 13236839,
+        "cpu": 10593132,
+        "writes": 1
+      }
+    },
+    {
+      "round": 14,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 51300453,
+        "cpu": 45259162,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 15,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 52176307,
+        "cpu": 47131438,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 15,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 12779580,
+        "cpu": 10783725,
+        "writes": 1
+      }
+    },
+    {
+      "round": 15,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 12079877,
+        "cpu": 10114255,
+        "writes": 1,
+        "view": 1284779,
+        "render": 8773521,
+        "dom": 202297,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 1088362,
+          "cpu": 41127,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 599825,
+        "page": 500529
+      }
+    },
+    {
+      "round": 15,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 60330654,
+        "cpu": 46171180,
+        "writes": 1023,
+        "view": 1233752,
+        "render": 44884929,
+        "dom": 4028868,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 9632920,
+          "cpu": 398348,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 4999648,
+        "page": 3888460
+      }
+    },
+    {
+      "round": 16,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 69302267,
+        "cpu": 47215335,
+        "writes": 1023,
+        "view": 1196719,
+        "render": 45965298,
+        "dom": 4218308,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 8146291,
+          "cpu": 411194,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 3331153,
+        "page": 2414847
+      }
+    },
+    {
+      "round": 16,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 13288946,
+        "cpu": 10445910,
+        "writes": 1,
+        "view": 1400718,
+        "render": 8995929,
+        "dom": 187532,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 927271,
+          "cpu": 41397,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 376888,
+        "page": 295826
+      }
+    },
+    {
+      "round": 16,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 12274553,
+        "cpu": 10355349,
+        "writes": 1
+      }
+    },
+    {
+      "round": 16,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 59738573,
+        "cpu": 47204599,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 17,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 56115241,
+        "cpu": 45831945,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 17,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 12806651,
+        "cpu": 9932847,
+        "writes": 1
+      }
+    },
+    {
+      "round": 17,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 13395106,
+        "cpu": 10791041,
+        "writes": 1,
+        "view": 1375208,
+        "render": 9355711,
+        "dom": 224072,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 1075769,
+          "cpu": 42610,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 586310,
+        "page": 466215
+      }
+    },
+    {
+      "round": 17,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 69245109,
+        "cpu": 46832781,
+        "writes": 1023,
+        "view": 1357154,
+        "render": 45416915,
+        "dom": 4392311,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 10731373,
+          "cpu": 470017,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 5178350,
+        "page": 4100990
+      }
+    },
+    {
+      "round": 18,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 75781249,
+        "cpu": 49756949,
+        "writes": 1023,
+        "view": 1388374,
+        "render": 48305987,
+        "dom": 4885717,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 13697031,
+          "cpu": 568819,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 8203870,
+        "page": 7110047
+      }
+    },
+    {
+      "round": 18,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11433744,
+        "cpu": 10541085,
+        "writes": 1,
+        "view": 1311047,
+        "render": 9173332,
+        "dom": 192071,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 753756,
+          "cpu": 40556,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 455224,
+        "page": 363573
+      }
+    },
+    {
+      "round": 18,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 13103448,
+        "cpu": 10617545,
+        "writes": 1
+      }
+    },
+    {
+      "round": 18,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 59214510,
+        "cpu": 46311004,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 19,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 57913477,
+        "cpu": 45995956,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 19,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 13338148,
+        "cpu": 11181066,
+        "writes": 1
+      }
+    },
+    {
+      "round": 19,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 13402189,
+        "cpu": 10703163,
+        "writes": 1,
+        "view": 1264371,
+        "render": 9380153,
+        "dom": 191971,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 1000959,
+          "cpu": 38731,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 558468,
+        "page": 460705
+      }
+    },
+    {
+      "round": 19,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 55933481,
+        "cpu": 45387446,
+        "writes": 1023,
+        "view": 1297140,
+        "render": 44039761,
+        "dom": 3632857,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 5612667,
+          "cpu": 287911,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2662808,
+        "page": 1924043
+      }
+    },
+    {
+      "round": 20,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 73177922,
+        "cpu": 47700885,
+        "writes": 1023,
+        "view": 1314776,
+        "render": 46330344,
+        "dom": 4231535,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 7813245,
+          "cpu": 376258,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 3350831,
+        "page": 2434460
+      }
+    },
+    {
+      "round": 20,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 13127423,
+        "cpu": 10553175,
+        "writes": 1,
+        "view": 1350521,
+        "render": 9145337,
+        "dom": 202820,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 987213,
+          "cpu": 36879,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 522681,
+        "page": 428896
+      }
+    },
+    {
+      "round": 20,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 12060981,
+        "cpu": 10195330,
+        "writes": 1
+      }
+    },
+    {
+      "round": 20,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 58744127,
+        "cpu": 47042781,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 21,
+      "direction": "front",
+      "mode": "control",
+      "sample": {
+        "elapsed": 58452650,
+        "cpu": 46926044,
+        "writes": 1023
+      }
+    },
+    {
+      "round": 21,
+      "direction": "back",
+      "mode": "control",
+      "sample": {
+        "elapsed": 12270043,
+        "cpu": 10509843,
+        "writes": 1
+      }
+    },
+    {
+      "round": 21,
+      "direction": "back",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 11698721,
+        "cpu": 10880497,
+        "writes": 1,
+        "view": 1378545,
+        "render": 9452960,
+        "dom": 179319,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1
+        },
+        "bridge": {
+          "wall": 596469,
+          "cpu": 41169,
+          "calls": 3
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 1
+        },
+        "service": 350909,
+        "page": 277812
+      }
+    },
+    {
+      "round": 21,
+      "direction": "front",
+      "mode": "profile",
+      "sample": {
+        "elapsed": 54258716,
+        "cpu": 47188381,
+        "writes": 1023,
+        "view": 1331688,
+        "render": 45800878,
+        "dom": 3637826,
+        "methods": {
+          "get nodeType": 1,
+          "get namespaceURI": 1,
+          "get tagName": 1,
+          "querySelector": 2,
+          "get localName": 2,
+          "get nodeName": 2,
+          "appendChild": 1023
+        },
+        "bridge": {
+          "wall": 5750512,
+          "cpu": 351816,
+          "calls": 34
+        },
+        "calls": {
+          "lookup": 2,
+          "append-many": 32
+        },
+        "service": 2890574,
+        "page": 2144851
+      }
+    }
+  ]
+}
