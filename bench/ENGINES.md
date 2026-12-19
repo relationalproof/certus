@@ -4,6 +4,8 @@
 
 [All timings and memory samples](frameworks/engine-results.md) · [Raw trials](frameworks/engines.json) · [Measured revision](https://github.com/relationalproof/certus/commit/4ec36ed)
 
+The [React inbox benchmark](SPA.md) tests the same engine choice on a paginated application with Chromium as a third reference. It also measures the complete process tree and includes adapter startup.
+
 ## How much work pays for startup?
 
 The tables show medians. Full list sessions include starting a worker, loading React and React DOM, setting up and mounting the list, moving one row and inserting another, and removing the moved row.

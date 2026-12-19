@@ -102,6 +102,8 @@ In the [sibling navigation benchmark](bench/SIBLINGS.md), a repeated walk over 1
 
 In the [QuickJS and Node V8 experiment](bench/ENGINES.md), QuickJS started faster in all 105 pairs. Node V8 finished five consecutive React rotation cycles at 1,024 rows in **174.573 ms** including startup, compared with 392.190 ms for QuickJS. In a separate run with memory sampling, the Node worker used 5.6 times as much proportional memory after five cycles. V8 is limited to trusted offline benchmarks. Certus uses QuickJS for JavaScript sessions.
 
+The [React inbox benchmark](bench/SPA.md) checked hydration, search, filtering, pagination, local edits, and form handling in **126 offline sessions**. With 4,800 tickets and eight rows per page, the eleven interactions took a median of 33.332 ms on Certus QuickJS, 42.363 ms on the Node V8 prototype, and 53.135 ms on Chromium. These times include automation round trips and exclude startup and hydration.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |
