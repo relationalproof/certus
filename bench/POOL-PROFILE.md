@@ -1,6 +1,6 @@
 # Why the inbox slows down at 32 workers
 
-**In the slowest 5% of profiled jobs at 32 workers, synchronous bridge calls occupied 890 ms of the average 1,584 ms job.** Each job made the same 565 calls. Linux also recorded much longer waits for runnable Python and QuickJS processes. Reducing synchronous round trips and limiting concurrent work are promising experiments. The measurements cannot assign the time in a call to IPC alone.
+**In the slowest 5% of profiled jobs at 32 workers, synchronous bridge calls occupied 890 ms of the average 1,584 ms job.** Each job made the same 565 calls. Linux also recorded much longer waits for runnable Python and QuickJS processes. The [follow-up benchmark](BRIDGE.md) reduced the request count to 357 by caching selectors and batching text reads. The measurements cannot assign the time in a call to IPC alone.
 
 [Detailed results](frameworks/pool-profile-results.md) · [Raw measurements](frameworks/pool-profile.json) · [Earlier lifecycle comparison](SUSTAINED.md)
 

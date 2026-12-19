@@ -114,6 +114,8 @@ In the [sustained load experiment](bench/SUSTAINED.md), four prewarmed Python wo
 
 The [pool profile](bench/POOL-PROFILE.md) measured 565 synchronous bridge calls per offline inbox job. At 32 workers those calls occupied **890 ms of the average 1,584 ms** in the slowest 5% of profiled jobs. That interval includes scheduling delays.
 
+With [cached selectors and batched text reads](bench/BRIDGE.md), the same inbox job made **357 bridge requests**, down from 565. Application work saved 28 requests and state checks saved 180. The Python adapter and its children used less CPU in 38 of 40 paired runs on one logical processor.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |
