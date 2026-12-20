@@ -136,6 +136,7 @@ def main():
                      "holdout-replay.json", "compatibility-optimized.json",
                      "compatibility-post-holdout.json", "dynamic-results.json", "dynamic-replay.json",
                      "capture.py", "compatibility_report.py", "script_capture.py", "script_cost.py",
+                     "site_cache.py", "site_worker.py",
                      "script_reuse.py", "script-reuse.json", "script-reuse-results.md"):
             shutil.copy2(ROOT / "bench" / name, work / "bench")
         shutil.copy2(ROOT / "certus", work)
