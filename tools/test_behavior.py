@@ -89,6 +89,7 @@ def build_quickjs(work, frameworks=False):
                        cwd=folder, check=True)
 
     link(target, "worker.c")
+    link(target.with_name("script_cost"), "script_cost.c")
     link(target.with_name("certus_profile"), "worker.c", "-DCERTUS_PROFILE")
     if frameworks:
         precompile = work / "precompile"
@@ -130,7 +131,7 @@ def main():
         for name in ("sites.json", "holdout.json", "holdout-results.json",
                      "holdout-replay.json", "compatibility-optimized.json",
                      "compatibility-post-holdout.json", "dynamic-results.json", "dynamic-replay.json",
-                     "capture.py", "compatibility_report.py", "script_capture.py"):
+                     "capture.py", "compatibility_report.py", "script_capture.py", "script_cost.py"):
             shutil.copy2(ROOT / "bench" / name, work / "bench")
         shutil.copy2(ROOT / "certus", work)
         subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],

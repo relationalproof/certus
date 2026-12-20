@@ -42,3 +42,11 @@ cc_binary(
     deps = ["@quickjs//:engine"],
     tags = ["manual"],
 )
+
+cc_binary(
+    name = "script_cost",
+    srcs = ["script_cost.c"],
+    copts = ["-O2", "-Wall"],
+    deps = ["@quickjs//:engine"],
+    tags = ["manual"],
+)
