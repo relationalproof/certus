@@ -120,7 +120,21 @@ function report(data) {
     }
     out.push('');
   }
-  out.push('## Progress within the 1,536-job batches', '',
+  out.push('## Timing boundaries', '',
+    'The start rank is the number of completed jobs excluded before the warm window. ' +
+    'The final interval runs from the last decoded reply through dispatcher shutdown. Values follow round order.', '');
+  row('Workers', 'Jobs/batch', 'Mode', 'Warm start ranks', 'Final intervals (ms)');
+  row('---:', '---:', '---', '---', '---');
+  for (const {width, count} of groups) for (const mode of modes) {
+    const trials = data.trials.filter(t => t.width === width && t.count === count && t.mode === mode);
+    const ranks = trials.map(t => {
+      const window = warm(t);
+      return window ? t.finished.filter(ns => ns <= window.start).length : null;
+    });
+    row(width, count, mode, count > counts[0] ? ranks.join(', ') : '—',
+      trials.map(t => ms(t.elapsed - Math.max(...t.finished))).join(', '));
+  }
+  out.push('', '## Progress within the 1,536-job batches', '',
     'Each checkpoint compares cumulative jobs per second from dispatcher start through that completion. ' +
     'Work continues after intermediate checkpoints. The last checkpoint excludes shutdown. ' +
     'Parentheses count rounds in which local caching reached that checkpoint first against the named baseline.', '');
