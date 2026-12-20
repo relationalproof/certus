@@ -64,7 +64,7 @@ def rule(path, kind, name):
     raise ValueError(f"Missing {kind} {name} in {path}")
 
 
-def build_quickjs(work):
+def build_quickjs(work, frameworks=False):
     archive = rule("MODULE.bazel", "http_archive", "quickjs")
     engine = rule("js/quickjs.BUILD", "cc_library", "engine")
     url, = ast.literal_eval(archive["urls"])
@@ -82,20 +82,32 @@ def build_quickjs(work):
     sources = ast.literal_eval(engine["srcs"])
     subprocess.run(["gcc", *flags, "-I.", "-c", *sources], cwd=folder, check=True)
     objects = [Path(src).with_suffix(".o") for src in sources]
-    for output, opts in [(target, []), (target.with_name("certus_profile"), ["-DCERTUS_PROFILE"])]:
-        subprocess.run(["gcc", *flags, *opts, "-I.", ROOT / "js/worker.c",
+
+    def link(output, src, *opts):
+        subprocess.run(["gcc", *flags, *opts, "-I.", ROOT / "js" / src,
                         *objects, *ast.literal_eval(engine["linkopts"]), "-o", output],
                        cwd=folder, check=True)
 
+    link(target, "worker.c")
+    link(target.with_name("certus_profile"), "worker.c", "-DCERTUS_PROFILE")
+    if frameworks:
+        precompile = work / "precompile"
+        link(precompile, "precompile.c")
+        (folder / "js").mkdir()
+        modules = work / "bench/frameworks/node_modules"
+        with (folder / "js/startup_data.h").open("wb") as header:
+            subprocess.run([precompile, ROOT / "js/dom.js", modules / "react/umd/react.production.min.js",
+                            modules / "react-dom/umd/react-dom.production.min.js"], stdout=header, check=True)
+        link(target.with_name("certus_startup"), "worker.c", "-DCERTUS_STARTUP")
 
-def test_frameworks(work):
+
+def prepare_frameworks(work):
     folder = work / "bench/frameworks"
     shutil.copy2(ROOT / "bench/append-results.json", work / "bench")
     shutil.copytree(ROOT / "bench/frameworks", folder,
                     ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
     subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
                    cwd=folder, check=True)
-    subprocess.run(["node", "--test"], cwd=folder, check=True)
 
 
 def main():
@@ -108,11 +120,13 @@ def main():
         work = Path(temp).resolve()
         print("Building Rust test binaries without proof checking", flush=True)
         build_rust(work)
+        (work / "bench").mkdir()
+        if args.frameworks:
+            prepare_frameworks(work)
         print("Building the pinned QuickJS worker", flush=True)
-        build_quickjs(work)
+        build_quickjs(work, args.frameworks)
         for folder in ("transport", "tests", "demo", "js"):
             shutil.copytree(ROOT / folder, work / folder, ignore=shutil.ignore_patterns("__pycache__"))
-        (work / "bench").mkdir()
         for name in ("sites.json", "holdout.json", "holdout-results.json",
                      "holdout-replay.json", "compatibility-optimized.json",
                      "compatibility-post-holdout.json", "dynamic-results.json", "dynamic-replay.json",
@@ -122,7 +136,7 @@ def main():
         subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
                        cwd=work, check=True)
         if args.frameworks:
-            test_frameworks(work)
+            subprocess.run(["node", "--test"], cwd=work / "bench/frameworks", check=True)
 
 
 if __name__ == "__main__":

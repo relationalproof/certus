@@ -16,3 +16,29 @@ cc_binary(
     copts = ["-O2", "-Wall", "-DCERTUS_PROFILE"],
     deps = ["@quickjs//:engine"],
 )
+
+# Build the three trusted scripts into an offline benchmark only.
+cc_binary(
+    name = "precompile",
+    srcs = ["precompile.c"],
+    copts = ["-O2", "-Wall"],
+    deps = ["@quickjs//:engine"],
+    tags = ["manual"],
+)
+
+genrule(
+    name = "startup_data",
+    srcs = ["dom.js", "//bench/frameworks:startup_bundles"],
+    outs = ["startup_data.h"],
+    cmd = "$(location :precompile) $(SRCS) > $@",
+    tools = [":precompile"],
+    tags = ["manual"],
+)
+
+cc_binary(
+    name = "certus_startup",
+    srcs = ["worker.c", "startup.h", "startup_data.h"],
+    copts = ["-O2", "-Wall", "-DCERTUS_STARTUP"],
+    deps = ["@quickjs//:engine"],
+    tags = ["manual"],
+)

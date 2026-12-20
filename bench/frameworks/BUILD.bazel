@@ -1,0 +1,9 @@
+# Only the explicit startup benchmark needs npm ci before a Bazel build.
+filegroup(
+    name = "startup_bundles",
+    srcs = [
+        "node_modules/react/umd/react.production.min.js",
+        "node_modules/react-dom/umd/react-dom.production.min.js",
+    ],
+    visibility = ["//js:__pkg__"],
+)

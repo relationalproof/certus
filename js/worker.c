@@ -194,7 +194,14 @@ static JSValue event(JSContext *ctx, JSRuntime *rt, int kind, uint32_t arg) {
     }
 }
 
+#ifdef CERTUS_STARTUP
+#include "startup.h"
+#endif
+
 int main(void) {
+#ifdef CERTUS_STARTUP
+    init_start = now();
+#endif
     cap(RLIMIT_CORE, 0);
     cap(RLIMIT_FSIZE, 0);
     cap(RLIMIT_AS, 512 * 1024 * 1024);
@@ -218,12 +225,28 @@ int main(void) {
 #endif
     JS_FreeValue(ctx, global);
     driver = JS_UNDEFINED;
+#ifdef CERTUS_STARTUP
+    init_end = now();
+#endif
     int first = 1;
     for (;;) {
         int kind;
         size_t n;
         char *code = receive(&kind, &n);
         if (kind == 'X') { free(code); break; }
+#ifdef CERTUS_STARTUP
+        if (!n && (kind == 'p' || kind == 'w' || kind == 'b' || kind == 'r') &&
+            !selection && JS_IsUndefined(driver)) {
+            selection = kind;
+            free(code);
+            continue;
+        }
+        if (!n && kind == 'i' && (selection == 'p' || selection == 'w')) {
+            free(code);
+            startup_report();
+            continue;
+        }
+#endif
         if (first) start_turn();
         first = 0;
         if (kind == 'T' || kind == 'C') {
@@ -236,7 +259,11 @@ int main(void) {
             continue;
         }
         if (kind != 'B' && kind != 'A' && kind != 'S' && kind != 'L') return 2;
+#ifdef CERTUS_STARTUP
+        JSValue value = startup_eval(ctx, kind, code, n);
+#else
         JSValue value = JS_Eval(ctx, code, n, "certus.js", JS_EVAL_TYPE_GLOBAL);
+#endif
         free(code);
         if (JS_IsException(value)) exception(ctx);
         checkpoint(ctx, rt);
