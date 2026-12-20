@@ -34,18 +34,22 @@ function validate(data) {
   assert.equal(data.fixture, digest(plan(tickets)));
   assert.deepEqual([data.tickets, data.jobs, data.rounds, data.capacity, data.localCapacity, data.warmups],
     [tickets, jobs, rounds, capacity, localCapacity, 0]);
+  return validateTrials(data, [...schedule()]);
+}
+
+function validateTrials(data, expected, extraDrivers = []) {
   assert.match(data.affinity, /^[0-9,-]+$/);
-  for (const name of [...binaries, ...drivers.map(f => 'bench/frameworks/' + f), 'js/dom.js',
+  const scripts = [...drivers, ...extraDrivers].map(f => 'bench/frameworks/' + f);
+  for (const name of [...binaries, ...scripts, 'js/dom.js',
     'bazel-bin/js/certus_js', 'bazel-bin/parse/certus_html', 'transport/javascript.py', 'transport/session.py']) {
     assert.match(data.runtime[name], /^[a-f0-9]{64}$/);
   }
-  const expected = [...schedule()];
   assert.equal(data.trials.length, expected.length);
   let payload;
   for (const [i, t] of data.trials.entries()) {
     for (const [key, value] of Object.entries(expected[i])) assert.equal(t[key], value);
     validateTrial(t);
-    if (t.kind === 'timed') split(t);
+    if (t.kind !== 'memory') split(t);
     else assert.equal(t.laneJobs, undefined);
     if (t.mode === 'local') {
       assert.equal(t.lanes.length, t.width);
@@ -134,5 +138,5 @@ function report(data, repeat) {
     '', tables(data, 'Initial run'), tables(repeat, 'Repeat')].join('\n');
 }
 
-module.exports = {validate, split, memory, report};
+module.exports = {validate, validateTrials, split, memory, report};
 if (require.main === module) process.stdout.write(report(...process.argv.slice(2).map(f => JSON.parse(fs.readFileSync(f)))));
