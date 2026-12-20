@@ -27,7 +27,7 @@ The [build tool](../js/precompile.c) compiles three local scripts with the pinne
 
 The three serialized objects occupy 687,641 bytes. Embedding both source and bytecode increased executable size from 1,059,856 to 1,920,480 bytes. In the separate instrumented runs, the median proportional memory of the QuickJS process after app setup increased by 473 and 487 KiB, rounded to the nearest KiB. Those readings compare two modes of the same benchmark binary with one active JavaScript process. They do not predict the memory overhead of a concurrent pool.
 
-A useful next test is to measure how often the same script bytes recur across representative offline jobs and how much compilation CPU those repeats account for. Include misses, cache preparation time, and a memory budget before deciding whether a general cache would pay for itself.
+The [100-site follow-up](SCRIPT-REUSE.md) measures exact source reuse and models cache preparation costs under several memory budgets.
 
 ## What the clocks include
 
