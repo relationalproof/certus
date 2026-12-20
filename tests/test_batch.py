@@ -254,7 +254,7 @@ class CachedBatch(unittest.TestCase):
         self.assertEqual(first, worker.request(line))
 
     @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
-    def test_local_cli_matches_shared_cache_on_scripts_and_failures(self):
+    def test_worker_caches_match_shared_cache_on_scripts_and_failures(self):
         script = "globalThis.n=1;setTimeout(()=>n++,1)".ljust(1024)
         tagged = json.loads(job("<script>" + script + "</script>", {"action": "runScripts"},
                                 {"action": "tick", "ms": 1}, evaluate("n")))
@@ -264,7 +264,8 @@ class CachedBatch(unittest.TestCase):
                 + self.tagged("1".ljust(javascript.MAX_SOURCE + 1)) + line * 4)
         args = ("--js", "--workers", "2", "--bytecode-cache")
         expected = cli(data, *args, "memfd", status=1)
-        self.assertEqual(cli(data, *args, "local", status=1), expected)
+        for mode in ("local", "hybrid"):
+            self.assertEqual(cli(data, *args, mode, status=1), expected)
         self.assertEqual(expected[-1]["results"][-1]["value"], 2)
         self.assertIn("256 KiB", expected[7]["error"])
 
@@ -292,3 +293,58 @@ class CachedBatch(unittest.TestCase):
         self.assertIn("results", rows[0])
         self.assertIn("256 KiB", rows[1]["error"])
         self.assertEqual(rows[0]["results"], rows[2]["results"])
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_hybrid_compiles_once_and_reuses_without_dispatcher_traffic(self):
+        from transport.bytecode import Cache
+        cache = Cache(transport="hybrid")
+        a, b = batch.Worker(True, cache), batch.Worker(True, cache)
+        self.addCleanup(a.close)
+        self.addCleanup(b.close)
+        script = "if ('seen' in globalThis) throw Error('leak');globalThis.seen=42;seen".ljust(2048)
+        line = self.tagged(script)
+        first = a.request(line)
+        self.assertEqual(first["results"][0]["value"], 42)
+        self.assertEqual(b.request(line), first)
+        self.assertEqual((cache.misses, cache.hits), (2, 2))
+        for worker in (a, b):
+            self.assertEqual(worker.request(self.tagged(script, "https://EXAMPLE.test:443")), first)
+            self.assertEqual(worker.request(job("opaque", evaluate("typeof seen")))["results"][0]["value"],
+                             "undefined")
+        self.assertEqual((cache.misses, cache.hits), (2, 2))
+        self.assertEqual(a.request(self.tagged(script, "https://other.test")), first)
+        self.assertEqual((cache.misses, cache.hits), (4, 2))
+        self.assertIn("error", b.request(self.tagged("throw Error('stop')")))
+        self.assertIsNone(b.child)
+        self.assertEqual(b.request(line), first)
+        self.assertEqual((cache.misses, cache.hits, cache.fallbacks), (4, 4, 0))
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_hybrid_retains_a_hot_script_after_dispatcher_eviction(self):
+        from transport.bytecode import Cache
+        cache = Cache(capacity=130000, transport="hybrid")
+        worker = batch.Worker(True, cache)
+        self.addCleanup(worker.close)
+        line = self.tagged("40+2".ljust(1024))
+        first = worker.request(line)
+        self.assertEqual(first["results"][0]["value"], 42)
+        self.assertEqual(worker.request(self.tagged("40+2".ljust(1024), "https://next.test")), first)
+        self.assertGreater(cache.evictions, 0)
+        before = (cache.misses, cache.hits)
+        self.assertEqual(worker.request(line), first)
+        self.assertEqual((cache.misses, cache.hits), before)
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_hybrid_mixed_sealed_and_byte_deliveries(self):
+        from unittest.mock import patch
+        from transport.bytecode import Cache
+        cache = Cache(transport="hybrid")
+        worker = batch.Worker(True, cache)
+        self.addCleanup(worker.close)
+        self.assertIn("results", worker.request(self.tagged("1")))
+        line = self.tagged("21 * 2".ljust(1024))
+        with patch("transport.bytecode.os.memfd_create", side_effect=OSError()):
+            reply = worker.request(line)
+        self.assertEqual(reply["results"][0]["value"], 42)
+        self.assertEqual(worker.request(line), reply)
+        self.assertEqual((cache.misses, cache.hits, cache.fallbacks), (2, 0, 1))

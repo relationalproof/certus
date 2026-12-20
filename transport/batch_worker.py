@@ -1,5 +1,5 @@
 """Single-threaded offline batch worker. Each input owns one fresh Session."""
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 from pathlib import Path
 import sys
@@ -64,10 +64,26 @@ def serve(stdin, stdout, js, cache=False, socket_fd=None, local=None):
         stdout.flush()
 
 
-def main(args):
+@contextmanager
+def worker_cache(args, stdin, stdout):
+    from transport.bytecode import HybridCache, LocalCache
     if args == ["--js", "--local-cache"]:
-        from transport.bytecode import LocalCache
-        serve(sys.stdin.buffer, sys.stdout.buffer, True, local=LocalCache())
+        yield LocalCache()
+    elif len(args) == 3 and args[:2] == ["--js", "--hybrid-cache"]:
+        import socket
+        # The upstream queue belongs to this Python worker only. QuickJS
+        # receives descriptors on a separate per-job socket.
+        with socket.socket(fileno=int(args[2])) as receiver:
+            receiver.set_inheritable(False)
+            yield HybridCache(stdin, stdout, receiver)
+    else:
+        raise ValueError("invalid private cache arguments")
+
+
+def main(args):
+    if args[1:2] in (["--local-cache"], ["--hybrid-cache"]):
+        with worker_cache(args, sys.stdin.buffer, sys.stdout.buffer) as local:
+            serve(sys.stdin.buffer, sys.stdout.buffer, True, local=local)
         return
     cached = args[:2] == ["--js", "--bytecode-cache"]
     fd = int(args[2]) if cached and len(args) == 3 else None

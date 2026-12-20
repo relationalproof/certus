@@ -34,7 +34,7 @@ class Worker:
         if cache == "local":
             self.command.append("--local-cache")
         elif cache is not None:
-            self.command.append("--bytecode-cache")
+            self.command.append("--hybrid-cache" if cache.transport == "hybrid" else "--bytecode-cache")
         self.start()
 
     def start(self):
