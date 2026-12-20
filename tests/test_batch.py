@@ -198,3 +198,32 @@ class CachedBatch(unittest.TestCase):
         self.assertEqual(old.fileno(), -1)
         self.assertEqual(b.request(line), reply)
         self.assertEqual((cache.hits, cache.misses, cache.fallbacks), (4, 2, 0))
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_pipe_fallback_between_two_mapped_objects_preserves_queue_order(self):
+        from unittest.mock import patch
+        from transport.bytecode import Cache
+        import fcntl
+
+        cache = Cache(transport="memfd")
+        worker = batch.Worker(True, cache)
+        self.addCleanup(worker.close)
+        line = json.dumps({"origin": "https://example.test", "html": "<main>ok</main>",
+                           "steps": [evaluate("globalThis.x = 20".ljust(1024)),
+                                     evaluate("x * 2 + 2".ljust(1024))]}).encode() + b"\n"
+        seal = fcntl.fcntl
+        attempts = 0
+
+        def fail_second(fd, op, arg):
+            nonlocal attempts
+            if op == fcntl.F_ADD_SEALS:
+                attempts += 1
+                if attempts == 2:
+                    raise OSError("sealing unavailable")
+            return seal(fd, op, arg)
+
+        with patch.object(fcntl, "fcntl", fail_second):
+            first = worker.request(line)
+        self.assertEqual([r["value"] for r in first["results"]], [20, 42])
+        self.assertEqual(worker.request(line), first)
+        self.assertEqual((cache.misses, cache.hits, cache.fallbacks), (3, 3, 1))
