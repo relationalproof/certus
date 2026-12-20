@@ -216,7 +216,7 @@ pub fn run(mut budget: u64) -> u8 {
                 let Some(css) = read_bytes(n) else { return 1; };
                 status = dom::lookup(&bytes, &nodes[..visible], &handles, &css, op == "lookup-text", &mut out);
             }
-            "first-element" | "next-element" | "tag" | "children" | "text" | "attr" | "set-text" | "set-attr" | "remove-attr" | "parent" | "connected" => {
+            "first-element" | "next-element" | "tag" | "children" | "child-tree" | "text" | "attr" | "set-text" | "set-attr" | "remove-attr" | "parent" | "connected" => {
                 if !staging { return 2; }
                 let Some(handle) = fields.next().and_then(|v| v.parse::<usize>().ok()) else { return 2; };
                 let Some(key) = fields.next() else { return 2; };
@@ -244,14 +244,20 @@ pub fn run(mut budget: u64) -> u8 {
                                 }
                             }
                         }
-                    } else if op == "children" {
-                        for (i, node) in nodes.iter().enumerate().skip(id) {
-                            if node.0 < id { break; }
-                            if node.0 == id {
-                                if i >= handles.len() { return 2; }
-                                if out.len() >= 9216 { status = "too-many-children"; break; }
-                                out.extend_from_slice(&handles[i].to_le_bytes());
-                                out.push(if node.1 { 1 } else { 0 });
+                    } else if op == "children" || op == "child-tree" {
+                        let tree = if op == "child-tree" { dom::child_tree(&bytes, &nodes, &handles, id) } else { None };
+                        if let Some(snapshot) = tree {
+                            total = 1;
+                            out = snapshot;
+                        } else {
+                            for (i, node) in nodes.iter().enumerate().skip(id) {
+                                if node.0 < id { break; }
+                                if node.0 == id {
+                                    if i >= handles.len() { return 2; }
+                                    if out.len() >= 9216 { status = "too-many-children"; break; }
+                                    out.extend_from_slice(&handles[i].to_le_bytes());
+                                    out.push(if node.1 { 1 } else { 0 });
+                                }
                             }
                         }
                     } else if op == "text" { out = dom::text(&bytes, &nodes, id); }

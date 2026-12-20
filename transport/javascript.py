@@ -16,7 +16,7 @@ BOOT = client.ROOT / "js/dom.js"
 NETWORK_BOOT = client.ROOT / "js/network.js"
 MAX_SOURCE = 256 * 1024
 MAX_FRAME = 1024 * 1024
-ARITY = {"create": 1, "create-text": 1, "tag": 1, "children": 1, "first-element": 1, "next-element": 1,
+ARITY = {"create": 1, "create-text": 1, "tag": 1, "children": 1, "child-tree": 1, "first-element": 1, "next-element": 1,
          "connected": 1, "lookup": 1, "lookup-text": 1, "parent": 1, "text": 1, "attr": 2, "set-text": 2, "set-attr": 3, "remove-attr": 2}
 
 
@@ -127,6 +127,8 @@ class Bridge:
         if len(value) > 65536 or b"\0" in value:
             raise client.CertusError("invalid DOM value")
         _, present, raw = self.page.command(f"{op} {handle} {key} {len(value)}", value)
+        if op == "child-tree":
+            return self.child_tree(handle, present, raw)
         if op == "children":
             return list(struct.iter_unpack("<QB", raw))
         if op == "connected":
@@ -136,6 +138,47 @@ class Bridge:
         if op == "attr" and not present:
             return None
         return raw.decode()
+
+    @staticmethod
+    def child_tree(root, complete, raw):
+        """Validate the whole snapshot before JavaScript installs any links."""
+        invalid = "invalid child tree reply"
+        seen = {root}
+        rows = []
+        if complete == 0:
+            if len(raw) % 9 or len(raw) > 9216:
+                raise client.CertusError(invalid)
+            for handle, text in struct.iter_unpack("<QB", raw):
+                if not 1 <= handle <= 1048576 or handle in seen or text > 1:
+                    raise client.CertusError(invalid)
+                seen.add(handle)
+                rows.append((handle, text))
+            return [False, rows]
+        if complete != 1:
+            raise client.CertusError(invalid)
+        offset = 0
+        ancestors = [0]
+        while offset < len(raw):
+            if len(rows) >= 64 or offset + 24 > len(raw):
+                raise client.CertusError(invalid)
+            handle, parent, length = struct.unpack_from("<QQQ", raw, offset)
+            offset += 24
+            if (not 1 <= handle <= 1048576 or handle in seen or length > 128
+                    or offset + length > len(raw)):
+                raise client.CertusError(invalid)
+            seen.add(handle)
+            while ancestors and ancestors[-1] != parent:
+                ancestors.pop()
+            if not ancestors:
+                raise client.CertusError(invalid)
+            tag = raw[offset:offset + length]
+            if not tag.isascii():
+                raise client.CertusError(invalid)
+            offset += length
+            rows.append((handle, parent, tag.decode("ascii")))
+            if tag:
+                ancestors.append(len(rows))
+        return [True, rows]
 
     @staticmethod
     def lookup_text(raw):

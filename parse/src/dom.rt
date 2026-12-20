@@ -57,6 +57,24 @@ fn short_texts(s: &[u8], nodes: &[html::Node], ids: &[usize]) -> Option<Vec<u8>>
     Some(out)
 }
 
+// A complete preorder snapshot or no snapshot at all. Parent offsets are
+// relative to the requested root (zero). Only text has a zero tag length.
+pub fn child_tree(s: &[u8], nodes: &[html::Node], handles: &[usize], id: usize) -> Option<Vec<u8>> {
+    if id == 0 || id > nodes.len() || nodes.len() != handles.len() { return None; }
+    let mut out = Vec::new();
+    for (i, node) in nodes.iter().enumerate().skip(id) {
+        if node.0 < id { break; }
+        if i >= handles.len() || i.saturating_sub(id) >= 64 || node.0 > i { return None; }
+        let tag = if node.1 { &s[..0] } else { html::tag(s, *node) };
+        if !node.1 && (tag.is_empty() || tag.len() > 128 || !tag.is_ascii()) { return None; }
+        out.extend_from_slice(&handles[i].to_le_bytes());
+        out.extend_from_slice(&node.0.saturating_sub(id).to_le_bytes());
+        out.extend_from_slice(&tag.len().to_le_bytes());
+        out.extend_from_slice(tag);
+    }
+    Some(out)
+}
+
 pub fn text(s: &[u8], nodes: &[html::Node], id: usize) -> Vec<u8> {
     let mut out = Vec::new();
     if id == 0 || id > nodes.len() { return out; }
