@@ -11,11 +11,11 @@ const {tickets} = require('./concurrency.cjs');
 const {current} = require('./bridge.cjs');
 
 const rounds = 40;
-async function pairs(input, before, count) {
+async function pairs(input, before, count, worker = 'bridge_cpu.py') {
   const trials = [], lanes = {}, sample = {};
   for (const [version, file] of Object.entries({before, after: current})) {
     lanes[version] = slot('pool', 0, row => { sample[version] = row; },
-      () => pythonClient('bridge_cpu.py', [file]));
+      () => pythonClient(worker, [file]));
   }
   try {
     for (let i = 0; i <= count; i++) {
@@ -26,7 +26,7 @@ async function pairs(input, before, count) {
         assert.equal(await lanes[version].run(input), null);
         const {adapter, children} = sample[version];
         assert.ok(adapter > 0 && children > 0);
-        row[version] = {adapter, children};
+        row[version] = sample[version];
       }
       if (i) trials.push(row);
     }
