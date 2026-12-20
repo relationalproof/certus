@@ -1,0 +1,134 @@
+"""One offline batch owns the cache, compiler, and all private worker pipes."""
+from collections import OrderedDict
+from concurrent.futures import Future
+import re
+import struct
+import subprocess
+from threading import Lock
+from urllib.parse import urlsplit
+
+from . import javascript
+
+ENGINE = javascript.ENGINE.with_name("certus_batch")
+CAPACITY = 12 * 1024 * 1024
+MIN_SOURCE = 1024
+REQUEST = b"\0"
+HEADER = struct.Struct("!HcI")
+SIZE = struct.Struct("!I")
+
+
+def origin_key(label):
+    """A caller-supplied partition for trusted jobs, never a navigation URL."""
+    if not isinstance(label, str) or not re.fullmatch(r"https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?", label):
+        raise ValueError("expected HTTP(S) origin without path, query, or credentials")
+    parts = urlsplit(label)
+    host = parts.hostname
+    if len(host) > 253 or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", part)
+                              for part in host.split(".")):
+        raise ValueError("invalid origin hostname")
+    default = 443 if parts.scheme == "https" else 80
+    port = parts.port if parts.port is not None else default
+    if not port:
+        raise ValueError("invalid origin port")
+    return f"{parts.scheme}://{host}:{port}".encode("ascii")
+
+
+def compile_source(source):
+    # A fresh compiler cannot observe page state. No caller-supplied object
+    # or path can become an entry. Fall back to normal source evaluation.
+    try:
+        proc = subprocess.run([ENGINE, "--compile"], input=source, stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, cwd="/", env={}, timeout=1.5)
+    except (OSError, subprocess.TimeoutExpired):
+        return b""
+    if proc.returncode or len(proc.stdout) > javascript.MAX_FRAME:
+        return b""
+    return proc.stdout
+
+
+class Cache:
+    def __init__(self, capacity=CAPACITY):
+        self.capacity = capacity
+        self.lock = Lock()
+        self.entries = OrderedDict()
+        self.pending = {}
+        self.used = self.peak = 0
+        self.hits = self.misses = self.waits = self.evictions = self.failures = 0
+
+    def lookup(self, origin, action, source):
+        key = origin, action, source
+        with self.lock:
+            if key in self.entries:
+                self.hits += 1
+                self.entries.move_to_end(key)
+                return self.entries[key]
+            pending = self.pending.get(key)
+            if pending is None:
+                self.misses += 1
+                self.pending[key] = future = Future()
+            else:
+                self.waits += 1
+        if pending is not None:
+            return pending.result()
+        try:
+            blob = compile_source(source)
+            with self.lock:
+                size = len(origin) + len(action) + len(source) + len(blob)
+                if not blob:
+                    self.failures += 1
+                elif size <= self.capacity:
+                    while self.used + size > self.capacity:
+                        old, value = self.entries.popitem(last=False)
+                        self.used -= sum(map(len, old)) + len(value)
+                        self.evictions += 1
+                    self.entries[key] = blob
+                    self.used += size
+                    self.peak = max(self.peak, self.used)
+            future.set_result(blob)
+            return blob
+        except BaseException as error:
+            future.set_exception(error)
+            raise
+        finally:
+            with self.lock:
+                del self.pending[key]
+
+    def respond(self, reader, writer):
+        # The dispatcher consumed the NUL prefix. Only source can be sent
+        # upstream. The reverse direction carries compiler output or a miss.
+        header = reader.read(HEADER.size)
+        if len(header) != HEADER.size:
+            raise ValueError("incomplete cache request")
+        length, action, n = HEADER.unpack(header)
+        if not 0 < length <= 280 or action not in (b"B", b"S", b"L") or not MIN_SOURCE <= n <= javascript.MAX_SOURCE:
+            raise ValueError("invalid cache request")
+        origin, source = reader.read(length), reader.read(n)
+        if len(origin) != length or len(source) != n:
+            raise ValueError("incomplete cache source")
+        blob = self.lookup(origin, action, source)
+        writer.write(SIZE.pack(len(blob)))
+        writer.write(blob)
+        writer.flush()
+
+
+def channel(label, reader, writer):
+    origin = origin_key(label)
+
+    def lookup(action, source):
+        if action not in (b"B", b"S", b"L") or not MIN_SOURCE <= len(source) <= javascript.MAX_SOURCE:
+            return b""
+        writer.write(REQUEST + HEADER.pack(len(origin), action, len(source)) + origin)
+        writer.write(source)
+        writer.flush()
+        header = reader.read(SIZE.size)
+        if len(header) != SIZE.size:
+            raise ValueError("missing cache reply")
+        size, = SIZE.unpack(header)
+        if size > javascript.MAX_FRAME:
+            raise ValueError("invalid cache reply")
+        blob = reader.read(size)
+        if len(blob) != size:
+            raise ValueError("incomplete cache reply")
+        return blob
+
+    return lookup
