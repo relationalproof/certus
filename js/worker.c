@@ -198,7 +198,12 @@ static JSValue event(JSContext *ctx, JSRuntime *rt, int kind, uint32_t arg) {
 #include "startup.h"
 #endif
 
+#ifdef CERTUS_BATCH_CACHE
+#include "batch.h"
+int main(int argc, char **argv) {
+#else
 int main(void) {
+#endif
 #ifdef CERTUS_STARTUP
     init_start = now();
 #endif
@@ -215,6 +220,11 @@ int main(void) {
     JS_SetHostPromiseRejectionTracker(rt, rejection, NULL);
     JSContext *ctx = JS_NewContext(rt);
     if (!ctx) return 1;
+#ifdef CERTUS_BATCH_CACHE
+    if (argc != 2) return 2;
+    if (!strcmp(argv[1], "--compile")) return compile_batch_source(ctx);
+    if (strcmp(argv[1], "--worker")) return 2;
+#endif
     JSValue global = JS_GetGlobalObject(ctx);
 #ifdef CERTUS_PROFILE
     JS_SetPropertyStr(ctx, global, "__certus", JS_NewCFunction(ctx, profiled_call, "__certus", 1));
@@ -258,11 +268,15 @@ int main(void) {
             first = 1;
             continue;
         }
+#ifdef CERTUS_BATCH_CACHE
+        JSValue value = batch_eval(ctx, &kind, code, n);
+#else
         if (kind != 'B' && kind != 'A' && kind != 'S' && kind != 'L') return 2;
 #ifdef CERTUS_STARTUP
         JSValue value = startup_eval(ctx, kind, code, n);
 #else
         JSValue value = JS_Eval(ctx, code, n, "certus.js", JS_EVAL_TYPE_GLOBAL);
+#endif
 #endif
         free(code);
         if (JS_IsException(value)) exception(ctx);
