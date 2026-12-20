@@ -78,7 +78,7 @@ def validate(data):
                 track = page[mode]
                 require(type(track["blank"]) is int and track["blank"] >= 0, "bad blank count")
                 stop = track["stop"]
-                if stop:
+                if stop is not None:
                     require(stop == "source-limit" or stop.startswith("collection-") or
                             (mode == "network" and stop.startswith("resource-")), "invalid stop")
                     require(not stop.startswith("collection-") or not track["scripts"], "collection leaked input")
@@ -91,9 +91,9 @@ def validate(data):
     return measured
 
 
-def records(run, mode, complete=False):
-    for page in run["pages"].values():
-        if "error" in page or (complete and page[mode]["stop"]):
+def records(run, mode, names=None):
+    for name, page in run["pages"].items():
+        if "error" in page or (names is not None and name not in names):
             continue
         for kind, key in page[mode]["scripts"]:
             yield page["origin"], kind, key
@@ -184,3 +184,109 @@ def immediate(passes, mode, capacity, costs):
             page = run["pages"][name]
             stats.update(cache.replay(records({"pages": {name: page}}, mode), costs))
     return stats
+
+
+def report(data):
+    costs = validate(data)
+    passes = data["passes"]
+    out = ["# Script reuse results", "", "See [protocol and interpretation](SCRIPT-REUSE.md). "
+           "Positive savings mean lower modeled preparation CPU than compiling each input from source.", ""]
+
+    def row(*cells):
+        out.append("| " + " | ".join(map(str, cells)) + " |")
+
+    def ms(n):
+        return f"{n / 1e6:.3f}"
+
+    def ratio(a, b):
+        return f"{100 * a / b:.1f}%" if b else "n/a"
+
+    def volume(scripts):
+        return sum(costs[k].size for _, k in {(o, k) for o, _, k in scripts if k in costs})
+
+    out.extend([f"Measured {len(costs)} of {len(data['costs'])} distinct source bodies across both modes. "
+                "An input in both modes counts once in the timing set.", ""])
+    row("Pass", "UTC start", "UTC end", "Documents", "Origins")
+    row("---", "---", "---", "---:", "---:")
+    for i, run in enumerate(passes, 1):
+        docs = [p for p in run["pages"].values() if "error" not in p]
+        row(i, run["start"], run["end"], len(docs), len({p["origin"] for p in docs}))
+    both = [(p, passes[1]["pages"][name]) for name, p in passes[0]["pages"].items()
+            if "html" in p and "html" in passes[1]["pages"][name]]
+    out.extend(["", f"Both passes obtained {len(both)} of the same documents. "
+                f"Of these, {sum(a['html'] == b['html'] for a, b in both)} had identical HTML bytes.", ""])
+    for mode in ("network", "inline"):
+        out.extend(["## " + ("Classic scripts with same-origin downloads" if mode == "network"
+                              else "Inline classic scripts only"), ""])
+        a, b = [list(records(run, mode)) for run in passes]
+        shared = reuse(a, b, costs)
+        row("Pass", "Pages with inputs", "Complete with inputs", "Blank", "Inline", "External",
+            "Unique bodies", "Uncached CPU (ms)", "Unique entries (MiB)")
+        row("---", *(["---:"] * 8))
+        stops = []
+        for i, (run, scripts) in enumerate(zip(passes, (a, b)), 1):
+            docs = run["pages"].values()
+            tracks = [p[mode] for p in docs if mode in p]
+            stops.append(Counter(p["error"] if "error" in p else p[mode]["stop"] or "complete" for p in docs))
+            kinds = Counter(k for _, k, _ in scripts)
+            row(i, sum(bool(t["scripts"]) for t in tracks),
+                sum(bool(t["scripts"]) and not t["stop"] for t in tracks),
+                sum(t["blank"] for t in tracks), kinds["inline"], kinds["external"],
+                len({k for _, _, k in scripts}), ms(Cache(0).replay(scripts, costs)["baseline"]),
+                f"{volume(scripts) / MIB:.2f}")
+        out.extend(["", f"First pass duplicates included {shared['same']} same-origin and {shared['cross']} "
+                    f"cross-origin occurrences. The latter accounted for {ms(shared['crossCPU'])} ms of compilation. "
+                    f"On return, {shared['return']} of {len(b)} inputs ({ratio(shared['return'], len(b))}) "
+                    f"matched a first-pass body at the same origin ({shared['inline']} inline, {shared['external']} external). "
+                    f"Storing both passes' unique entries takes {volume(a + b) / MIB:.2f} MiB.", ""])
+        row("Collection outcome", "First pass", "Return")
+        row("---", "---:", "---:")
+        for reason in sorted(set(stops[0]) | set(stops[1])):
+            row(reason, stops[0][reason], stops[1][reason])
+        out.extend(["", "### Original order", "",
+                    "Retained hits count the first use of each surviving first-pass entry. Return hits include "
+                    "subsequent uses. Savings include measured lookup preparation, writes, and loads.", ""])
+        row("Budget", "First hits", "Return hits", "Return rate", "Retained hits", "Evictions",
+            "First saving (ms)", "Return saving (ms)", "Net saving (ms)", "Net saving")
+        row("---", *(["---:"] * 9))
+        mixed = list(permutations(passes[1], mode))
+        sensitivity = []
+        for cap in CAPS:
+            label = f"{cap // MIB} MiB" if cap >= MIB else f"{cap // KIB} KiB"
+
+            def replay(second):
+                cache = Cache(cap)
+                first_stats = cache.replay(a, costs)
+                return first_stats, cache.replay(second, costs)
+
+            p, q = replay(b)
+            total = p + q
+            row(label, p["hits"], q["hits"], ratio(q["hits"], q["requests"]), q["retained"], total["evictions"],
+                ms(saving(p)), ms(saving(q)), ms(saving(total)), ratio(saving(total), total["baseline"]))
+            runs = [replay(s) for s in mixed]
+            savings = sorted(saving(x + y) for x, y in runs)
+            near = immediate(passes, mode, cap, costs)
+            sensitivity.append([label, median(y["hits"] for _, y in runs), ms(savings[4]), ms(median(savings)),
+                                ms(savings[94]), sum(v > 0 for v in savings), ms(saving(near))])
+        out.extend(["", "### Return order sensitivity", "",
+                    "The first pass stays fixed for 100 shuffled second passes. The last column pairs each first visit "
+                    "immediately with its second capture. Savings cover both passes in milliseconds of CPU.", ""])
+        row("Budget", "Median return hits", "p05 saving", "Median saving", "p95 saving", "Positive runs", "Immediate saving")
+        row("---", *(["---:"] * 6))
+        for values in sensitivity:
+            row(*values)
+        complete = {name for name, _ in sites()
+                    if all(mode in run["pages"][name] and run["pages"][name][mode]["stop"] is None
+                           for run in passes)}
+        filtered = [records(run, mode, complete) for run in passes]
+        cache = Cache(16 * MIB)
+        first, second = [cache.replay(s, costs) for s in filtered]
+        out.extend(["", f"Restricting both passes to the {len(complete)} pages with complete collection on both visits "
+                    f"leaves {first['requests']} and {second['requests']} measured inputs. With 16 MiB, "
+                    f"{second['hits']} return inputs hit and both passes together save {ms(saving(first + second))} ms "
+                    f"({ratio(saving(first + second), (first + second)['baseline'])}).", ""])
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    sys.stdout.write(report(json.loads(Path(sys.argv[1]).read_bytes())))

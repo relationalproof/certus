@@ -49,3 +49,38 @@ class ScriptReuse(unittest.TestCase):
             self.assertEqual(len(run), 12)
             for i in range(0, 12, 2):
                 self.assertEqual(run[i:i+2], seq("ab", run[i][0]))
+
+
+class PublishedReuse(unittest.TestCase):
+    def test_report_reproduces_without_network_or_script_sources(self):
+        import json
+        from bench import script_reuse as sr
+        data = json.loads(sr.SITES.with_name("script-reuse.json").read_bytes())
+        self.assertEqual(sr.report(data), sr.SITES.with_name("script-reuse-results.md").read_text())
+
+    def test_reject_missing_scripts_bad_clocks_and_mixed_modes(self):
+        import json
+        from bench import script_reuse as sr
+        source = sr.SITES.with_name("script-reuse.json").read_bytes()
+        for mutation in ("missing", "clock", "pass", "site", "kind", "frames", "source"):
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                data = json.loads(source)
+                page = next(p for p in data["passes"][0]["pages"].values()
+                            if "inline" in p and p["inline"]["scripts"])
+                costs = data["costs"]
+                cost = next(iter(costs.values()))
+                if mutation == "missing":
+                    costs.popitem()
+                elif mutation == "clock":
+                    cost["samples"][0][0] = -1
+                elif mutation == "pass":
+                    data["passes"].reverse()
+                elif mutation == "site":
+                    data["passes"][1]["pages"].popitem()
+                elif mutation == "kind":
+                    page["inline"]["scripts"][0][0] = "external"
+                elif mutation == "frames":
+                    page["network"]["scripts"] = [["external", next(iter(costs))]] * 9
+                elif mutation == "source":
+                    cost["source"] = 262145
+                sr.validate(data)
