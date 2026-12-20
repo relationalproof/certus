@@ -64,7 +64,7 @@ node bench/frameworks/scale-calls.cjs --edits > .work/reorder-calls.json
 cmp .work/reorder-calls.json bench/frameworks/scale-replay-calls.json
 node bench/frameworks/scale.cjs "$before"
 node bench/frameworks/reorder-report.cjs .work/reorder.json .work/scale.json > .work/reorder-results.md
-./bazelw build //js:certus_profile
+./bazelw build //js:certus_profile //js:certus_startup
 node --test bench/frameworks/*.test.cjs
 ```
 

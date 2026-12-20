@@ -72,6 +72,7 @@ node bench/frameworks/scale.cjs "$before" --smoke
 node bench/frameworks/scale.cjs "$before"
 node bench/frameworks/scale-calls.cjs > .work/scale-calls.json
 node bench/frameworks/scale-report.cjs .work/append.json .work/scale.json .work/scale-calls.json > .work/scale-results.md
+./bazelw build //js:certus_startup
 node --test bench/frameworks/*.test.cjs
 ```
 
