@@ -19,6 +19,8 @@
 - **Reuse.** The 24 timed hybrid batches served 62,208 hits inside workers. The dispatcher handled the remaining 2,304 queries with 96 compiles, 1,949 hits and 259 waits. Eliminating most dispatcher queries did not guarantee higher throughput.
 - **Memory.** At 32 workers, the 132 hybrid descriptors referred to four distinct files. Their page-rounded size was 0.68 MiB, compared with 21.63 MiB for 128 local files. Including process memory, hybrid used an estimated 461.54 MiB compared with 461.52 MiB for shared memfd and 479.26 MiB for local caching. The single checkpoints give no evidence of a meaningful memory difference between hybrid and shared memfd.
 
+The [100-site replay](SITE-CACHE.md) tests multiple origins and eviction. On immediate revisits, hybrid served 99 script hits locally and three more through the dispatcher. Shared memfd alone served all 102.
+
 ## How reuse works
 
 Run `./certus batch --js --bytecode-cache hybrid --workers 16` with trusted offline jobs that include an origin label. Jobs without a label bypass caching. The [dispatcher](../transport/batch.py) owns a 12 MiB cache. Each Python worker owns a separate 1 MiB cache. Both compare the normalized origin, script frame type and exact source bytes.

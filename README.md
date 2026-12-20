@@ -134,6 +134,8 @@ In the [longer batch comparison](bench/CACHE-THROUGHPUT.md), local caching impro
 
 The [hybrid cache](bench/HYBRID-CACHE.md) lets workers retain references to shared bytecode. At 32 workers, 132 descriptors pointed to four files, saving about 18 MiB of live memory compared with local caching. Hybrid led in throughput at 16 workers and 384 jobs. Shared memfd led at both worker counts for 1,536 jobs.
 
+In the [100-site cache replay](bench/SITE-CACHE.md), all four modes produced identical results and errors. Of 83 saved pages, 23 completed the offline script and DOM steps, including 11 with no scripts. In a separate script preparation test, shared memfd served **102 of 106** eligible scripts on immediate revisits and **zero** after a full sweep. Direct source execution was faster across both visits in the median paired comparison.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

@@ -75,6 +75,8 @@ All three descriptor modes require Linux with Python support for `os.memfd_creat
 
 The [transport benchmark](../bench/IPC.md) compares both shared modes with direct source execution. The [local cache benchmark](../bench/LOCAL-CACHE.md) separates the first request on each worker from subsequent requests. The [sustained throughput study](../bench/CACHE-THROUGHPUT.md) compares batches of 96, 384 and 1,536 jobs. The [hybrid comparison](../bench/HYBRID-CACHE.md) adds worker-held references to shared objects and checks how many files stay in memory.
 
+For short batches spanning many origins, start with caching disabled. In the [100-site replay](../bench/SITE-CACHE.md), immediate revisits benefited from cached scripts, but the first visit cost more than the second saved.
+
 ## Limits and failures
 
 - Each input line can use up to 1 MiB including the newline. The dispatcher adds a newline to an unterminated last line. An oversized line is drained before the next job.

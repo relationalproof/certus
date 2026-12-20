@@ -4,6 +4,8 @@
 
 [Generated tables](script-reuse-results.md) · [Source digests, visit order and CPU samples](script-reuse.json) · [Fixed React workload](STARTUP.md)
 
+The [four-mode replay](SITE-CACHE.md) tests these captures with the actual cache, including the DOM bootstrap and the 1 KiB threshold. The shared cache hit 102 of 106 eligible scripts on immediate revisits and zero after a full sweep.
+
 ## What would a cache save?
 
 The table models a least recently used (LRU) cache shared across sessions with separate keys per document origin. Both visits follow the [frozen list](holdout.json) in the same order. Scripts include inline code and same-origin downloads. The uncached baseline is 319.801 ms of compilation CPU across the two passes.
