@@ -43,16 +43,17 @@ def measure(key):
     # Avoid the identity shortcut on a hit. Include the cost of hashing the
     # input and checking the full source against a separate stored copy.
     copy = memoryview(source).tobytes()
+    repetitions = min(512, max(10, 262144 // len(source)))
     for row in rows:
         start = thread_time_ns()
-        for _ in range(10):
+        for _ in range(repetitions):
             digest(source)
         hashed = thread_time_ns()
-        for _ in range(10):
+        for _ in range(repetitions):
             if copy != source:
                 raise ValueError("source changed")
         checked = thread_time_ns()
-        row.extend([round((hashed - start) / 10), round((checked - hashed) / 10)])
+        row.extend([round((hashed - start) / repetitions), round((checked - hashed) / repetitions)])
     return dict(record, bytecode=rows[0][0], samples=[r[1:] for r in rows])
 
 

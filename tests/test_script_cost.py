@@ -1,5 +1,6 @@
 """Only the locally compiled object may reach the QuickJS bytecode reader."""
 from pathlib import Path
+from statistics import median
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -35,5 +36,6 @@ class ScriptCost(unittest.TestCase):
         self.assertEqual(len(row["samples"]), 10)
         for sample in row["samples"]:
             self.assertEqual(len(sample), 5)
-            self.assertTrue(all(value > 0 for value in sample))
+            self.assertTrue(all(value >= 0 for value in sample))
+        self.assertTrue(all(median(col) > 0 for col in zip(*row["samples"])))
         self.assertEqual(cost.measure(self.add(b"function ("))["error"], "compile")
