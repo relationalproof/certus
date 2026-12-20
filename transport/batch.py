@@ -23,10 +23,13 @@ def jobs(stdin):
 
 
 class Worker:
-    def __init__(self, js):
+    def __init__(self, js, cache=None):
         self.command = [sys.executable, "-I", Path(__file__).with_name("batch_worker.py")]
         if js:
             self.command.append("--js")
+        self.cache = cache
+        if cache is not None:
+            self.command.append("--bytecode-cache")
         self.start()
 
     def start(self):
@@ -48,6 +51,13 @@ class Worker:
         try:
             self.child.stdin.write(line)
             self.child.stdin.flush()
+            # A private, length-delimited cache query begins with NUL. A job
+            # reply always begins with a JSON array or string.
+            if self.cache is not None:
+                from .bytecode import REQUEST
+                while self.child.stdout.peek(1)[:1] == REQUEST:
+                    self.child.stdout.read(1)
+                    self.cache.respond(self.child.stdout, self.child.stdin)
             raw = self.child.stdout.readline(LIMIT + 2)
             if not raw.endswith(b"\n"):
                 raise ValueError("incomplete reply")
@@ -62,7 +72,9 @@ class Worker:
         return {"error": value}
 
 
-def serve(stdin, stdout, workers, js):
+def serve(stdin, stdout, workers, js, cache=None):
+    if cache is not None and not js:
+        raise ValueError("--bytecode-cache requires --js")
     if not 1 <= workers <= 32:
         raise ValueError("workers must be between 1 and 32")
     writing = Lock()
@@ -79,7 +91,7 @@ def serve(stdin, stdout, workers, js):
     with ExitStack() as stack:
         idle, active = [], {}
         for _ in range(workers):
-            worker = Worker(js)
+            worker = Worker(js, cache)
             stack.callback(worker.close)
             idle.append(worker)
         failed = False

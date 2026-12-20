@@ -301,18 +301,22 @@ class Context:
     """The worker owns one JS heap. Only successful transactions may reuse it."""
     def __init__(self, page, fresh=False, network=False):
         self.page = page
+        self.batch_cache = None
         self.fresh = fresh
         self.network = client.ResourceWorker() if network else None
         self.proc = None
         self.sock = None
 
     def start(self):
-        if not ENGINE.is_file():
+        command = [ENGINE]
+        if self.batch_cache is not None:
+            command = [ENGINE.with_name("certus_batch"), "--worker"]
+        if not command[0].is_file():
             raise client.CertusError("missing QuickJS worker, run ./build.sh --js first")
         sock, child = socket.socketpair()
         try:
             with child:
-                self.proc = subprocess.Popen([ENGINE], stdin=child, stdout=child,
+                self.proc = subprocess.Popen(command, stdin=child, stdout=child,
                                              stderr=subprocess.DEVNULL, env={}, cwd="/")
         except Exception:
             sock.close()
@@ -387,6 +391,11 @@ class Context:
                 source_bytes += len(payload)
                 if source_bytes > MAX_SOURCE:
                     raise client.CertusError("JavaScript source exceeds 256 KiB")
+            # Always enforce the original source budget before a cache lookup.
+            if self.batch_cache is not None:
+                obj = self.batch_cache(action, payload)
+                if obj:
+                    action, payload = action.lower(), obj
             send(action, payload)
             last = index == len(frames) - 1
             while True:

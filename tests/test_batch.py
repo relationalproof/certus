@@ -103,3 +103,65 @@ class Batch(unittest.TestCase):
         self.assertEqual(set(c), {"line", "error"})
         self.assertIn("allowed batch actions", d["error"])
         self.assertEqual(e["results"][0]["value"], "undefined")
+
+
+@unittest.skipUnless(javascript.ENGINE.with_name("certus_batch").is_file(), "run ./build.sh --js")
+class CachedBatch(unittest.TestCase):
+    def tagged(self, source, origin="https://example.test"):
+        return json.dumps({"html": "<main>ok</main>", "origin": origin,
+                           "steps": [evaluate(source)]}).encode() + b"\n"
+
+    def test_explicit_opt_in_and_opaque_jobs(self):
+        from transport.bytecode import Cache
+        line = self.tagged("1")
+        self.assertIn("error", cli(line, "--js", "--workers", "1", status=1)[0])
+        with self.assertRaisesRegex(ValueError, "requires --js"):
+            batch.serve(io.BytesIO(), io.BytesIO(), 1, False, Cache())
+        cache = Cache()
+        data = job("<p>opaque</p>", evaluate("1".ljust(1024)))
+        self.assertEqual(batch.serve(io.BytesIO(data * 2), io.BytesIO(), 2, True, cache), 0)
+        self.assertEqual(cache.misses, 0)
+        bad = self.tagged("1", "https://example.test/path")
+        rows = cli(bad + line, "--js", "--bytecode-cache", "--workers", "1", status=1)
+        self.assertIn("origin", rows[0]["error"])
+        self.assertEqual(rows[1]["results"][0]["value"], 1)
+
+    def test_workers_share_code_but_not_state_or_other_origins(self):
+        from transport.bytecode import Cache
+        source = """if ('previous' in globalThis) throw Error('leak');
+        globalThis.previous=5;document.querySelector('main').textContent""".ljust(1024)
+        cache = Cache()
+        a, b = batch.Worker(True, cache), batch.Worker(True, cache)
+        self.addCleanup(a.close)
+        self.addCleanup(b.close)
+        for worker, origin in [(a, "https://a.test"), (b, "https://a.test"), (b, "https://b.test")]:
+            reply = worker.request(self.tagged(source, origin))
+            self.assertEqual(reply["results"][0]["value"], "ok")
+        self.assertEqual((cache.misses, cache.hits, len(cache.entries)), (4, 2, 4))
+        changed = source.replace("=5", "=6")
+        self.assertIn("results", a.request(self.tagged(changed, "https://a.test")))
+        self.assertEqual((cache.misses, cache.hits), (5, 3))
+        self.assertFalse(Cache().entries)
+
+    def test_inline_script_timer_and_error_recovery(self):
+        script = "globalThis.n=1;setTimeout(()=>n++,1)".ljust(1024)
+        page = "<script>" + script + "</script>"
+        data = job(page, {"action": "runScripts"}, {"action": "tick", "ms": 1}, evaluate("n"))
+        expected = cli(data, "--js", "--workers", "1")[0]["results"]
+        tagged = json.loads(data)
+        tagged["origin"] = "https://app.test"
+        tagged = json.dumps(tagged).encode() + b"\n"
+        rows = cli(tagged + self.tagged("function (".ljust(1024)) + tagged,
+                   "--js", "--bytecode-cache", "--workers", "1", status=1)
+        self.assertEqual(rows[0]["results"], expected)
+        self.assertIn("error", rows[1])
+        self.assertEqual(rows[2]["results"], expected)
+
+    def test_source_limit_still_applies_to_hits(self):
+        script = "void 0".ljust(140000)
+        data = self.tagged(script)
+        tagged = json.loads(data)
+        tagged.update(html=("<script>" + script + "</script>") * 2, steps=[{"action": "runScripts"}])
+        rows = cli((json.dumps(tagged).encode() + b"\n") * 2, "--js", "--bytecode-cache",
+                   "--workers", "1", status=1)
+        self.assertTrue(all("256 KiB" in r["error"] for r in rows))

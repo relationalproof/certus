@@ -37,7 +37,7 @@ def execute(session, job):
     return b"[" + b",".join(results) + b"]"
 
 
-def serve(stdin, stdout, js):
+def serve(stdin, stdout, js, cache=False):
     while True:
         try:
             with Session(budget=0, js=js) as session:
@@ -46,7 +46,11 @@ def serve(stdin, stdout, js):
                     return
                 if len(line) > LIMIT:
                     raise ValueError("job exceeds 1 MiB")
-                reply = execute(session, json.loads(line.decode("utf-8")))
+                job = json.loads(line.decode("utf-8"))
+                if cache and isinstance(job, dict) and "origin" in job:
+                    from transport.bytecode import channel
+                    session.runtime.batch_cache = channel(job.pop("origin"), stdin, stdout)
+                reply = execute(session, job)
         except (ValueError, RecursionError, CertusError, OSError) as error:
             # A failed worker never accepts another job. Return no partial results.
             stdout.write(json.dumps(str(error)[:1024]).encode() + b"\n")
@@ -57,4 +61,5 @@ def serve(stdin, stdout, js):
 
 
 if __name__ == "__main__":
-    serve(sys.stdin.buffer, sys.stdout.buffer, sys.argv[1:] == ["--js"])
+    cached = sys.argv[1:] == ["--js", "--bytecode-cache"]
+    serve(sys.stdin.buffer, sys.stdout.buffer, cached or sys.argv[1:] == ["--js"], cached)
