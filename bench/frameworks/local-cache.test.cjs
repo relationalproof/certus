@@ -28,3 +28,22 @@ test('each occupied local worker compiles four times and reuses its own objects'
   assert.ok(held.lanes.every(c => c.sealedBytes > 0 && c.sealedBytes === timed.lanes[0].sealedBytes));
   assert.equal(held.cache, undefined);
 });
+
+test('cold and repeated local CLI jobs match every source-mode reply', () => {
+  const {execFileSync} = require('node:child_process');
+  const path = require('node:path');
+  const {batch, verify} = require('./batch.cjs');
+  const input = plan(tickets);
+  const payload = batch(input, 3);
+  function replies(local) {
+    const args = ['batch', '--js', '--workers', '1'];
+    if (local) args.push('--bytecode-cache', 'local');
+    const lines = local ? payload.trimEnd().split('\n').map(line =>
+      JSON.stringify({origin: 'https://inbox.test', ...JSON.parse(line)}) + '\n').join('') : payload;
+    const output = execFileSync(path.join(__dirname, '../../certus'), args,
+      {input: lines, encoding: 'utf8', timeout: 30000});
+    verify(input, 3, output);
+    return output.trimEnd().split('\n').map(line => JSON.parse(line));
+  }
+  assert.deepEqual(replies(true), replies(false));
+});

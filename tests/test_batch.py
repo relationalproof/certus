@@ -271,3 +271,24 @@ class CachedBatch(unittest.TestCase):
     def test_local_requires_js(self):
         with self.assertRaisesRegex(ValueError, "requires --js"):
             batch.serve(io.BytesIO(), io.BytesIO(), 1, False, "local")
+
+    def test_local_requires_descriptor_support_before_starting_workers(self):
+        from unittest.mock import patch
+        with patch.object(batch, "os", object()), patch.object(batch, "Worker") as worker:
+            with self.assertRaisesRegex(ValueError, "Linux"):
+                batch.serve(io.BytesIO(), io.BytesIO(), 1, True, "local")
+            worker.assert_not_called()
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_local_inline_hits_still_count_against_source_budget(self):
+        script = "void 0".ljust(140000)
+        element = "<script>" + script + "</script>"
+        def inline(html):
+            tagged = json.loads(job(html, {"action": "runScripts"}))
+            tagged["origin"] = "https://app.test"
+            return json.dumps(tagged).encode() + b"\n"
+        rows = cli(inline(element) + inline(element * 2) + inline(element),
+                   "--js", "--workers", "1", "--bytecode-cache", "local", status=1)
+        self.assertIn("results", rows[0])
+        self.assertIn("256 KiB", rows[1]["error"])
+        self.assertEqual(rows[0]["results"], rows[2]["results"])
