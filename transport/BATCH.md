@@ -55,7 +55,15 @@ The two replies contain `One` and `Two`. The jobs can share the compiled DOM boo
 - The label partitions the cache. It does not change the document URL, make network requests, or authenticate the caller. Keep mutually untrusted jobs in separate processes. Never use this prototype for untrusted content.
 - A single 12 MiB in-memory cache serves all workers until this invocation exits. It stores source, origin, frame type and compiler output. This byte limit excludes Python objects, temporary pipe buffers, active compilers and page heaps. The least recently used entries leave first.
 - Offline bootstrap, inline script and evaluation frames from 1 KiB through 256 KiB qualify. Keys compare the exact source bytes as well as the origin and frame type. The original source budget still applies to hits. On a miss one compiler prepares the script while other workers requesting the same key wait. If compilation or serialization fails, the worker tries the original source through the normal evaluation path.
-- Only the private [batch executable](../js/batch.h) consumes the output of its own compiler build. The CLI accepts source only. No bytecode files are written. Keep the build fixed until the batch exits. A later script error discards the job's page and heap. Successful compilations can remain available to subsequent jobs.
+- Only the private [batch executable](../js/batch.h) consumes the output of its own compiler build. The CLI accepts source only. No bytecode persists on disk. Keep the build fixed until the batch exits. A later script error discards the job's page and heap. Successful compilations can remain available to subsequent jobs.
+
+### Choosing a transport
+
+The bare flag and `--bytecode-cache pipe` send compiled bytes through the Python worker. On Linux, try `./certus batch --js --bytecode-cache memfd --workers 16` with the same input format. The [transport benchmark](../bench/IPC.md) found higher throughput with the cache disabled at both 16 and 32 workers.
+
+With `memfd`, the dispatcher seals one anonymous in-memory file per cached object and passes a descriptor to QuickJS over a private Unix socket. The [receiver](../js/batch_fd.h) checks the seals and size, maps the object read-only and releases the mapping before execution. Source comparisons still use the full script. The cache budget excludes descriptor overhead and page rounding.
+
+This option requires Linux with Python support for `os.memfd_create`. If creating, writing or sealing an individual object fails with an OS error, the dispatcher keeps that object in the pipe format. Invalid descriptors or failed transfers fail the job and retire its worker and socket. The dispatcher never retries the job.
 
 ## Limits and failures
 

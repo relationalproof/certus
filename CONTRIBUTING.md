@@ -43,6 +43,6 @@ npm ci --prefix bench/frameworks --ignore-scripts --no-audit --no-fund
 node --test bench/frameworks/*.test.cjs
 ```
 
-Rebuild `certus_startup` after changing the DOM bootstrap or the pinned bundles. The [execution profile](bench/EXECUTION.md) uses a separate benchmark executable with a thread CPU clock. The standard worker omits the profiling globals. The pure JavaScript tests compile a temporary Node-API clock helper using `cc`.
+Rebuild `certus_startup` after changing the DOM bootstrap or the pinned bundles. The [execution profile](bench/EXECUTION.md) uses a separate benchmark executable with a thread CPU clock. The [bytecode transport benchmark](bench/IPC.md) uses `certus_batch_trace` for Linux clock samples. The standard worker omits the profiling globals. The pure JavaScript tests compile a temporary Node-API clock helper using `cc`.
 
 Use the Rattle build for performance reports. Include the commit, toolchain versions, hardware, workload, and number of samples. Distinguish initial load time from repeated operations and offline measurements from live requests. See the [component guides](README.md#components-and-benchmarks) for the commands and measurement boundaries.

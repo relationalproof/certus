@@ -4,6 +4,8 @@
 
 [Generated tables](frameworks/batch-cache-results.md) · [Initial samples](frameworks/batch-cache.json) · [Repeat samples](frameworks/batch-cache-repeat.json)
 
+The [follow-up IPC benchmark](IPC.md) compares this pipe transport with sealed memory and direct source execution at 16 and 32 workers.
+
 ## Results
 
 Each cell shows source evaluation → cached evaluation. The two runs completed **6,144 timed jobs** and 73,728 inbox state checks. The separate memory runs held another 212 jobs open for measurement.

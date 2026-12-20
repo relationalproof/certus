@@ -126,7 +126,7 @@ In the [QuickJS startup experiment](bench/STARTUP.md), precompiling the DOM boot
 
 In the [100-site script reuse study](bench/SCRIPT-REUSE.md), only four of 200 first-pass script inputs matched bytes from a different origin. On a second visit within a minute, **181 of 184** matched earlier bytes at the same origin. A 12 MiB cache model saved 40.1% of script preparation CPU across both passes. An 8 MiB model cost 6.7% extra in the same visit order.
 
-The [offline batch cache](transport/BATCH.md#experimental-bytecode-cache) shares up to 12 MiB of compiled scripts and their keys between workers in a trusted batch. In [two React inbox runs](bench/BATCH-CACHE.md), throughput rose by **22.1% and 15.8%** with one worker and fell by **10.5% and 14.9%** with 32 workers. The cache is off by default.
+The [offline batch cache](transport/BATCH.md#experimental-bytecode-cache) shares up to 12 MiB of compiled scripts and their keys between workers in a trusted batch. In [two React inbox runs](bench/BATCH-CACHE.md), throughput rose by **22.1% and 15.8%** with one worker and fell by **10.5% and 14.9%** with 32 workers. The cache is off by default. In a [Linux transport comparison](bench/IPC.md), sealed memory improved on pipe throughput at 16 workers and reduced it at 32. Direct source execution led at both widths.
 
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
