@@ -11,6 +11,8 @@
 | 32 | Initial | 72.54 | 64.41 | 62.74 | −2.60% | −13.51% |
 | 32 | Repeat | 72.62 | 72.06 | 66.43 | −7.82% | −8.53% |
 
+The [worker-local follow-up](LOCAL-CACHE.md) measures the effect of moving source comparisons and compilation into each Python worker.
+
 ## What changed
 
 Each job sends 174,510 bytes of source to the dispatcher across four cache queries. The dispatcher compares the exact source, origin label and frame type. With pipe delivery, the dispatcher sends 701,392 serialized bytes back to the Python worker, which forwards them to QuickJS. With `memfd`, the dispatcher sends one sealed descriptor per object over a private Unix socket. Python forwards the frame type and size. QuickJS validates the descriptor, maps it read-only and releases the mapping after decoding. Each job still creates its own heap.

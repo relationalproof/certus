@@ -128,6 +128,8 @@ In the [100-site script reuse study](bench/SCRIPT-REUSE.md), only four of 200 fi
 
 The [offline batch cache](transport/BATCH.md#experimental-bytecode-cache) shares up to 12 MiB of compiled scripts and their keys between workers in a trusted batch. In [two React inbox runs](bench/BATCH-CACHE.md), throughput rose by **22.1% and 15.8%** with one worker and fell by **10.5% and 14.9%** with 32 workers. The cache is off by default. In a [Linux transport comparison](bench/IPC.md), sealed memory improved on pipe throughput at 16 workers and reduced it at 32. Direct source execution led at both widths.
 
+The [worker-local cache](bench/LOCAL-CACHE.md) reduced median service time after the first job on each worker. With 96 jobs per batch, repeated compilation increased startup costs. At 32 workers, throughput fell **18.5% and 17.2%** compared with direct source execution.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |
