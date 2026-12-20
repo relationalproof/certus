@@ -122,6 +122,8 @@ The [16-worker profile](bench/EDIT-PROFILE.md) measured **2.24 ms per job** for 
 
 With [bounded subtree reads](bench/HYDRATION.md), the inbox needed **20 bridge requests during hydration**, down from 74. Median hydration time fell from 5.897 to 4.038 ms in 40 pairs on one logical CPU. Median CPU time for the full job changed by less than 1%.
 
+In the [QuickJS startup experiment](bench/STARTUP.md), precompiling the DOM bootstrap and two React bundles reduced median full job CPU by **20.8% and 24.4%** in two single-CPU runs. Compiling React DOM accounted for most of the savings. Only the offline benchmark worker embeds these scripts.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |
