@@ -120,6 +120,8 @@ With [batched sibling edits](bench/EDITS.md), React sent **80 list edits in seve
 
 The [16-worker profile](bench/EDIT-PROFILE.md) measured **2.24 ms per job** for grouped list commands, down from 8.23 ms for individual commands. Scheduler waits grew in separate runs. When the four versions ran together, they finished within two jobs of one another.
 
+With [bounded subtree reads](bench/HYDRATION.md), the inbox needed **20 bridge requests during hydration**, down from 74. Median hydration time fell from 5.897 to 4.038 ms in 40 pairs on one logical CPU. Median CPU time for the full job changed by less than 1%.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |
