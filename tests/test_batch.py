@@ -281,18 +281,19 @@ class CachedBatch(unittest.TestCase):
             worker.assert_not_called()
 
     @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
-    def test_local_inline_hits_still_count_against_source_budget(self):
+    def test_worker_cache_inline_hits_still_count_against_source_budget(self):
         script = "void 0".ljust(140000)
         element = "<script>" + script + "</script>"
         def inline(html):
             tagged = json.loads(job(html, {"action": "runScripts"}))
             tagged["origin"] = "https://app.test"
             return json.dumps(tagged).encode() + b"\n"
-        rows = cli(inline(element) + inline(element * 2) + inline(element),
-                   "--js", "--workers", "1", "--bytecode-cache", "local", status=1)
-        self.assertIn("results", rows[0])
-        self.assertIn("256 KiB", rows[1]["error"])
-        self.assertEqual(rows[0]["results"], rows[2]["results"])
+        for mode in ("local", "hybrid"):
+            rows = cli(inline(element) + inline(element * 2) + inline(element),
+                       "--js", "--workers", "1", "--bytecode-cache", mode, status=1)
+            self.assertIn("results", rows[0])
+            self.assertIn("256 KiB", rows[1]["error"])
+            self.assertEqual(rows[0]["results"], rows[2]["results"])
 
     @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
     def test_hybrid_compiles_once_and_reuses_without_dispatcher_traffic(self):
@@ -348,3 +349,18 @@ class CachedBatch(unittest.TestCase):
         self.assertEqual(reply["results"][0]["value"], 42)
         self.assertEqual(worker.request(line), reply)
         self.assertEqual((cache.misses, cache.hits, cache.fallbacks), (2, 0, 1))
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_hybrid_local_eviction_fetches_existing_object_without_recompiling(self):
+        from transport.bytecode import Cache
+        cache = Cache(transport="hybrid")
+        worker = batch.Worker(True, cache)
+        self.addCleanup(worker.close)
+        # Five large source keys fill a worker LRU but fit in the dispatcher.
+        lines = [self.tagged(f"{i} + 1".ljust(212000)) for i in range(5)]
+        for i, line in enumerate(lines):
+            self.assertEqual(worker.request(line)["results"][0]["value"], i + 1)
+        self.assertEqual((cache.misses, cache.hits, cache.evictions), (6, 0, 0))
+        for _ in range(2):
+            self.assertEqual(worker.request(lines[0])["results"][0]["value"], 1)
+        self.assertEqual((cache.misses, cache.hits, cache.evictions), (6, 1, 0))
