@@ -35,7 +35,7 @@ function* schedule(smoke = false) {
 function main() {
   const smoke = process.argv.includes('--smoke');
   const input = plan(tickets);
-  const data = metadata(smoke ? 1 : rounds, drivers);
+  const data = metadata(smoke ? 1 : rounds, [...drivers, 'cache_worker.py']);
   delete data.iterations;
   delete data.sizes;
   Object.assign(data, {warmups: 0, tickets, fixture: digest(input), capacity, jobs: smoke ? 4 : jobs});

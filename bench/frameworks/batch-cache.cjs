@@ -29,7 +29,13 @@ function run(input, mode, width, kind, count) {
   const end = raw.trimEnd().lastIndexOf('\n');
   verify(input, count, raw.slice(0, end));
   const row = JSON.parse(raw.slice(end + 1));
-  if (mode !== 'source') {
+  if (mode === 'local') {
+    assert.equal(row.lanes.length, width);
+    for (const [i, c] of row.lanes.entries()) {
+      assert.deepEqual([c.misses, c.hits, c.waits, c.fallbacks, c.failures, c.evictions],
+        [4, 4 * ((row.laneJobs?.[i] ?? 1) - 1), 0, 0, 0, 0]);
+    }
+  } else if (mode !== 'source') {
     assert.equal(row.cache.fallbacks, 0);
     assert.equal(row.cache.failures, 0);
     assert.equal(row.cache.evictions, 0);
@@ -42,7 +48,7 @@ function run(input, mode, width, kind, count) {
 function main() {
   const smoke = process.argv.includes('--smoke');
   const input = plan(tickets);
-  const data = metadata(smoke ? 1 : rounds, ['batch-cache.cjs', 'batch_cache.py', 'batch.cjs',
+  const data = metadata(smoke ? 1 : rounds, ['batch-cache.cjs', 'batch_cache.py', 'cache_worker.py', 'batch.cjs',
     'spa.cjs', 'spa-bench.cjs', 'concurrency.cjs', 'execution.cjs']);
   delete data.iterations;
   delete data.sizes;

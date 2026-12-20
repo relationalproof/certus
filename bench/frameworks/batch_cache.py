@@ -10,28 +10,33 @@ from time import perf_counter_ns, process_time_ns
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from transport import batch, batch_worker, bytecode
+from transport import batch, bytecode
+from cache_worker import counters
 
 
-def hold():
-    execute = batch_worker.execute
+class SampleWorker(batch.Worker):
+    hold = False
 
-    def paused(session, job):
-        reply = execute(session, job)
-        sys.stdout.buffer.write(reply + b"\n")
-        sys.stdout.buffer.flush()
-        # The dispatcher closes stdin after reading all live process sizes.
-        sys.stdin.buffer.read(1)
-        raise SystemExit(0)
-
-    with patch.object(batch_worker, "execute", paused):
-        fd = int(sys.argv[3]) if len(sys.argv) == 4 else None
-        batch_worker.serve(sys.stdin.buffer, sys.stdout.buffer, True, "--bytecode-cache" in sys.argv, fd)
-
-
-class HeldWorker(batch.Worker):
     def start(self):
-        self.command[2] = Path(__file__).resolve()
+        if self.hold or "--local-cache" in self.command:
+            self.command[2] = Path(__file__).with_name("cache_worker.py").resolve()
+        super().start()
+
+    def close(self):
+        try:
+            if self.child and "--local-cache" in self.command:
+                self.child.stdin.close()
+                self.summary = json.loads(self.child.stdout.readline(4096))
+        finally:
+            super().close()
+
+
+class HeldWorker(SampleWorker):
+    hold = True
+
+    def start(self):
+        # The optional descriptor follows the original worker arguments.
+        self.command.append("--hold")
         super().start()
 
 
@@ -62,20 +67,33 @@ def memory(width, cache, stream):
                 raise ValueError("expected one page and one JavaScript worker")
             sizes["python"] += pss(pid)
             sizes["children"] += sum(pss(child) for child in children)
-        return {"pssKiB": sizes, "processes": 1 + 3 * width}
+    row = {"pssKiB": sizes, "processes": 1 + 3 * width}
+    if cache == "local":
+        row["lanes"] = [w.summary for w in workers]
+    return row
 
 
 def timed(width, cache, stream):
-    durations = []
+    workers = []
 
-    class TimedWorker(batch.Worker):
+    class TimedWorker(SampleWorker):
+        def __init__(self, *args):
+            super().__init__(*args)
+            self.samples = []
+            workers.append(self)
+
         def request(self, line):
             start = perf_counter_ns()
             reply = super().request(line)
-            durations.append(perf_counter_ns() - start)
+            self.samples.append(perf_counter_ns() - start)
             return reply
 
-    return dict(run_batch(width, cache, stream, TimedWorker), durations=durations)
+    row = run_batch(width, cache, stream, TimedWorker)
+    row["durations"] = [ns for w in workers for ns in w.samples]
+    row["laneJobs"] = [len(w.samples) for w in workers]
+    if cache == "local":
+        row["lanes"] = [w.summary for w in workers]
+    return row
 
 
 def run_batch(width, cache, stream, worker):
@@ -94,8 +112,10 @@ def run_batch(width, cache, stream, worker):
 
 def main():
     mode, kind, count, width = sys.argv[1:]
-    transport = {"source": None, "cached": "pipe", "memfd": "memfd"}[mode]
-    if kind == "profile":
+    transport = {"source": None, "cached": "pipe", "memfd": "memfd", "local": "local"}[mode]
+    if mode == "local":
+        cache = "local"
+    elif kind == "profile":
         import ipc_probe
         cache = ipc_probe.Cache(transport=transport)
     else:
@@ -122,19 +142,10 @@ def main():
         row = ipc_probe.profile(run_batch, int(width), cache, Stream())
     else:
         row = {"timed": timed, "memory": memory}[kind](int(width), cache, Stream())
-    if cache:
-        row["cache"] = {k: getattr(cache, k) for k in (
-            "hits", "waits", "misses", "failures", "evictions", "peak", "fallbacks")}
-        page = os.sysconf("SC_PAGE_SIZE")
-        row["cache"]["sealedBytes"] = sum(
-            ((len(obj) + page - 1) // page) * page for obj in cache.entries.values()
-            if isinstance(obj, bytecode.SharedObject))
-        row["cache"]["pageSize"] = page
+    if isinstance(cache, bytecode.Cache):
+        row["cache"] = counters(cache)
     print(json.dumps(row))
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--js":
-        hold()
-    else:
-        main()
+    main()
