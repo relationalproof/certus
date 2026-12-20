@@ -67,3 +67,13 @@ cc_binary(
     deps = ["@quickjs//:engine"],
     tags = ["manual"],
 )
+
+# Replay captured script frames without evaluating them. The private worker
+# path keeps this target separate from both production executables.
+cc_binary(
+    name = "prepare/certus_batch",
+    srcs = ["worker.c", "batch.h", "batch_fd.h"],
+    copts = ["-O2", "-Wall", "-DCERTUS_BATCH_CACHE", "-DCERTUS_PREPARE"],
+    deps = ["@quickjs//:engine"],
+    tags = ["manual"],
+)

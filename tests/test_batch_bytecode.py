@@ -78,3 +78,26 @@ class MappedBytecode(unittest.TestCase):
         for args in (dict(sealed=False), dict(offset=1), dict(marker=b"K"), dict(count=2), dict(count=0)):
             with self.subTest(args=args):
                 self.assertEqual(self.run_worker(**args).returncode, 2)
+
+
+PREPARE = ENGINE.parent / "prepare/certus_batch"
+
+
+@unittest.skipUnless(PREPARE.is_file(), "build //js:prepare/certus_batch")
+class PrepareOnly(unittest.TestCase):
+    def test_prepare_source_and_object_without_running_either(self):
+        script = b"throw Error('must not run')"
+        obj = subprocess.check_output([ENGINE, "--compile"], input=script)
+        data = (frame(b"B", javascript.BOOT.read_bytes()) + frame(b"S", script)
+                + frame(b"s", obj) + frame(b"L", b"6 * 7") + frame(b"X"))
+        reply = subprocess.check_output([PREPARE, "--worker"], input=data, timeout=5)
+        self.assertEqual(reply, frame(b"N") * 3 + frame(b"D", b"42"))
+        regular = subprocess.run([ENGINE, "--worker"], input=data, capture_output=True, timeout=5)
+        self.assertNotEqual(regular.returncode, 0)
+        self.assertIn(b"must not run", regular.stdout)
+
+    def test_bad_syntax_still_fails(self):
+        result = subprocess.run([PREPARE, "--worker"], input=frame(b"S", b"function ("),
+                                capture_output=True, timeout=5)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"SyntaxError", result.stdout)

@@ -90,6 +90,8 @@ def build_quickjs(work, frameworks=False):
 
     link(target, "worker.c")
     link(target.with_name("certus_batch"), "worker.c", "-DCERTUS_BATCH_CACHE")
+    (target.parent / "prepare").mkdir()
+    link(target.parent / "prepare/certus_batch", "worker.c", "-DCERTUS_BATCH_CACHE", "-DCERTUS_PREPARE")
     link(target.with_name("script_cost"), "script_cost.c")
     link(target.with_name("certus_profile"), "worker.c", "-DCERTUS_PROFILE")
     if frameworks:

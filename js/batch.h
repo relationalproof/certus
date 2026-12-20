@@ -29,6 +29,11 @@ static long long batch_ns(clockid_t clock) {
 #endif
 
 static JSValue batch_eval(JSContext *ctx, int *kind, const char *code, size_t n) {
+#ifdef CERTUS_PREPARE
+    // The worker frees the compiled function after acknowledging the frame.
+    if (*kind == 'S')
+        return JS_Eval(ctx, code, n, "certus.js", JS_EVAL_TYPE_GLOBAL | JS_EVAL_FLAG_COMPILE_ONLY);
+#endif
     if (*kind == 'B' || *kind == 'S' || *kind == 'L')
         return JS_Eval(ctx, code, n, "certus.js", JS_EVAL_TYPE_GLOBAL);
 #ifdef CERTUS_BATCH_TRACE
@@ -64,6 +69,9 @@ static JSValue batch_eval(JSContext *ctx, int *kind, const char *code, size_t n)
     long long released = bytes == (const uint8_t *)code ? decoded : batch_ns(CLOCK_MONOTONIC);
     fprintf(stderr, "%zu %lld %lld %lld %lld %lld\n", n, received, ready - received,
             decoded - ready, cpu, released - decoded);
+#endif
+#ifdef CERTUS_PREPARE
+    if (*kind == 'S') return fn;
 #endif
     if (JS_IsException(fn)) return fn;
     return JS_EvalFunction(ctx, fn);
