@@ -1,4 +1,5 @@
 """Offline startup experiment. All jobs use a new QuickJS process and Rattle page."""
+from pathlib import Path
 import sys
 from time import clock_gettime_ns, perf_counter_ns, process_time_ns
 
@@ -39,10 +40,14 @@ class StartupSlot(CpuSlot):
                 self.js_clock = process_clock(self.session.runtime.proc.pid)
             js = clock_gettime_ns(self.js_clock) - js
             self.turns.append([elapsed, adapter, js, page])
+            if len(self.turns) == 4:
+                pid = self.session.runtime.proc.pid
+                lines = Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines()
+                self.pss = next(int(line.split()[1]) for line in lines if line.startswith("Pss:"))
             return result
         if action == "finish":
             frames = self.session.runtime.report()
-            return dict(super().run(command), turns=self.turns, frames=frames)
+            return dict(super().run(command), turns=self.turns, frames=frames, pssKiB=self.pss)
         return super().run(command)
 
 

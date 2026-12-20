@@ -5,6 +5,7 @@ const path = require('node:path');
 const {plan} = require('./spa.cjs');
 const {slot} = require('./pool.cjs');
 const {pythonClient} = require('./perf.cjs');
+const {modes, order, traces} = require('./startup.cjs');
 const {tickets} = require('./concurrency.cjs');
 
 async function sample(mode, input) {
@@ -43,19 +44,13 @@ test('only byte-identical pinned scripts use the embedded objects', async () => 
 });
 
 test('ordinary and embedded code preserve the complete inbox request and state trace', async () => {
-  const input = plan(tickets);
-  let expected;
-  for (const mode of ['source', 'dom', 'bundles', 'cached']) {
-    let trace;
-    const lane = slot('pool', 0, result => { trace = result; },
-      () => pythonClient('startup_worker.py', [mode, '--trace']));
-    try {
-      assert.equal(await lane.run(input), null);
-      assert.equal(trace.turns.length, 29);
-      expected ??= trace;
-      assert.deepEqual(trace, expected);
-    } finally {
-      await lane.close();
-    }
-  }
+  const hashes = await traces(plan(tickets));
+  assert.equal(new Set(Object.values(hashes)).size, 1);
+  assert.equal(Object.keys(hashes).length, 4);
+});
+
+test('six rounds balance positions and immediate predecessors', () => {
+  const orders = modes.map((_, r) => order(r));
+  for (const i of modes.keys()) assert.deepEqual(new Set(orders.map(row => row[i])), new Set(modes));
+  assert.equal(new Set(orders.flatMap(row => row.slice(1).map((m, i) => row[i] + '/' + m))).size, 30);
 });
