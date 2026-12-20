@@ -130,7 +130,7 @@ def main():
         for name in ("sites.json", "holdout.json", "holdout-results.json",
                      "holdout-replay.json", "compatibility-optimized.json",
                      "compatibility-post-holdout.json", "dynamic-results.json", "dynamic-replay.json",
-                     "capture.py", "compatibility_report.py"):
+                     "capture.py", "compatibility_report.py", "script_capture.py"):
             shutil.copy2(ROOT / "bench" / name, work / "bench")
         shutil.copy2(ROOT / "certus", work)
         subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
