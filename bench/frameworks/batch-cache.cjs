@@ -29,18 +29,19 @@ function run(input, mode, width, kind, count) {
   const end = raw.trimEnd().lastIndexOf('\n');
   verify(input, count, raw.slice(0, end));
   const row = JSON.parse(raw.slice(end + 1));
-  if (mode === 'local') {
+  if (mode === 'local' || mode === 'hybrid') {
     assert.equal(row.lanes.length, width);
     for (const [i, c] of row.lanes.entries()) {
       assert.deepEqual([c.misses, c.hits, c.waits, c.fallbacks, c.failures, c.evictions],
         [4, 4 * ((row.laneJobs?.[i] ?? 1) - 1), 0, 0, 0, 0]);
     }
-  } else if (mode !== 'source') {
+  }
+  if (mode !== 'source' && mode !== 'local') {
     assert.equal(row.cache.fallbacks, 0);
     assert.equal(row.cache.failures, 0);
     assert.equal(row.cache.evictions, 0);
     assert.equal(row.cache.misses, 4);
-    assert.equal(row.cache.hits + row.cache.waits, 4 * (count - 1));
+    assert.equal(row.cache.hits + row.cache.waits, 4 * ((mode === 'hybrid' ? width : count) - 1));
   }
   return {mode, width, kind, count, load, ...row};
 }

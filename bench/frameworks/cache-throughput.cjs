@@ -41,15 +41,15 @@ function warm(t, skip = counts[0]) {
   return {start, end, count, elapsed: end - start};
 }
 
-function main() {
+function collect(name, repeats, order, extra = []) {
   const smoke = process.argv.includes('--smoke');
   const input = plan(tickets);
-  const data = base(input, smoke ? 1 : rounds, ['cache-throughput.cjs']);
+  const data = base(input, smoke ? 1 : repeats, ['cache-throughput.cjs', ...extra]);
   data.counts = smoke ? [8, 32] : counts;
   const folder = path.resolve(__dirname, '../../.work');
   fs.mkdirSync(folder, {recursive: true});
-  const file = path.join(folder, 'cache-throughput' + (smoke ? '-smoke' : '') + '.json');
-  const items = [...schedule(smoke)];
+  const file = path.join(folder, name + (smoke ? '-smoke' : '') + '.json');
+  const items = [...order(smoke)];
   if (process.argv.includes('--resume')) {
     const {trials, utc, ...saved} = JSON.parse(fs.readFileSync(file));
     const {trials: empty, utc: now, ...current} = data;
@@ -62,14 +62,14 @@ function main() {
   for (const {round, count, width, mode, kind} of items.slice(data.trials.length)) {
     const utc = new Date().toISOString();
     const t = run(input, mode, width, kind, count);
-    const window = warm(t, data.counts[0]);
+    const window = kind === 'sustained' ? warm(t, data.counts[0]) : null;
     data.trials.push({round, utc, ...t});
     fs.writeFileSync(file + '.tmp', JSON.stringify(data) + '\n');
     fs.renameSync(file + '.tmp', file);
     const rate = s => (s.count * 1e9 / s.elapsed).toFixed(2);
-    console.log(round, count, width, mode, rate(t), window ? rate(window) : '-');
+    console.log(round, count, width, mode, kind === 'memory' ? 'memory' : rate(t), window ? rate(window) : '-');
   }
 }
 
-module.exports = {counts, rounds, schedule, warm};
-if (require.main === module) main();
+module.exports = {counts, rounds, schedule, warm, collect};
+if (require.main === module) collect('cache-throughput', rounds, schedule);

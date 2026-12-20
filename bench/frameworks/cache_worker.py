@@ -34,12 +34,12 @@ def main():
 
         batch_worker.execute = paused
 
-    if sys.argv[1:] == ["--js", "--local-cache"]:
-        cache = bytecode.LocalCache()
-        try:
-            batch_worker.serve(sys.stdin.buffer, sys.stdout.buffer, True, local=cache)
-        finally:
-            print(json.dumps(counters(cache)), flush=True)
+    if sys.argv[2:3] in (["--local-cache"], ["--hybrid-cache"]):
+        with batch_worker.worker_cache(sys.argv[1:], sys.stdin.buffer, sys.stdout.buffer) as cache:
+            try:
+                batch_worker.serve(sys.stdin.buffer, sys.stdout.buffer, True, local=cache)
+            finally:
+                print(json.dumps(counters(cache)), flush=True)
     else:
         batch_worker.main(sys.argv[1:])
 

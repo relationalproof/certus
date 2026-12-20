@@ -18,13 +18,14 @@ class SampleWorker(batch.Worker):
     hold = False
 
     def start(self):
-        if self.hold or "--local-cache" in self.command:
+        self.collect = "--local-cache" in self.command or "--hybrid-cache" in self.command
+        if self.hold or self.collect:
             self.command[2] = Path(__file__).with_name("cache_worker.py").resolve()
         super().start()
 
     def close(self):
         try:
-            if self.child and "--local-cache" in self.command:
+            if self.child and self.collect:
                 self.child.stdin.close()
                 self.summary = json.loads(self.child.stdout.readline(4096))
         finally:
@@ -43,6 +44,22 @@ class HeldWorker(SampleWorker):
 def pss(pid):
     lines = Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines()
     return next(int(line.split()[1]) for line in lines if line.startswith("Pss:"))
+
+
+def sealed_files(pid):
+    files = {}
+    for fd in Path(f"/proc/{pid}/fd").iterdir():
+        try:
+            if os.readlink(fd) != "/memfd:certus-bytecode (deleted)":
+                continue
+            info = fd.stat()
+        except FileNotFoundError:
+            continue  # The dispatcher's directory iterator has already closed.
+        key = info.st_dev, info.st_ino
+        if key in files:
+            raise ValueError("duplicate retained descriptor within one process")
+        files[key] = info.st_size
+    return files
 
 
 def memory(width, cache, stream):
@@ -67,8 +84,18 @@ def memory(width, cache, stream):
                 raise ValueError("expected one page and one JavaScript worker")
             sizes["python"] += pss(pid)
             sizes["children"] += sum(pss(child) for child in children)
-    row = {"pssKiB": sizes, "processes": 1 + 3 * width}
-    if cache == "local":
+        # Count backing files while all Python caches still own their descriptors.
+        shared = sealed_files(os.getpid())
+        private = [sealed_files(w.child.pid) for w in workers]
+        if getattr(cache, "transport", None) == "hybrid" and any(f != shared for f in private):
+            raise ValueError("worker and dispatcher retained different objects")
+        unique = dict(shared)
+        for files in private:
+            unique.update(files)
+        descriptors = len(shared) + sum(len(files) for files in private)
+    row = {"pssKiB": sizes, "processes": 1 + 3 * width, "descriptors": descriptors,
+           "objectSizes": sorted(unique.values())}
+    if workers[0].collect:
         row["lanes"] = [w.summary for w in workers]
     return row
 
@@ -98,7 +125,7 @@ def timed(width, cache, stream, timeline=False):
         row["finished"] = [end - start for w in workers for end in w.finished]
     row["durations"] = [ns for w in workers for ns in w.samples]
     row["laneJobs"] = [len(w.samples) for w in workers]
-    if cache == "local":
+    if workers[0].collect:
         row["lanes"] = [w.summary for w in workers]
     return row
 
@@ -122,7 +149,8 @@ def run_batch(width, cache, stream, worker, timeline=False):
 
 def main():
     mode, kind, count, width = sys.argv[1:]
-    transport = {"source": None, "cached": "pipe", "memfd": "memfd", "local": "local"}[mode]
+    transport = {"source": None, "cached": "pipe", "memfd": "memfd", "local": "local",
+                 "hybrid": "hybrid"}[mode]
     if mode == "local":
         cache = "local"
     elif kind == "profile":
