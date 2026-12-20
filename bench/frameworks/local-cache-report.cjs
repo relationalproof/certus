@@ -12,7 +12,7 @@ const sum = values => values.reduce((a, b) => a + b, 0);
 const fixed = n => n.toFixed(2);
 const ms = n => fixed(n / 1e6);
 const positive = n => assert.ok(Number.isSafeInteger(n) && n > 0);
-const caches = t => t.lanes ?? (t.cache ? [t.cache] : []);
+const caches = t => [...(t.lanes ?? []), ...(t.cache ? [t.cache] : [])];
 
 function split(t) {
   assert.equal(t.laneJobs.length, t.width);
@@ -51,7 +51,7 @@ function validateTrials(data, expected, extraDrivers = []) {
     validateTrial(t);
     if (t.kind !== 'memory') split(t);
     else assert.equal(t.laneJobs, undefined);
-    if (t.mode === 'local') {
+    if (t.mode === 'local' || t.mode === 'hybrid') {
       assert.equal(t.lanes.length, t.width);
       t.lanes.forEach((c, j) => validateCache(c, t.laneJobs?.[j] ?? 1, 1, localCapacity));
     } else assert.equal(t.lanes, undefined);
@@ -70,7 +70,9 @@ function validateTrials(data, expected, extraDrivers = []) {
 
 function memory(t) {
   const pss = sum(Object.values(t.pssKiB)) * 1024;
-  const sealed = sum(caches(t).map(c => c.sealedBytes));
+  // A hybrid worker references the dispatcher's files. The live benchmark
+  // verifies that all workers retain the same set of backing files.
+  const sealed = t.mode === 'hybrid' ? t.cache.sealedBytes : sum(caches(t).map(c => c.sealedBytes));
   return {pss, sealed, total: pss + sealed};
 }
 

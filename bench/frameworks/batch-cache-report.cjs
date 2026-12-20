@@ -30,7 +30,7 @@ function validateTrial(t) {
     Object.values(t.pssKiB).forEach(positive);
   }
   if (mode === 'source' || mode === 'local') assert.equal(t.cache, undefined);
-  else validateCache(t.cache, t.count, width, capacity);
+  else validateCache(t.cache, mode === 'hybrid' ? width : t.count, width, capacity);
 }
 
 function validateCache(c, count, width, limit) {
