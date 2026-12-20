@@ -24,16 +24,22 @@ function* schedule(smoke = false) {
   }
 }
 
-function main() {
-  const smoke = process.argv.includes('--smoke');
-  const input = plan(tickets);
-  const data = metadata(smoke ? 1 : rounds, drivers);
+function base(input, repeats, extra = []) {
+  const data = metadata(repeats, [...drivers, ...extra]);
   delete data.iterations;
   delete data.sizes;
-  Object.assign(data, {warmups: 0, tickets, fixture: digest(input), capacity, localCapacity, jobs: smoke ? 8 : jobs});
+  Object.assign(data, {warmups: 0, tickets, fixture: digest(input), capacity, localCapacity});
   for (const file of binaries) {
     data.runtime[file] = createHash('sha256').update(fs.readFileSync(path.join(__dirname, '../..', file))).digest('hex');
   }
+  return data;
+}
+
+function main() {
+  const smoke = process.argv.includes('--smoke');
+  const input = plan(tickets);
+  const data = base(input, smoke ? 1 : rounds);
+  data.jobs = smoke ? 8 : jobs;
   for (const {round, kind, width, mode, count} of schedule(smoke)) {
     const t = run(input, mode, width, kind, count);
     data.trials.push({round, ...t});
@@ -42,5 +48,5 @@ function main() {
   }
 }
 
-module.exports = {widths, modes, binaries, drivers, localCapacity, rounds, schedule};
+module.exports = {base, widths, modes, binaries, drivers, localCapacity, rounds, schedule};
 if (require.main === module) main();

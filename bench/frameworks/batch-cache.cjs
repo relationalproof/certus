@@ -25,7 +25,7 @@ function schedule(round) {
 function run(input, mode, width, kind, count) {
   const load = os.loadavg()[0];
   const raw = execFileSync('python3', [path.join(__dirname, 'batch_cache.py'), mode, kind, String(count), String(width)],
-    {input: batch(input, 1), maxBuffer: 16 * 1024 * 1024, timeout: 180000, encoding: 'utf8'});
+    {input: batch(input, 1), maxBuffer: 64 * 1024 * 1024, timeout: 300000, encoding: 'utf8'});
   const end = raw.trimEnd().lastIndexOf('\n');
   verify(input, count, raw.slice(0, end));
   const row = JSON.parse(raw.slice(end + 1));

@@ -73,22 +73,29 @@ def memory(width, cache, stream):
     return row
 
 
-def timed(width, cache, stream):
+def timed(width, cache, stream, timeline=False):
     workers = []
 
     class TimedWorker(SampleWorker):
         def __init__(self, *args):
             super().__init__(*args)
             self.samples = []
+            self.finished = []
             workers.append(self)
 
         def request(self, line):
             start = perf_counter_ns()
             reply = super().request(line)
-            self.samples.append(perf_counter_ns() - start)
+            end = perf_counter_ns()
+            self.samples.append(end - start)
+            if timeline:
+                self.finished.append(end)
             return reply
 
-    row = run_batch(width, cache, stream, TimedWorker)
+    row = run_batch(width, cache, stream, TimedWorker, timeline)
+    if timeline:
+        start = row.pop("start")
+        row["finished"] = [end - start for w in workers for end in w.finished]
     row["durations"] = [ns for w in workers for ns in w.samples]
     row["laneJobs"] = [len(w.samples) for w in workers]
     if cache == "local":
@@ -96,7 +103,7 @@ def timed(width, cache, stream):
     return row
 
 
-def run_batch(width, cache, stream, worker):
+def run_batch(width, cache, stream, worker, timeline=False):
     with patch.object(batch, "Worker", worker):
         cpu = process_time_ns()
         start = perf_counter_ns()
@@ -106,8 +113,11 @@ def run_batch(width, cache, stream, worker):
     if status:
         raise ValueError("one or more batch jobs failed")
     usage = getrusage(RUSAGE_CHILDREN)
-    return dict(elapsed=elapsed, dispatcherCpu=cpu,
-                childrenCpu=round(1e9 * (usage.ru_utime + usage.ru_stime)))
+    row = dict(elapsed=elapsed, dispatcherCpu=cpu,
+               childrenCpu=round(1e9 * (usage.ru_utime + usage.ru_stime)))
+    if timeline:
+        row["start"] = start
+    return row
 
 
 def main():
@@ -140,6 +150,8 @@ def main():
 
     if kind == "profile":
         row = ipc_probe.profile(run_batch, int(width), cache, Stream())
+    elif kind == "sustained":
+        row = timed(int(width), cache, Stream(), timeline=True)
     else:
         row = {"timed": timed, "memory": memory}[kind](int(width), cache, Stream())
     if isinstance(cache, bytecode.Cache):
