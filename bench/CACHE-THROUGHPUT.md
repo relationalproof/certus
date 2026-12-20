@@ -21,6 +21,8 @@ At 32 workers and 1,536 jobs, shared memfd beat source execution in all three ba
 
 The curves show why an exact break-even point would be misleading. The starting one-minute load average ranged from 68.29 to 184.06. Mode order rotated, but a shared host still exposed successive batches to different loads. Only three rounds ran per configuration. These results describe one offline inbox with repeated scripts from one origin.
 
+The [hybrid follow-up](HYBRID-CACHE.md) compares a fourth mode that combines shared compilation with worker-local descriptor reuse.
+
 ## What changes as a batch grows
 
 The [96-job study](LOCAL-CACHE.md) found that a worker's later requests often completed faster with local caching. Each worker still paid to compile the same four scripts on its first job. The new experiment repeats the short batch alongside longer ones to measure when that cost pays off.

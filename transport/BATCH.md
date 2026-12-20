@@ -65,12 +65,15 @@ The two replies contain `One` and `Two`. The jobs can share the compiled DOM boo
 | `--bytecode-cache` or `--bytecode-cache pipe` | One shared 12 MiB cache | The dispatcher sends bytes through the Python worker. |
 | `--bytecode-cache memfd` | One shared 12 MiB cache | The dispatcher sends a sealed descriptor to QuickJS. |
 | `--bytecode-cache local` | One 1 MiB cache per Python worker | The Python worker sends a sealed descriptor to QuickJS. |
+| `--bytecode-cache hybrid` | One shared 12 MiB cache plus 1 MiB per Python worker | Each worker retains the dispatcher's sealed descriptors and forwards them to QuickJS. |
 
 Try `./certus batch --js --bytecode-cache local --workers 16` with the same input format. Each worker compares source locally and compiles its own copy on the first miss. A hit skips the round trip to the dispatcher. Jobs can land on different workers. At 32 workers, the combined payload limit reaches 32 MiB. A failed job retires the worker and its local cache. A replacement starts empty. Successful jobs share only compiled scripts and keys. Every job still starts with a fresh page and JavaScript heap.
 
-Both descriptor modes require Linux with Python support for `os.memfd_create`. Each cache owner seals one anonymous in-memory file per compiled object. The [receiver](../js/batch_fd.h) checks the seals and size, maps the object read-only and releases the mapping before execution. If creating, writing or sealing an object fails with an OS error, the cache keeps that object as bytes. Invalid descriptors or failed transfers fail the job and retire its worker and socket. The dispatcher never retries the job.
+Use `./certus batch --js --bytecode-cache hybrid --workers 16` to share compilation and perform repeat lookups locally. On a local miss, the worker asks the dispatcher for the exact script and keeps a reference to the returned file. Local hits skip the dispatcher. The file stays alive until all references close. Each cache counts the full key and object size against its own limit even when the underlying pages are shared. A worker can keep using an object after the dispatcher evicts it. Another worker that lacks that object may then trigger a new compilation.
 
-The [transport benchmark](../bench/IPC.md) compares both shared modes with direct source execution. The [local cache benchmark](../bench/LOCAL-CACHE.md) separates the first request on each worker from subsequent requests. The [sustained throughput study](../bench/CACHE-THROUGHPUT.md) compares batches of 96, 384 and 1,536 jobs.
+All three descriptor modes require Linux with Python support for `os.memfd_create`. Each cache owner seals one anonymous in-memory file per compiled object. The [receiver](../js/batch_fd.h) checks the seals and size, maps the object read-only and releases the mapping before execution. If creating, writing or sealing an object fails with an OS error, the cache keeps that object as bytes. Invalid descriptors or failed transfers fail the job and retire its worker and socket. The dispatcher never retries the job.
+
+The [transport benchmark](../bench/IPC.md) compares both shared modes with direct source execution. The [local cache benchmark](../bench/LOCAL-CACHE.md) separates the first request on each worker from subsequent requests. The [sustained throughput study](../bench/CACHE-THROUGHPUT.md) compares batches of 96, 384 and 1,536 jobs. The [hybrid comparison](../bench/HYBRID-CACHE.md) adds worker-held references to shared objects and checks how many files stay in memory.
 
 ## Limits and failures
 

@@ -132,6 +132,8 @@ The [worker-local cache](bench/LOCAL-CACHE.md) reduced median service time after
 
 In the [longer batch comparison](bench/CACHE-THROUGHPUT.md), local caching improved aggregate throughput over source by **9.0% at 384 jobs** and **6.9% at 1,536 jobs** with 16 workers. With 32 workers, local caching trailed source at all three tested sizes. Shared memfd led at 1,536 jobs.
 
+The [hybrid cache](bench/HYBRID-CACHE.md) lets workers retain references to shared bytecode. At 32 workers, 132 descriptors pointed to four files, saving about 18 MiB of live memory compared with local caching. Hybrid led in throughput at 16 workers and 384 jobs. Shared memfd led at both worker counts for 1,536 jobs.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |
