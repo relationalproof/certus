@@ -1,5 +1,6 @@
 """Exercise the internal compiler and the separate offline batch worker."""
 import json
+import os
 import struct
 import subprocess
 import unittest
@@ -36,3 +37,44 @@ class BatchBytecode(unittest.TestCase):
             self.assertEqual(result.stdout, frame(b"N") * 2 + frame(b"D", json.dumps(2).encode()))
         public = subprocess.run([javascript.ENGINE], input=data, capture_output=True, timeout=5)
         self.assertEqual((public.returncode, public.stdout), (2, b""))
+
+
+@unittest.skipUnless(ENGINE.is_file() and hasattr(os, "memfd_create"), "Linux batch worker")
+class MappedBytecode(unittest.TestCase):
+    def run_worker(self, sealed=True, offset=0, marker=b"J", count=1):
+        import fcntl
+        import socket
+        from contextlib import ExitStack
+        from transport.bytecode import SharedObject
+        with ExitStack() as stack:
+            sender, receiver = socket.socketpair(type=socket.SOCK_SEQPACKET)
+            stack.callback(sender.close)
+            stack.callback(receiver.close)
+            fields = []
+            for kind, source in [(b"b", javascript.BOOT.read_bytes()), (b"l", b"6 * 7")]:
+                obj = subprocess.check_output([ENGINE, "--compile"], input=source)
+                if sealed:
+                    blob = SharedObject(obj)
+                    fd = blob.fd
+                    self.assertTrue(fcntl.fcntl(fd, fcntl.F_GET_SEALS) & fcntl.F_SEAL_WRITE)
+                    with self.assertRaises(OSError):
+                        os.pwrite(fd, b"x", 0)
+                    with self.assertRaises(OSError):
+                        os.ftruncate(fd, 0)
+                else:
+                    fd = os.memfd_create("unsealed")
+                    stack.callback(os.close, fd)
+                    os.write(fd, obj)
+                socket.send_fds(sender, [marker], [fd] * count)
+                fields.append(frame(b"M", kind + struct.pack("!I", len(obj) + offset)))
+            return subprocess.run([ENGINE, "--worker", str(receiver.fileno())], pass_fds=(receiver.fileno(),),
+                                  input=b"".join(fields) + frame(b"X"), capture_output=True, timeout=5)
+
+    def test_mapped_code_survives_unmapping(self):
+        result = self.run_worker()
+        self.assertEqual((result.returncode, result.stdout), (0, frame(b"N") + frame(b"D", b"42")))
+
+    def test_reject_unsealed_wrong_size_and_bad_ancillary_frames(self):
+        for args in (dict(sealed=False), dict(offset=1), dict(marker=b"K"), dict(count=2), dict(count=0)):
+            with self.subTest(args=args):
+                self.assertEqual(self.run_worker(**args).returncode, 2)

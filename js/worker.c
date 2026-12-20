@@ -1,5 +1,8 @@
 // One QuickJS context per document. The host explicitly drives tasks and time.
 // No quickjs-libc, module loader, file API, network API or background thread.
+#if defined(CERTUS_BATCH_CACHE) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -221,9 +224,17 @@ int main(void) {
     JSContext *ctx = JS_NewContext(rt);
     if (!ctx) return 1;
 #ifdef CERTUS_BATCH_CACHE
+    if (argc == 2 && !strcmp(argv[1], "--compile")) return compile_batch_source(ctx);
+    if (argc < 2 || strcmp(argv[1], "--worker")) return 2;
+#ifdef __linux__
+    if (argc == 3) {
+        char *end;
+        long fd = strtol(argv[2], &end, 10);
+        if (*end || fd < 3 || fd > INT32_MAX) return 2;
+        object_socket = (int)fd;
+    } else
+#endif
     if (argc != 2) return 2;
-    if (!strcmp(argv[1], "--compile")) return compile_batch_source(ctx);
-    if (strcmp(argv[1], "--worker")) return 2;
 #endif
     JSValue global = JS_GetGlobalObject(ctx);
 #ifdef CERTUS_PROFILE

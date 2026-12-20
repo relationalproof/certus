@@ -1,6 +1,8 @@
 """One offline batch owns the cache, compiler, and all private worker pipes."""
 from collections import OrderedDict
 from concurrent.futures import Future
+import os
+from weakref import finalize
 import re
 import struct
 import subprocess
@@ -44,6 +46,31 @@ def compile_source(source):
     if proc.returncode or len(proc.stdout) > javascript.MAX_FRAME:
         return b""
     return proc.stdout
+
+
+class SharedObject:
+    """Keep the fd alive through eviction until the last sender releases it."""
+    def __init__(self, data):
+        import fcntl
+        fd = os.memfd_create("certus-bytecode", os.MFD_ALLOW_SEALING | os.MFD_CLOEXEC)
+        try:
+            remaining = memoryview(data)
+            while remaining:
+                n = os.write(fd, remaining)
+                if not n:
+                    raise OSError("short memfd write")
+                remaining = remaining[n:]
+            seals = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_WRITE
+            fcntl.fcntl(fd, fcntl.F_ADD_SEALS, seals)
+        except BaseException:
+            os.close(fd)
+            raise
+        self.fd = fd
+        self.size = len(data)
+        finalize(self, os.close, fd)
+
+    def __len__(self):
+        return self.size
 
 
 class Cache:

@@ -54,7 +54,7 @@ cc_binary(
 # Private protocol for the opt-in offline batch cache.
 cc_binary(
     name = "certus_batch",
-    srcs = ["worker.c", "batch.h"],
+    srcs = ["worker.c", "batch.h", "batch_fd.h"],
     copts = ["-O2", "-Wall", "-DCERTUS_BATCH_CACHE"],
     deps = ["@quickjs//:engine"],
 )

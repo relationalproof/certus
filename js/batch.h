@@ -16,13 +16,31 @@ static int compile_batch_source(JSContext *ctx) {
     return ok ? 0 : 1;
 }
 
+#ifdef __linux__
+#include "batch_fd.h"
+#endif
+
 static JSValue batch_eval(JSContext *ctx, int *kind, const char *code, size_t n) {
-    if (*kind == 'b' || *kind == 's' || *kind == 'l') {
-        *kind = *kind == 'b' ? 'B' : *kind == 's' ? 'S' : 'L';
-        JSValue fn = JS_ReadObject(ctx, (const uint8_t *)code, n, JS_READ_OBJ_BYTECODE);
-        if (JS_IsException(fn)) return fn;
-        return JS_EvalFunction(ctx, fn);
+    if (*kind == 'B' || *kind == 'S' || *kind == 'L')
+        return JS_Eval(ctx, code, n, "certus.js", JS_EVAL_TYPE_GLOBAL);
+    const uint8_t *bytes = (const uint8_t *)code;
+#ifdef __linux__
+    if (*kind == 'M') {
+        if (n != 5) exit(2);
+        *kind = code[0];
+        uint32_t length;
+        memcpy(&length, code + 1, 4);
+        n = ntohl(length);
+        bytes = map_object(n);
     }
-    if (*kind != 'B' && *kind != 'S' && *kind != 'L') exit(2);
-    return JS_Eval(ctx, code, n, "certus.js", JS_EVAL_TYPE_GLOBAL);
+#endif
+    if (*kind != 'b' && *kind != 's' && *kind != 'l') exit(2);
+    *kind = *kind == 'b' ? 'B' : *kind == 's' ? 'S' : 'L';
+    // Do not enable JS_READ_OBJ_ROM_DATA. QuickJS must own the decoded code.
+    JSValue fn = JS_ReadObject(ctx, bytes, n, JS_READ_OBJ_BYTECODE);
+#ifdef __linux__
+    if (bytes != (const uint8_t *)code && munmap((void *)bytes, n)) exit(2);
+#endif
+    if (JS_IsException(fn)) return fn;
+    return JS_EvalFunction(ctx, fn);
 }
