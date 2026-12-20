@@ -52,7 +52,7 @@ The [repeat](https://github.com/relationalproof/certus/commit/d8b13c7) ran eight
 | p95 (ms) | 758.48 | 897.03 | +18.3% |
 | p99 (ms) | 973.04 | 1,233.87 | +26.8% |
 
-**The slowdown at 16 workers recurred.** Five of the eight pairs had lower throughput and six had higher p99. The Node.js main thread spent 44.35% of elapsed time runnable and waiting for CPU before batching and 45.30% afterward. These run-level scheduler measurements cannot explain the tail of individual jobs. Profiling worker scheduling and the time inside each batched host command at this width would help narrow down the cause.
+**The slowdown at 16 workers recurred.** Five of the eight pairs had lower throughput and six had higher p99. The Node.js main thread spent 44.35% of elapsed time runnable and waiting for CPU before batching and 45.30% afterward. These run-level scheduler measurements cannot explain the tail of individual jobs. The [16-worker profile](EDIT-PROFILE.md) measures scheduler waits and command costs at four batch sizes.
 
 Across the original runs and the follow-up, 15,336 timed jobs passed 184,032 inbox checks and their isolation probes. The [batch CLI](../transport/BATCH.md) keeps its four-worker default. These results describe an offline workload on a shared host and do not establish a general speedup.
 
