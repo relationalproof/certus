@@ -1,0 +1,5263 @@
+{
+  "utc": "2026-12-20T00:09:41.717Z",
+  "commit": "5d82b07c75d5b57731e9343b1ee19961dffd7c36",
+  "linux": "7.2.15-1-omarchy",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "affinity": "14",
+  "node": "v26.13.1",
+  "python": "Python 3.14.10",
+  "playwright": "1.58.2",
+  "versions": {
+    "preact": "10.26.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.13"
+  },
+  "bundles": {
+    "preact/dist/preact.umd.js": "6ba7a5946990492ba7fc40e79530a1164739f586077070e558878a51d341c0b5",
+    "vue/dist/vue.runtime.global.prod.js": "c30803c46b41d8bbd0ff02e4a790a06a5e3d7a39f72df3cf380389926044cbd4",
+    "react/umd/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
+    "react-dom/umd/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d"
+  },
+  "runtime": {
+    "bazel-bin/parse/certus_html": "ed841bc38f251430d10f0d388bb0c4d5662b0dc3f7fded7260d9ec700f80d021",
+    "bazel-bin/js/certus_js": "4ca563d51ae63d7f1d648722e6ca5d8048fe6b5e8b8aeba1ae4ee814958cd105",
+    "js/dom.js": "2a683f790f75ec8241343a1f1ae7d04592d588690ee760666c51efd370df7087",
+    "transport/javascript.py": "1ddd9a8e1d748ddc7c022c3d090d5816c6500fd7fc340429c1cb9a316b65e907",
+    "transport/session.py": "1d128cf2d51c531c6ba939a3a2d3b8b93b4db137ca78853f01b403766c96e1ea",
+    "bench/frameworks/app.cjs": "b8ecf7d48a194e7eee76d6e60c1ec71f6bc62bc91cf10610fc28b87b0a77ea18",
+    "bench/frameworks/run.cjs": "cb8db99f2d8f4b35f3b5eb0e8fda054779e33ddbd0e354ffe8cfb11214c2d9f7",
+    "bench/frameworks/list.cjs": "0dbb34294ef6b74b2989f96e887b929af263bb9bf1cf91f29963f2911c4e1318",
+    "bench/frameworks/perf.cjs": "bebdd443110653702ca059e5f4d116c63c6540d7ff31f899daa0566bba771828",
+    "bench/frameworks/worker.py": "8819813e92c1d1ff22335775cf3e02623e467f421728aaeed304c5661e86a5d3",
+    "bench/frameworks/package-lock.json": "2da8e98c5bade85efda3e767e2903bac45d63e879c3f8d48ac2d5ec430761c93",
+    "bench/frameworks/bridge_cpu.py": "b4e843e7c29a3395b6d697e61e0f453c5e80e3d4e1e04610acc4fad34c6a0ac3",
+    "bench/frameworks/bridge-cpu.cjs": "a7aa359e11e546393c14a1e45404d7c3f6a4ebc114bd5884a38bd13c7b25da34",
+    "bench/frameworks/bridge_worker.py": "84c17280c1272a66127e4cb25b3e0859f2854517c98af75b43c964a107454594",
+    "bench/frameworks/bridge.cjs": "18803592cca7b4de9ffc17501f3b3c515f088343bb1d6e23249f63df18117b66",
+    "bench/frameworks/pool.cjs": "bbfd783cbf1901026f486c80568e195c90fc8b92cf081c3f705d53705f4e8db1",
+    "bench/frameworks/pool_worker.py": "50f4741c6addfde43c155502f6290ece6fbabcd15912913bfb79202188fe54f5",
+    "bench/frameworks/spa.cjs": "16f4997622fbd69e135710bb05e7fe5b01ae1ecb97772593385affedb108e310",
+    "bench/frameworks/spa-bench.cjs": "c0cba2f28b63880f7b74eaeac6b96055226a038d3691e37056731b91e19b8a48",
+    "bench/frameworks/concurrency.cjs": "726eb01a7396721afb05650e2eafa47d50b9764f1b6a5deba28a6e2f6f7fc2b4",
+    "bench/frameworks/execution.cjs": "e401cc56fc85275f4c0feff137da6f5f8aa779b478d31132ab04792f86ac0064",
+    "bench/frameworks/engine_worker.py": "bfc083e60cb91598932a15d1e58ef16c357695f5f343d1aaaf753f617def72f0",
+    "bench/frameworks/hydration.cjs": "7395cb89e0aaeffd4bb7fec3fe5a9ee42210e29e140f39057f2996e82a8497b0",
+    "bench/frameworks/hydration_worker.py": "732ba8355feb083a4bcd3e7002366fd0fe36567f9103d6ead28ba2001768b6d5"
+  },
+  "rounds": 40,
+  "warmups": 1,
+  "trials": [
+    {
+      "first": "before",
+      "before": {
+        "adapter": 16977115,
+        "children": 55702000,
+        "hydrate": {
+          "wall": 8190324,
+          "adapter": 2410795,
+          "quickjs": 3419055,
+          "rattle": 265839
+        }
+      },
+      "after": {
+        "adapter": 15763981,
+        "children": 51210000,
+        "hydrate": {
+          "wall": 4522299,
+          "adapter": 1131100,
+          "quickjs": 3170234,
+          "rattle": 149722
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 13827450,
+        "children": 47502000,
+        "hydrate": {
+          "wall": 2617153,
+          "adapter": 606924,
+          "quickjs": 1908594,
+          "rattle": 77376
+        }
+      },
+      "before": {
+        "adapter": 12532794,
+        "children": 41569000,
+        "hydrate": {
+          "wall": 3682492,
+          "adapter": 1451147,
+          "quickjs": 2017675,
+          "rattle": 168460
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 15244886,
+        "children": 50175000,
+        "hydrate": {
+          "wall": 5393534,
+          "adapter": 1991928,
+          "quickjs": 3039536,
+          "rattle": 225293
+        }
+      },
+      "after": {
+        "adapter": 14291503,
+        "children": 47273000,
+        "hydrate": {
+          "wall": 2983660,
+          "adapter": 755243,
+          "quickjs": 2090041,
+          "rattle": 102554
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 15216230,
+        "children": 48643000,
+        "hydrate": {
+          "wall": 4172292,
+          "adapter": 976059,
+          "quickjs": 2836829,
+          "rattle": 131447
+        }
+      },
+      "before": {
+        "adapter": 17765655,
+        "children": 55923000,
+        "hydrate": {
+          "wall": 7168756,
+          "adapter": 2531765,
+          "quickjs": 3483292,
+          "rattle": 300186
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 18152124,
+        "children": 54551000,
+        "hydrate": {
+          "wall": 5588600,
+          "adapter": 1831846,
+          "quickjs": 3426801,
+          "rattle": 215668
+        }
+      },
+      "after": {
+        "adapter": 16792372,
+        "children": 54284000,
+        "hydrate": {
+          "wall": 2879835,
+          "adapter": 666446,
+          "quickjs": 1977609,
+          "rattle": 97729
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 17056109,
+        "children": 56286000,
+        "hydrate": {
+          "wall": 7544041,
+          "adapter": 1587974,
+          "quickjs": 3493099,
+          "rattle": 197781
+        }
+      },
+      "before": {
+        "adapter": 15376705,
+        "children": 49724000,
+        "hydrate": {
+          "wall": 5721019,
+          "adapter": 2055087,
+          "quickjs": 3394725,
+          "rattle": 231993
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 12443793,
+        "children": 42539000,
+        "hydrate": {
+          "wall": 3688403,
+          "adapter": 1340241,
+          "quickjs": 2184307,
+          "rattle": 150016
+        }
+      },
+      "after": {
+        "adapter": 15003095,
+        "children": 49105000,
+        "hydrate": {
+          "wall": 3164260,
+          "adapter": 772837,
+          "quickjs": 2151713,
+          "rattle": 108495
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 17352232,
+        "children": 58827000,
+        "hydrate": {
+          "wall": 4057696,
+          "adapter": 996408,
+          "quickjs": 2900139,
+          "rattle": 128943
+        }
+      },
+      "before": {
+        "adapter": 16131284,
+        "children": 53028000,
+        "hydrate": {
+          "wall": 6066467,
+          "adapter": 2109551,
+          "quickjs": 3249752,
+          "rattle": 245973
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 16951790,
+        "children": 52147000,
+        "hydrate": {
+          "wall": 6097565,
+          "adapter": 2270744,
+          "quickjs": 3383140,
+          "rattle": 270157
+        }
+      },
+      "after": {
+        "adapter": 14072583,
+        "children": 49428000,
+        "hydrate": {
+          "wall": 3535025,
+          "adapter": 756116,
+          "quickjs": 2641987,
+          "rattle": 91604
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 12939568,
+        "children": 47556000,
+        "hydrate": {
+          "wall": 2320556,
+          "adapter": 587613,
+          "quickjs": 1648571,
+          "rattle": 74520
+        }
+      },
+      "before": {
+        "adapter": 16602586,
+        "children": 54929000,
+        "hydrate": {
+          "wall": 5852536,
+          "adapter": 2030078,
+          "quickjs": 3565276,
+          "rattle": 233220
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 16243437,
+        "children": 54726000,
+        "hydrate": {
+          "wall": 6082778,
+          "adapter": 2288997,
+          "quickjs": 3491111,
+          "rattle": 270470
+        }
+      },
+      "after": {
+        "adapter": 14636543,
+        "children": 52983000,
+        "hydrate": {
+          "wall": 3653348,
+          "adapter": 818092,
+          "quickjs": 2689537,
+          "rattle": 102692
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 15536423,
+        "children": 51118000,
+        "hydrate": {
+          "wall": 5341626,
+          "adapter": 1323534,
+          "quickjs": 3512130,
+          "rattle": 170077
+        }
+      },
+      "before": {
+        "adapter": 15641937,
+        "children": 53035000,
+        "hydrate": {
+          "wall": 4825528,
+          "adapter": 1459232,
+          "quickjs": 2206539,
+          "rattle": 162790
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 15073808,
+        "children": 49115000,
+        "hydrate": {
+          "wall": 6663016,
+          "adapter": 2491305,
+          "quickjs": 3599701,
+          "rattle": 285800
+        }
+      },
+      "after": {
+        "adapter": 14286613,
+        "children": 46010000,
+        "hydrate": {
+          "wall": 6988919,
+          "adapter": 1222663,
+          "quickjs": 2976078,
+          "rattle": 150342
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 12286565,
+        "children": 46119000,
+        "hydrate": {
+          "wall": 2866079,
+          "adapter": 685457,
+          "quickjs": 1939902,
+          "rattle": 93944
+        }
+      },
+      "before": {
+        "adapter": 12638165,
+        "children": 48397000,
+        "hydrate": {
+          "wall": 4250047,
+          "adapter": 1517784,
+          "quickjs": 2429768,
+          "rattle": 168656
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 16061231,
+        "children": 51652000,
+        "hydrate": {
+          "wall": 6968340,
+          "adapter": 2165452,
+          "quickjs": 3588086,
+          "rattle": 249440
+        }
+      },
+      "after": {
+        "adapter": 14321002,
+        "children": 50990000,
+        "hydrate": {
+          "wall": 3935327,
+          "adapter": 821472,
+          "quickjs": 2911688,
+          "rattle": 110896
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 15422000,
+        "children": 54020000,
+        "hydrate": {
+          "wall": 6340010,
+          "adapter": 1074856,
+          "quickjs": 2828033,
+          "rattle": 133398
+        }
+      },
+      "before": {
+        "adapter": 15744708,
+        "children": 52838000,
+        "hydrate": {
+          "wall": 5127754,
+          "adapter": 1851964,
+          "quickjs": 3030566,
+          "rattle": 206553
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 14519588,
+        "children": 49653000,
+        "hydrate": {
+          "wall": 5435132,
+          "adapter": 1999244,
+          "quickjs": 3166984,
+          "rattle": 232266
+        }
+      },
+      "after": {
+        "adapter": 12074960,
+        "children": 40466000,
+        "hydrate": {
+          "wall": 2536120,
+          "adapter": 627636,
+          "quickjs": 1807278,
+          "rattle": 76385
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 13195192,
+        "children": 47031000,
+        "hydrate": {
+          "wall": 3808299,
+          "adapter": 859392,
+          "quickjs": 2713931,
+          "rattle": 107192
+        }
+      },
+      "before": {
+        "adapter": 14795403,
+        "children": 45167000,
+        "hydrate": {
+          "wall": 6872821,
+          "adapter": 2357896,
+          "quickjs": 3421110,
+          "rattle": 288642
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 15964202,
+        "children": 50916000,
+        "hydrate": {
+          "wall": 6541308,
+          "adapter": 2216382,
+          "quickjs": 3321389,
+          "rattle": 262303
+        }
+      },
+      "after": {
+        "adapter": 19062857,
+        "children": 57352000,
+        "hydrate": {
+          "wall": 3787840,
+          "adapter": 909319,
+          "quickjs": 2718644,
+          "rattle": 117290
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 16417944,
+        "children": 54365000,
+        "hydrate": {
+          "wall": 3603795,
+          "adapter": 828171,
+          "quickjs": 2657886,
+          "rattle": 101883
+        }
+      },
+      "before": {
+        "adapter": 17900117,
+        "children": 57581000,
+        "hydrate": {
+          "wall": 5890046,
+          "adapter": 2188069,
+          "quickjs": 3351320,
+          "rattle": 257238
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 19077266,
+        "children": 58966000,
+        "hydrate": {
+          "wall": 6331034,
+          "adapter": 2370271,
+          "quickjs": 3546831,
+          "rattle": 277995
+        }
+      },
+      "after": {
+        "adapter": 18802235,
+        "children": 57382000,
+        "hydrate": {
+          "wall": 4754935,
+          "adapter": 1253264,
+          "quickjs": 3228396,
+          "rattle": 162933
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 12897819,
+        "children": 45588000,
+        "hydrate": {
+          "wall": 3535136,
+          "adapter": 897230,
+          "quickjs": 2457051,
+          "rattle": 133469
+        }
+      },
+      "before": {
+        "adapter": 15282516,
+        "children": 49376000,
+        "hydrate": {
+          "wall": 5834942,
+          "adapter": 2140978,
+          "quickjs": 3370171,
+          "rattle": 252640
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 16024261,
+        "children": 48137000,
+        "hydrate": {
+          "wall": 5396179,
+          "adapter": 2017086,
+          "quickjs": 3061606,
+          "rattle": 237107
+        }
+      },
+      "after": {
+        "adapter": 17671620,
+        "children": 57539000,
+        "hydrate": {
+          "wall": 3975642,
+          "adapter": 967159,
+          "quickjs": 2846123,
+          "rattle": 128331
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 18573369,
+        "children": 58398000,
+        "hydrate": {
+          "wall": 4670797,
+          "adapter": 1253460,
+          "quickjs": 3202945,
+          "rattle": 155753
+        }
+      },
+      "before": {
+        "adapter": 11452485,
+        "children": 38448000,
+        "hydrate": {
+          "wall": 3733988,
+          "adapter": 1382838,
+          "quickjs": 2044602,
+          "rattle": 154596
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 14344270,
+        "children": 46613000,
+        "hydrate": {
+          "wall": 8560128,
+          "adapter": 2232209,
+          "quickjs": 3487721,
+          "rattle": 261552
+        }
+      },
+      "after": {
+        "adapter": 14716972,
+        "children": 49469000,
+        "hydrate": {
+          "wall": 3352182,
+          "adapter": 774901,
+          "quickjs": 2462210,
+          "rattle": 97913
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 16629668,
+        "children": 53163000,
+        "hydrate": {
+          "wall": 4089756,
+          "adapter": 1039910,
+          "quickjs": 2884487,
+          "rattle": 132908
+        }
+      },
+      "before": {
+        "adapter": 18876677,
+        "children": 56803000,
+        "hydrate": {
+          "wall": 9401988,
+          "adapter": 2927832,
+          "quickjs": 3932928,
+          "rattle": 340925
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 19644851,
+        "children": 58872000,
+        "hydrate": {
+          "wall": 7112500,
+          "adapter": 2653361,
+          "quickjs": 3747376,
+          "rattle": 308876
+        }
+      },
+      "after": {
+        "adapter": 18913553,
+        "children": 59223000,
+        "hydrate": {
+          "wall": 4378298,
+          "adapter": 1115925,
+          "quickjs": 3050850,
+          "rattle": 147697
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 19410994,
+        "children": 60216000,
+        "hydrate": {
+          "wall": 4148086,
+          "adapter": 964040,
+          "quickjs": 2798883,
+          "rattle": 134649
+        }
+      },
+      "before": {
+        "adapter": 18211526,
+        "children": 58046000,
+        "hydrate": {
+          "wall": 6490553,
+          "adapter": 2309509,
+          "quickjs": 3463998,
+          "rattle": 279548
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 17234141,
+        "children": 56573000,
+        "hydrate": {
+          "wall": 6239902,
+          "adapter": 2318033,
+          "quickjs": 3564362,
+          "rattle": 276885
+        }
+      },
+      "after": {
+        "adapter": 13711520,
+        "children": 48764000,
+        "hydrate": {
+          "wall": 3524355,
+          "adapter": 849144,
+          "quickjs": 2526376,
+          "rattle": 111097
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 17406821,
+        "children": 55985000,
+        "hydrate": {
+          "wall": 4024134,
+          "adapter": 1018490,
+          "quickjs": 2837461,
+          "rattle": 133561
+        }
+      },
+      "before": {
+        "adapter": 15950267,
+        "children": 53410000,
+        "hydrate": {
+          "wall": 5466932,
+          "adapter": 2020949,
+          "quickjs": 3180393,
+          "rattle": 234100
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 17743624,
+        "children": 56344000,
+        "hydrate": {
+          "wall": 5803072,
+          "adapter": 2176730,
+          "quickjs": 3255423,
+          "rattle": 250208
+        }
+      },
+      "after": {
+        "adapter": 17029864,
+        "children": 56488000,
+        "hydrate": {
+          "wall": 4051955,
+          "adapter": 1004782,
+          "quickjs": 2868828,
+          "rattle": 127871
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 16787851,
+        "children": 57312000,
+        "hydrate": {
+          "wall": 4203029,
+          "adapter": 1038399,
+          "quickjs": 3004024,
+          "rattle": 140391
+        }
+      },
+      "before": {
+        "adapter": 18118518,
+        "children": 57749000,
+        "hydrate": {
+          "wall": 5926895,
+          "adapter": 2216455,
+          "quickjs": 3409104,
+          "rattle": 265245
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 17851391,
+        "children": 57694000,
+        "hydrate": {
+          "wall": 5884997,
+          "adapter": 2186279,
+          "quickjs": 3403788,
+          "rattle": 251658
+        }
+      },
+      "after": {
+        "adapter": 17172220,
+        "children": 53402000,
+        "hydrate": {
+          "wall": 4320890,
+          "adapter": 963597,
+          "quickjs": 2863148,
+          "rattle": 129955
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 17468649,
+        "children": 55592000,
+        "hydrate": {
+          "wall": 3834487,
+          "adapter": 928742,
+          "quickjs": 2769720,
+          "rattle": 117342
+        }
+      },
+      "before": {
+        "adapter": 17887253,
+        "children": 57182000,
+        "hydrate": {
+          "wall": 5017558,
+          "adapter": 2039957,
+          "quickjs": 2715581,
+          "rattle": 232313
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 21188691,
+        "children": 57074000,
+        "hydrate": {
+          "wall": 8029332,
+          "adapter": 3054404,
+          "quickjs": 4075308,
+          "rattle": 358032
+        }
+      },
+      "after": {
+        "adapter": 17290601,
+        "children": 53017000,
+        "hydrate": {
+          "wall": 4298609,
+          "adapter": 1063083,
+          "quickjs": 3060216,
+          "rattle": 134834
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 17639907,
+        "children": 58234000,
+        "hydrate": {
+          "wall": 4258543,
+          "adapter": 1117344,
+          "quickjs": 2978358,
+          "rattle": 142777
+        }
+      },
+      "before": {
+        "adapter": 19756537,
+        "children": 59315000,
+        "hydrate": {
+          "wall": 5903280,
+          "adapter": 2159457,
+          "quickjs": 3333075,
+          "rattle": 239788
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 17957285,
+        "children": 56541000,
+        "hydrate": {
+          "wall": 5780921,
+          "adapter": 2161230,
+          "quickjs": 3311222,
+          "rattle": 248167
+        }
+      },
+      "after": {
+        "adapter": 16892011,
+        "children": 56365000,
+        "hydrate": {
+          "wall": 4115114,
+          "adapter": 898734,
+          "quickjs": 3023873,
+          "rattle": 113972
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 17330702,
+        "children": 55906000,
+        "hydrate": {
+          "wall": 3959532,
+          "adapter": 964653,
+          "quickjs": 2756784,
+          "rattle": 126432
+        }
+      },
+      "before": {
+        "adapter": 17152541,
+        "children": 53203000,
+        "hydrate": {
+          "wall": 5673910,
+          "adapter": 2079284,
+          "quickjs": 3292102,
+          "rattle": 245727
+        }
+      }
+    },
+    {
+      "first": "before",
+      "before": {
+        "adapter": 16869367,
+        "children": 55236000,
+        "hydrate": {
+          "wall": 7116828,
+          "adapter": 2154589,
+          "quickjs": 3417904,
+          "rattle": 231564
+        }
+      },
+      "after": {
+        "adapter": 17292463,
+        "children": 56100000,
+        "hydrate": {
+          "wall": 4073226,
+          "adapter": 970899,
+          "quickjs": 2709664,
+          "rattle": 123764
+        }
+      }
+    },
+    {
+      "first": "after",
+      "after": {
+        "adapter": 17937718,
+        "children": 57271000,
+        "hydrate": {
+          "wall": 6176424,
+          "adapter": 1187067,
+          "quickjs": 3303376,
+          "rattle": 152045
+        }
+      },
+      "before": {
+        "adapter": 20436467,
+        "children": 59448000,
+        "hydrate": {
+          "wall": 8237572,
+          "adapter": 2744545,
+          "quickjs": 3838765,
+          "rattle": 313636
+        }
+      }
+    }
+  ],
+  "before": "f1ab5f96a883028df2c57f76ba9ad41dfce22778e55c4082e6f873df60c542f4",
+  "tickets": 4800,
+  "fixture": "e0e616d82999fb68f833f8c68015a4bb32f42930ef6f8e0eadc8bfe0a5027161",
+  "turns": {
+    "before": [
+      {
+        "group": "isolation",
+        "requests": [
+          [
+            "lookup",
+            "#app"
+          ],
+          [
+            "attr",
+            4,
+            "data-job"
+          ],
+          [
+            "set-attr",
+            4,
+            "data-job",
+            "0-1"
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 1
+      },
+      {
+        "group": "application",
+        "requests": [],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "build",
+            [
+              [
+                "create",
+                "div"
+              ]
+            ]
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "lookup",
+            "#app"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup-text",
+            "main li"
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "tag",
+            4
+          ],
+          [
+            "children",
+            4
+          ],
+          [
+            "tag",
+            5
+          ],
+          [
+            "children",
+            5
+          ],
+          [
+            "tag",
+            6
+          ],
+          [
+            "children",
+            6
+          ],
+          [
+            "attr",
+            6,
+            "value"
+          ],
+          [
+            "tag",
+            7
+          ],
+          [
+            "children",
+            7
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "tag",
+            9
+          ],
+          [
+            "children",
+            9
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "tag",
+            11
+          ],
+          [
+            "children",
+            11
+          ],
+          [
+            "tag",
+            12
+          ],
+          [
+            "children",
+            12
+          ],
+          [
+            "tag",
+            13
+          ],
+          [
+            "children",
+            13
+          ],
+          [
+            "text",
+            13
+          ],
+          [
+            "tag",
+            15
+          ],
+          [
+            "children",
+            15
+          ],
+          [
+            "tag",
+            16
+          ],
+          [
+            "children",
+            16
+          ],
+          [
+            "text",
+            16
+          ],
+          [
+            "tag",
+            18
+          ],
+          [
+            "children",
+            18
+          ],
+          [
+            "tag",
+            19
+          ],
+          [
+            "children",
+            19
+          ],
+          [
+            "text",
+            19
+          ],
+          [
+            "tag",
+            21
+          ],
+          [
+            "children",
+            21
+          ],
+          [
+            "tag",
+            22
+          ],
+          [
+            "children",
+            22
+          ],
+          [
+            "text",
+            22
+          ],
+          [
+            "tag",
+            24
+          ],
+          [
+            "children",
+            24
+          ],
+          [
+            "tag",
+            25
+          ],
+          [
+            "children",
+            25
+          ],
+          [
+            "text",
+            25
+          ],
+          [
+            "tag",
+            27
+          ],
+          [
+            "children",
+            27
+          ],
+          [
+            "tag",
+            28
+          ],
+          [
+            "children",
+            28
+          ],
+          [
+            "text",
+            28
+          ],
+          [
+            "tag",
+            30
+          ],
+          [
+            "children",
+            30
+          ],
+          [
+            "tag",
+            31
+          ],
+          [
+            "children",
+            31
+          ],
+          [
+            "text",
+            31
+          ],
+          [
+            "tag",
+            33
+          ],
+          [
+            "children",
+            33
+          ],
+          [
+            "tag",
+            34
+          ],
+          [
+            "children",
+            34
+          ],
+          [
+            "text",
+            34
+          ],
+          [
+            "tag",
+            36
+          ],
+          [
+            "children",
+            36
+          ],
+          [
+            "text",
+            36
+          ],
+          [
+            "tag",
+            38
+          ],
+          [
+            "children",
+            38
+          ],
+          [
+            "text",
+            38
+          ],
+          [
+            "tag",
+            40
+          ],
+          [
+            "children",
+            40
+          ],
+          [
+            "tag",
+            41
+          ],
+          [
+            "children",
+            41
+          ],
+          [
+            "attr",
+            41,
+            "value"
+          ],
+          [
+            "tag",
+            42
+          ],
+          [
+            "children",
+            42
+          ],
+          [
+            "text",
+            42
+          ],
+          [
+            "tag",
+            44
+          ],
+          [
+            "children",
+            44
+          ],
+          [
+            "text",
+            44
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "tag",
+            3
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "lookup",
+            "output"
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "parent",
+            4
+          ],
+          [
+            "parent",
+            3
+          ],
+          [
+            "parent",
+            1
+          ],
+          [
+            "connected",
+            6
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #12",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #16",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #20",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            54,
+            52
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #24",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #28",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #32",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            63,
+            61
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "1200 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            6,
+            12,
+            15,
+            18,
+            24,
+            27,
+            30,
+            48,
+            51,
+            54,
+            57,
+            60,
+            63
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 3,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 13
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 3,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            7
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #40",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #44",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            8,
+            "Open only"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            2,
+            48,
+            57,
+            66,
+            69
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 4,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 6
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 4,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            38
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #52",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #56",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #64",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            78,
+            76
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #68",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #76",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #80",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            87,
+            85
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #88",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #92",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 2"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            21,
+            33,
+            51,
+            54,
+            60,
+            63,
+            66,
+            69,
+            72,
+            75,
+            78,
+            81,
+            84,
+            87,
+            90,
+            93
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 5,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 17
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 5,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "lookup",
+            "li button"
+          ],
+          [
+            "connected",
+            70
+          ],
+          [
+            "set-text",
+            71,
+            "★ Invoice #52"
+          ]
+        ],
+        "epoch": 6,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 1
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 6,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            40
+          ],
+          [
+            "set-text",
+            44,
+            "Enter a note and select a page"
+          ]
+        ],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 1
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            41
+          ]
+        ],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "checks",
+        "requests": [],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "set-text",
+            71,
+            "★ Invoice #52 — Call Ana ✓"
+          ],
+          [
+            "children",
+            44
+          ],
+          [
+            "set-text",
+            94,
+            "Saved #52"
+          ]
+        ],
+        "epoch": 8,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 2
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 8,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            36
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #4",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #8",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #16",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            103,
+            101
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #20",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #28",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #32",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            112,
+            110
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #40",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #44",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            72,
+            75,
+            78,
+            81,
+            84,
+            87,
+            90,
+            93,
+            97,
+            100,
+            103,
+            106,
+            109,
+            112,
+            115,
+            118
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 9,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 17
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 9,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            38
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "★ Invoice #52 — Call Ana ✓",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #56",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #64",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            127,
+            125
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #68",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #76",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #80",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            136,
+            134
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #88",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #92",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 2"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            97,
+            100,
+            103,
+            106,
+            109,
+            112,
+            115,
+            118,
+            121,
+            124,
+            127,
+            130,
+            133,
+            136,
+            139,
+            142
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 10,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 17
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 10,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            6
+          ],
+          [
+            "set-text",
+            10,
+            "0 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            121,
+            124,
+            127,
+            130,
+            133,
+            136,
+            139,
+            142
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 11,
+        "budget": 32,
+        "nodes": 21,
+        "writes": 9
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 11,
+        "budget": 32,
+        "nodes": 21,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            6
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Delivery #1",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Refund #2",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #4",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            151,
+            149
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Delivery #5",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Exchange #7",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #8",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            160,
+            158
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Refund #10",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Exchange #11",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "3200 tickets, page 1"
+          ],
+          [
+            "append-many",
+            11,
+            145,
+            148,
+            151,
+            154,
+            157,
+            160,
+            163,
+            166
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 12,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 9
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 12,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "isolation",
+        "requests": [
+          [
+            "lookup",
+            "#app"
+          ],
+          [
+            "attr",
+            4,
+            "data-job"
+          ]
+        ],
+        "epoch": 12,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      }
+    ],
+    "after": [
+      {
+        "group": "isolation",
+        "requests": [
+          [
+            "lookup",
+            "#app"
+          ],
+          [
+            "attr",
+            4,
+            "data-job"
+          ],
+          [
+            "set-attr",
+            4,
+            "data-job",
+            "0-1"
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 1
+      },
+      {
+        "group": "application",
+        "requests": [],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "build",
+            [
+              [
+                "create",
+                "div"
+              ]
+            ]
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "lookup",
+            "#app"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup-text",
+            "main li"
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "tag",
+            4
+          ],
+          [
+            "child-tree",
+            4
+          ],
+          [
+            "attr",
+            6,
+            "value"
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            13
+          ],
+          [
+            "text",
+            16
+          ],
+          [
+            "text",
+            19
+          ],
+          [
+            "text",
+            22
+          ],
+          [
+            "text",
+            25
+          ],
+          [
+            "text",
+            28
+          ],
+          [
+            "text",
+            31
+          ],
+          [
+            "text",
+            34
+          ],
+          [
+            "text",
+            36
+          ],
+          [
+            "text",
+            38
+          ],
+          [
+            "attr",
+            41,
+            "value"
+          ],
+          [
+            "text",
+            42
+          ],
+          [
+            "text",
+            44
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "tag",
+            3
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "lookup",
+            "output"
+          ]
+        ],
+        "epoch": 2,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "parent",
+            4
+          ],
+          [
+            "parent",
+            3
+          ],
+          [
+            "parent",
+            1
+          ],
+          [
+            "connected",
+            6
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #12",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #16",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #20",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            54,
+            52
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #24",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #28",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #32",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            63,
+            61
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "1200 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            6,
+            12,
+            15,
+            18,
+            24,
+            27,
+            30,
+            48,
+            51,
+            54,
+            57,
+            60,
+            63
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 3,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 13
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 3,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            7
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #40",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #44",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            8,
+            "Open only"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            2,
+            48,
+            57,
+            66,
+            69
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 4,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 6
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 4,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            38
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #52",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #56",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #64",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            78,
+            76
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #68",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #76",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #80",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            87,
+            85
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #88",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #92",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 2"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            21,
+            33,
+            51,
+            54,
+            60,
+            63,
+            66,
+            69,
+            72,
+            75,
+            78,
+            81,
+            84,
+            87,
+            90,
+            93
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 5,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 17
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 5,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "lookup",
+            "li button"
+          ],
+          [
+            "connected",
+            70
+          ],
+          [
+            "set-text",
+            71,
+            "★ Invoice #52"
+          ]
+        ],
+        "epoch": 6,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 1
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 6,
+        "budget": 32,
+        "nodes": 44,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            40
+          ],
+          [
+            "set-text",
+            44,
+            "Enter a note and select a page"
+          ]
+        ],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 1
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            41
+          ]
+        ],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "checks",
+        "requests": [],
+        "epoch": 7,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "set-text",
+            71,
+            "★ Invoice #52 — Call Ana ✓"
+          ],
+          [
+            "child-tree",
+            44
+          ],
+          [
+            "set-text",
+            94,
+            "Saved #52"
+          ]
+        ],
+        "epoch": 8,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 2
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 8,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            36
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #4",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #8",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #16",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            103,
+            101
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #20",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #28",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #32",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            112,
+            110
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #40",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #44",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            72,
+            75,
+            78,
+            81,
+            84,
+            87,
+            90,
+            93,
+            97,
+            100,
+            103,
+            106,
+            109,
+            112,
+            115,
+            118
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 9,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 17
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 9,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            38
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "★ Invoice #52 — Call Ana ✓",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #56",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #64",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            127,
+            125
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #68",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #76",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #80",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            136,
+            134
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #88",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #92",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "800 tickets, page 2"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            97,
+            100,
+            103,
+            106,
+            109,
+            112,
+            115,
+            118,
+            121,
+            124,
+            127,
+            130,
+            133,
+            136,
+            139,
+            142
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 10,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 17
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 10,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            6
+          ],
+          [
+            "set-text",
+            10,
+            "0 tickets, page 1"
+          ],
+          [
+            "edit-many",
+            11,
+            8,
+            121,
+            124,
+            127,
+            130,
+            133,
+            136,
+            139,
+            142
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 11,
+        "budget": 32,
+        "nodes": 21,
+        "writes": 9
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 11,
+        "budget": 32,
+        "nodes": 21,
+        "writes": 0
+      },
+      {
+        "group": "application",
+        "requests": [
+          [
+            "connected",
+            6
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Delivery #1",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Refund #2",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #4",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            151,
+            149
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Delivery #5",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Exchange #7",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Invoice #8",
+                    null
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "build",
+            [
+              [
+                "create",
+                "li"
+              ]
+            ]
+          ],
+          [
+            "append-many",
+            160,
+            158
+          ],
+          [
+            "build",
+            [
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Refund #10",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -3,
+                -1
+              ],
+              [
+                "leaves",
+                [
+                  [
+                    "button",
+                    "Exchange #11",
+                    null
+                  ]
+                ]
+              ],
+              [
+                "create",
+                "li"
+              ],
+              [
+                "append",
+                -6,
+                -4
+              ]
+            ]
+          ],
+          [
+            "lookup",
+            "body"
+          ],
+          [
+            "set-text",
+            10,
+            "3200 tickets, page 1"
+          ],
+          [
+            "append-many",
+            11,
+            145,
+            148,
+            151,
+            154,
+            157,
+            160,
+            163,
+            166
+          ],
+          [
+            "lookup",
+            "body"
+          ]
+        ],
+        "epoch": 12,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 9
+      },
+      {
+        "group": "checks",
+        "requests": [
+          [
+            "lookup-text",
+            "main li"
+          ],
+          [
+            "lookup",
+            "main"
+          ],
+          [
+            "lookup",
+            "#search"
+          ],
+          [
+            "lookup",
+            "#filter"
+          ],
+          [
+            "lookup",
+            "ul"
+          ],
+          [
+            "lookup",
+            "#prev"
+          ],
+          [
+            "lookup",
+            "#next"
+          ],
+          [
+            "lookup",
+            "form"
+          ],
+          [
+            "lookup",
+            "#note"
+          ],
+          [
+            "lookup",
+            "main p"
+          ],
+          [
+            "text",
+            9
+          ],
+          [
+            "text",
+            7
+          ],
+          [
+            "lookup",
+            "output"
+          ],
+          [
+            "text",
+            44
+          ]
+        ],
+        "epoch": 12,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      },
+      {
+        "group": "isolation",
+        "requests": [
+          [
+            "lookup",
+            "#app"
+          ],
+          [
+            "attr",
+            4,
+            "data-job"
+          ]
+        ],
+        "epoch": 12,
+        "budget": 32,
+        "nodes": 45,
+        "writes": 0
+      }
+    ]
+  }
+}
