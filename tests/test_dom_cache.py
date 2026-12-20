@@ -56,6 +56,35 @@ class DomCache(unittest.TestCase):
         self.session.run(load('<main><i id="other"></i></main>'))
         self.assertEqual(self.js("const i=document.querySelector('i'); [i.id,i.tagName]"), ['other', 'I'])
 
+    def test_preorder_read_includes_names_identity_and_text(self):
+        self.session.run(load("<main>lead<X-Item><B>body</B></X-Item>end</main>"))
+        self.assertEqual(self.js("""const m=document.querySelector('main'), kids=m.childNodes,
+            x=kids[1], bold=x.firstChild, t=bold.firstChild;
+            kids.pop();
+            [m.childNodes.length,x.localName,bold.tagName,bold.parentElement===x,
+             t.nodeType,t.firstChild,x.nextSibling===m.lastChild,bold===document.querySelector('b')]"""),
+                         [3, 'x-item', 'B', True, 3, None, True, True])
+        self.assertEqual(self.calls, {'lookup': 2, 'child-tree': 1})
+        self.assertEqual(self.js("""m.appendChild(bold); x.remove();
+            [t.parentElement===bold,bold.parentElement===m,x.childNodes.length,m.lastChild===bold]"""),
+                         [True, True, 0, True])
+        self.assertEqual(self.calls['child-tree'], 1)
+
+    def test_retiring_prefetched_descendants_discards_links_and_names(self):
+        for prop in ("localName", "firstChild", "parentElement"):
+            self.session.run(load())
+            self.js("const m=document.querySelector('main'), b=m.firstChild.lastChild; b.tagName")
+            with self.assertRaisesRegex(client.CertusError, 'detached'):
+                self.js("m.textContent='gone'; b." + prop)
+            self.assertEqual(self.js("document.querySelector('main').firstChild.lastChild.tagName"), 'B')
+
+    def test_large_tree_falls_back_without_caching_incomplete_lists(self):
+        self.session.run(load("<main><section>" + "<i></i>" * 64 + "</section></main>"))
+        self.assertEqual(self.js("""const section=document.querySelector('main').firstChild;
+            [section.tagName,section.childNodes.length,section.lastChild.localName]"""),
+                         ['SECTION', 64, 'i'])
+        self.assertEqual(self.calls, {'lookup': 1, 'child-tree': 2, 'tag': 1})
+
     def test_snapshot_arrays_and_links_across_moves(self):
         self.assertEqual(self.js("""const main=document.querySelector('main'), saved=main.childNodes,
             [p,a]=saved, b=p.lastChild, box=document.createElement('div');
@@ -70,7 +99,7 @@ class DomCache(unittest.TestCase):
         self.assertEqual(self.js("""main.appendChild(p); a.remove();
             [main.firstChild===p,box.firstChild,a.parentNode,b.isConnected]"""),
                          [True, None, None, True])
-        self.assertEqual((self.calls['children'], self.calls['parent']), (2, 0))
+        self.assertEqual((self.calls['child-tree'], self.calls['children'], self.calls['parent']), (1, 0, 0))
 
     def test_replace_then_retire_cached_children(self):
         self.assertTrue(self.js("""const p=document.querySelector('p'), main=p.parentElement;

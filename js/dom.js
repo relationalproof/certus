@@ -171,6 +171,27 @@
     if (moves && list === moves.list) applyMoves();
     return list;
   }
+  function loadChildren(root) {
+    const [complete, rows] = call("child-tree", root);
+    if (!complete) {
+      const children = rows.map(([id, text]) => element(id, text));
+      for (const child of children) parents.set(child, root);
+      childLists.set(root, children);
+      return;
+    }
+    // Every descendant is present, including text. A parent index refers
+    // to the root or an earlier row, independently of stable handle order.
+    const nodes = [root];
+    childLists.set(root, []);
+    for (const [id, index, tag] of rows) {
+      const parent = nodes[index], child = element(id, !tag);
+      nodes.push(child);
+      childLists.get(parent).push(child);
+      parents.set(child, parent);
+      childLists.set(child, []);
+      if (tag) properties(child).set(null, tag.toLowerCase());
+    }
+  }
   function moved(child, parent, before = null) {
     if (child === before) return;
     // Every cached list has a matching back link for each child.
@@ -456,11 +477,7 @@
       // The public snapshot limit also applies to a locally assembled list.
       // Single-node navigation can use the existing links without copying it.
       const known = knownChildren(this);
-      if (!known || known.length > 1024) {
-        const children = call("children", this).map(([id, text]) => element(id, text));
-        for (const child of children) parents.set(child, this);
-        childLists.set(this, children);
-      }
+      if (!known || known.length > 1024) loadChildren(this);
       return childLists.get(this).slice();
     }
     hasChildNodes() { return this.firstChild !== null; }
