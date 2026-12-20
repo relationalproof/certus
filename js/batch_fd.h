@@ -1,5 +1,5 @@
 // The descriptor channel is private to one sequential batch lane. The
-// dispatcher enqueues one sealed object before acknowledging its size.
+// cache owner enqueues a sealed object before the worker reads its size.
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/socket.h>

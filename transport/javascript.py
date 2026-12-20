@@ -400,7 +400,7 @@ class Context:
             if self.batch_cache is not None:
                 obj = self.batch_cache(action, payload)
                 if isinstance(obj, int):
-                    # The dispatcher sent this object directly to QuickJS.
+                    # The cache sent a sealed object directly to QuickJS.
                     action, payload = b"M", struct.pack("!cI", action.lower(), obj)
                 elif obj:
                     action, payload = action.lower(), obj

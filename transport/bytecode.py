@@ -1,6 +1,7 @@
 """One offline batch owns the cache, compiler, and all private worker pipes."""
 from collections import OrderedDict
 from concurrent.futures import Future
+from contextlib import contextmanager
 import os
 from weakref import finalize
 import re
@@ -14,6 +15,7 @@ from . import javascript
 
 ENGINE = javascript.ENGINE.with_name("certus_batch")
 CAPACITY = 12 * 1024 * 1024
+LOCAL_CAPACITY = 1024 * 1024
 MIN_SOURCE = 1024
 REQUEST = b"\0"
 HEADER = struct.Struct("!HcI")
@@ -73,6 +75,16 @@ class SharedObject:
 
     def __len__(self):
         return self.size
+
+
+def eligible(action, size):
+    return action in (b"B", b"S", b"L") and MIN_SOURCE <= size <= javascript.MAX_SOURCE
+
+
+def send_object(sender, blob):
+    if sender is None or socket.send_fds(sender, [b"J"], [blob.fd]) != 1:
+        raise OSError("failed to send cache descriptor")
+    return len(blob)
 
 
 class Cache:
@@ -142,16 +154,14 @@ class Cache:
         if len(header) != HEADER.size:
             raise ValueError("incomplete cache request")
         length, action, n = HEADER.unpack(header)
-        if not 0 < length <= 280 or action not in (b"B", b"S", b"L") or not MIN_SOURCE <= n <= javascript.MAX_SOURCE:
+        if not 0 < length <= 280 or not eligible(action, n):
             raise ValueError("invalid cache request")
         origin, source = reader.read(length), reader.read(n)
         if len(origin) != length or len(source) != n:
             raise ValueError("incomplete cache source")
         blob = self.lookup(origin, action, source)
         if isinstance(blob, SharedObject):
-            if sender is None or socket.send_fds(sender, [b"J"], [blob.fd]) != 1:
-                raise OSError("failed to send cache descriptor")
-            writer.write(SIZE.pack(MAPPED | len(blob)))
+            writer.write(SIZE.pack(MAPPED | send_object(sender, blob)))
         else:
             writer.write(SIZE.pack(len(blob)))
             writer.write(blob)
@@ -162,7 +172,7 @@ def channel(label, reader, writer, socket_fd=None):
     origin = origin_key(label)
 
     def lookup(action, source):
-        if action not in (b"B", b"S", b"L") or not MIN_SOURCE <= len(source) <= javascript.MAX_SOURCE:
+        if not eligible(action, len(source)):
             return b""
         writer.write(REQUEST + HEADER.pack(len(origin), action, len(source)) + origin)
         writer.write(source)
@@ -185,3 +195,25 @@ def channel(label, reader, writer, socket_fd=None):
 
     lookup.socket_fd = socket_fd
     return lookup
+
+
+class LocalCache(Cache):
+    """One LRU per Python worker. Only the entries survive a successful job."""
+    def __init__(self):
+        super().__init__(capacity=LOCAL_CAPACITY, transport="memfd")
+
+    @contextmanager
+    def channel(self, label):
+        origin = origin_key(label)
+        sender, receiver = socket.socketpair(type=socket.SOCK_SEQPACKET)
+        with sender, receiver:
+            def lookup(action, source):
+                if not eligible(action, len(source)):
+                    return b""
+                blob = self.lookup(origin, action, source)
+                if isinstance(blob, SharedObject):
+                    return send_object(sender, blob)
+                return blob
+
+            lookup.socket_fd = receiver.fileno()
+            yield lookup

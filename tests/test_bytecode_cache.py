@@ -97,3 +97,61 @@ class DescriptorLifetime(unittest.TestCase):
             lookup = bc.channel("https://a.example", reader, io.BytesIO(), fd)
             with self.assertRaises(ValueError):
                 lookup(b"L", bytes(1024))
+
+
+@unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+class LocalCacheTests(unittest.TestCase):
+    def read(self, lookup, action, source):
+        import socket
+        size = lookup(action, source)
+        with socket.socket(fileno=os.dup(lookup.socket_fd)) as receiver:
+            receiver.settimeout(1)
+            marker, fds, _, _ = socket.recv_fds(receiver, 1, 1)
+        self.assertEqual(marker, b"J")
+        fd, = fds
+        try:
+            return os.fstat(fd).st_ino, os.pread(fd, size, 0)
+        finally:
+            os.close(fd)
+
+    @patch.object(bc, "compile_source", side_effect=lambda source: source[:4])
+    def test_reuse_is_local_to_worker_origin_action_and_exact_source(self, compile_source):
+        cache = bc.LocalCache()
+        other = bc.LocalCache()
+        source = b"z" * 1024
+        with cache.channel("https://APP.test:443") as lookup:
+            first = self.read(lookup, b"L", source)
+            self.assertEqual(lookup(b"T", source), b"")
+            self.assertEqual(lookup(b"L", source[:-1]), b"")
+            self.assertEqual(lookup(b"S", bytes(bc.javascript.MAX_SOURCE + 1)), b"")
+        with self.assertRaises(OSError):
+            os.fstat(lookup.socket_fd)
+        with cache.channel("https://app.test") as lookup:
+            self.assertEqual(self.read(lookup, b"L", source), first)
+            self.assertNotEqual(self.read(lookup, b"S", source), first)
+            self.assertNotEqual(self.read(lookup, b"L", source + b"x"), first)
+        with cache.channel("https://different.test") as lookup:
+            self.assertNotEqual(self.read(lookup, b"L", source), first)
+        with other.channel("https://app.test") as lookup:
+            self.assertNotEqual(self.read(lookup, b"L", source), first)
+        self.assertEqual((cache.hits, cache.misses, other.misses, compile_source.call_count), (1, 4, 1, 5))
+
+    @patch.object(bc, "compile_source", side_effect=[b"a" * 600000, b"b" * 600000, b""])
+    def test_bounded_cache_and_new_queue_after_abandoned_delivery(self, compile_source):
+        cache = bc.LocalCache()
+        with cache.channel("https://app.test") as lookup:
+            self.assertEqual(lookup(b"B", b"a" * 1024), 600000)
+        with cache.channel("https://app.test") as lookup:
+            self.assertEqual(self.read(lookup, b"L", b"b" * 1024)[1], b"b" * 600000)
+            self.assertEqual(lookup(b"L", b"c" * 1024), b"")
+        self.assertEqual(cache.capacity, 1024 * 1024)
+        self.assertLessEqual(cache.peak, cache.capacity)
+        self.assertEqual((cache.evictions, cache.failures, len(cache.entries)), (1, 1, 1))
+
+    @patch.object(bc, "compile_source", return_value=b"serialized")
+    def test_local_seal_failure_reuses_bytes(self, compile_source):
+        cache = bc.LocalCache()
+        with cache.channel("https://app.test") as lookup, patch("fcntl.fcntl", side_effect=OSError()):
+            for _ in range(2):
+                self.assertEqual(lookup(b"B", b"a" * 1024), b"serialized")
+        self.assertEqual((cache.hits, cache.fallbacks, compile_source.call_count), (1, 1, 1))

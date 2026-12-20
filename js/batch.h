@@ -1,4 +1,4 @@
-// The dispatcher runs the compiler on a miss. It never evaluates the source.
+// The cache owner runs the compiler on a miss. It never evaluates the source.
 // Only this same build's output travels back through private worker channels.
 static int compile_batch_source(JSContext *ctx) {
     static char source[256 * 1024 + 1];
