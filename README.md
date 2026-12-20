@@ -130,6 +130,8 @@ The [offline batch cache](transport/BATCH.md#experimental-bytecode-cache) shares
 
 The [worker-local cache](bench/LOCAL-CACHE.md) reduced median service time after the first job on each worker. With 96 jobs per batch, repeated compilation increased startup costs. At 32 workers, throughput fell **18.5% and 17.2%** compared with direct source execution.
 
+In the [longer batch comparison](bench/CACHE-THROUGHPUT.md), local caching improved aggregate throughput over source by **9.0% at 384 jobs** and **6.9% at 1,536 jobs** with 16 workers. With 32 workers, local caching trailed source at all three tested sizes. Shared memfd led at 1,536 jobs.
+
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 
 | Component | What it does |

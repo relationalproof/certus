@@ -70,7 +70,7 @@ Try `./certus batch --js --bytecode-cache local --workers 16` with the same inpu
 
 Both descriptor modes require Linux with Python support for `os.memfd_create`. Each cache owner seals one anonymous in-memory file per compiled object. The [receiver](../js/batch_fd.h) checks the seals and size, maps the object read-only and releases the mapping before execution. If creating, writing or sealing an object fails with an OS error, the cache keeps that object as bytes. Invalid descriptors or failed transfers fail the job and retire its worker and socket. The dispatcher never retries the job.
 
-The [transport benchmark](../bench/IPC.md) compares both shared modes with direct source execution. The [local cache benchmark](../bench/LOCAL-CACHE.md) separates the first request on each worker from subsequent requests.
+The [transport benchmark](../bench/IPC.md) compares both shared modes with direct source execution. The [local cache benchmark](../bench/LOCAL-CACHE.md) separates the first request on each worker from subsequent requests. The [sustained throughput study](../bench/CACHE-THROUGHPUT.md) compares batches of 96, 384 and 1,536 jobs.
 
 ## Limits and failures
 
