@@ -12,6 +12,35 @@ const fixed = n => n.toFixed(2);
 const ms = n => fixed(n / 1e6);
 const mib = n => fixed(n / 1024);
 
+function validateTrial(t) {
+  const {width, mode, kind} = t;
+  assert.ok(Number.isFinite(t.load) && t.load >= 0);
+  if (kind !== 'memory') {
+    assert.equal(t.pssKiB, undefined);
+    const durations = kind === 'profile' ? t.profile.map(([duration]) => duration) : t.durations;
+    assert.equal(durations.length, t.count);
+    [t.elapsed, t.dispatcherCpu, t.childrenCpu, ...durations].forEach(positive);
+    assert.ok(Math.max(...durations) <= t.elapsed);
+    assert.ok(sum(durations) <= t.elapsed * width);
+  } else {
+    assert.equal(t.elapsed, undefined);
+    assert.equal(t.durations, undefined);
+    assert.equal(t.processes, 1 + 3 * width);
+    assert.deepEqual(Object.keys(t.pssKiB).sort(), ['children', 'dispatcher', 'python']);
+    Object.values(t.pssKiB).forEach(positive);
+  }
+  if (mode === 'source') assert.equal(t.cache, undefined);
+  else {
+    const c = t.cache;
+    assert.deepEqual([c.failures, c.evictions, c.misses], [0, 0, 4]);
+    for (const n of [c.hits, c.waits]) assert.ok(Number.isSafeInteger(n) && n >= 0);
+    assert.equal(c.hits + c.waits, 4 * (t.count - 1));
+    if (width === 1) assert.equal(c.waits, 0);
+    positive(c.peak);
+    assert.ok(c.peak <= capacity);
+  }
+}
+
 function validate(data) {
   assert.equal(data.fixture, digest(plan(tickets)));
   assert.deepEqual([data.tickets, data.jobs, data.rounds, data.capacity, data.warmups],
@@ -27,30 +56,10 @@ function validate(data) {
     const t = data.trials[index++];
     assert.ok(t);
     assert.deepEqual([t.round, t.kind, t.width, t.mode], [round, kind, width, mode]);
-    assert.ok(Number.isFinite(t.load) && t.load >= 0);
     assert.equal(t.count, kind === 'timed' ? jobs : width);
-    if (kind === 'timed') {
-      assert.equal(t.pssKiB, undefined);
-      assert.equal(t.durations.length, jobs);
-      [t.elapsed, t.dispatcherCpu, t.childrenCpu, ...t.durations].forEach(positive);
-      assert.ok(Math.max(...t.durations) <= t.elapsed);
-      assert.ok(sum(t.durations) <= t.elapsed * width);
-    } else {
-      assert.equal(t.elapsed, undefined);
-      assert.equal(t.durations, undefined);
-      assert.equal(t.processes, 1 + 3 * width);
-      assert.deepEqual(Object.keys(t.pssKiB).sort(), ['children', 'dispatcher', 'python']);
-      Object.values(t.pssKiB).forEach(positive);
-    }
-    if (mode === 'source') assert.equal(t.cache, undefined);
-    else {
+    validateTrial(t);
+    if (mode !== 'source') {
       const c = t.cache;
-      assert.deepEqual([c.failures, c.evictions, c.misses], [0, 0, 4]);
-      for (const n of [c.hits, c.waits]) assert.ok(Number.isSafeInteger(n) && n >= 0);
-      assert.equal(c.hits + c.waits, 4 * (t.count - 1));
-      if (width === 1) assert.equal(c.waits, 0);
-      positive(c.peak);
-      assert.ok(c.peak <= capacity);
       peak ??= c.peak;
       assert.equal(c.peak, peak);
     }
@@ -117,5 +126,5 @@ function report(data, repeat) {
     tables(data, 'Initial run'), tables(repeat, 'Repeat')].join('\n');
 }
 
-module.exports = {report, summarize, validate};
+module.exports = {report, summarize, validate, validateTrial};
 if (require.main === module) process.stdout.write(report(...process.argv.slice(2).map(f => JSON.parse(fs.readFileSync(f)))));
