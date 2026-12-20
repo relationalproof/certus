@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 472" role="img" aria-labelledby="title desc">
+<title id="title">Whole-batch throughput by cache mode</title>
+<desc id="desc">Jobs per second at 16 and 32 workers. Each bar includes startup and shutdown across four cold batches. Higher is faster.</desc>
+<rect width="1120" height="472" fill="white"/>
+<g font-family="system-ui, sans-serif" fill="#1c3047" font-size="15">
+<text x="30" y="40" font-size="24" font-weight="700">Whole-batch throughput</text>
+<text x="30" y="71" fill="#465d73">Jobs/s across four cold batches, including startup and shutdown</text>
+<rect x="615" y="38" width="15" height="15" rx="2" fill="#8594a6"/>
+<text x="638" y="51">Source</text>
+<rect x="723" y="38" width="15" height="15" rx="2" fill="#267595"/>
+<text x="746" y="51">Shared memfd</text>
+<rect x="895" y="38" width="15" height="15" rx="2" fill="#7652aa"/>
+<text x="918" y="51">Local</text>
+<rect x="990" y="38" width="15" height="15" rx="2" fill="#017c61"/>
+<text x="1013" y="51">Hybrid</text>
+<text x="66" y="121" font-size="19" font-weight="700">16 workers</text>
+<path d="M66 400h474" stroke="#d7e0e9"/>
+<text x="54" y="405" text-anchor="end">0</text>
+<path d="M66 343h474" stroke="#d7e0e9"/>
+<text x="54" y="348" text-anchor="end">35</text>
+<path d="M66 286h474" stroke="#d7e0e9"/>
+<text x="54" y="291" text-anchor="end">70</text>
+<path d="M66 229h474" stroke="#d7e0e9"/>
+<text x="54" y="234" text-anchor="end">105</text>
+<path d="M66 172h474" stroke="#d7e0e9"/>
+<text x="54" y="177" text-anchor="end">140</text>
+<text x="145" y="430" text-anchor="middle">96 jobs</text>
+<rect x="76" y="277.82" width="30" height="122.18" fill="#8594a6"/>
+<text x="91" y="268.82" text-anchor="middle" font-size="13">75</text>
+<rect x="112" y="290.80" width="30" height="109.20" fill="#267595"/>
+<text x="127" y="281.80" text-anchor="middle" font-size="13">67</text>
+<rect x="148" y="284.63" width="30" height="115.37" fill="#7652aa"/>
+<text x="163" y="275.63" text-anchor="middle" font-size="13">71</text>
+<rect x="184" y="291.84" width="30" height="108.16" fill="#017c61"/>
+<text x="199" y="282.84" text-anchor="middle" font-size="13">66</text>
+<text x="303" y="430" text-anchor="middle">384 jobs</text>
+<rect x="234" y="252.20" width="30" height="147.80" fill="#8594a6"/>
+<text x="249" y="243.20" text-anchor="middle" font-size="13">91</text>
+<rect x="270" y="239.53" width="30" height="160.47" fill="#267595"/>
+<text x="285" y="230.53" text-anchor="middle" font-size="13">99</text>
+<rect x="306" y="226.33" width="30" height="173.67" fill="#7652aa"/>
+<text x="321" y="217.33" text-anchor="middle" font-size="13">107</text>
+<rect x="342" y="219.34" width="30" height="180.66" fill="#017c61"/>
+<text x="357" y="210.34" text-anchor="middle" font-size="13">111</text>
+<text x="461" y="430" text-anchor="middle">1,536 jobs</text>
+<rect x="392" y="186.18" width="30" height="213.82" fill="#8594a6"/>
+<text x="407" y="177.18" text-anchor="middle" font-size="13">131</text>
+<rect x="428" y="174.74" width="30" height="225.26" fill="#267595"/>
+<text x="443" y="165.74" text-anchor="middle" font-size="13">138</text>
+<rect x="464" y="190.91" width="30" height="209.09" fill="#7652aa"/>
+<text x="479" y="181.91" text-anchor="middle" font-size="13">128</text>
+<rect x="500" y="182.09" width="30" height="217.91" fill="#017c61"/>
+<text x="515" y="173.09" text-anchor="middle" font-size="13">134</text>
+<text x="616" y="121" font-size="19" font-weight="700">32 workers</text>
+<path d="M616 400h474" stroke="#d7e0e9"/>
+<text x="604" y="405" text-anchor="end">0</text>
+<path d="M616 343h474" stroke="#d7e0e9"/>
+<text x="604" y="348" text-anchor="end">35</text>
+<path d="M616 286h474" stroke="#d7e0e9"/>
+<text x="604" y="291" text-anchor="end">70</text>
+<path d="M616 229h474" stroke="#d7e0e9"/>
+<text x="604" y="234" text-anchor="end">105</text>
+<path d="M616 172h474" stroke="#d7e0e9"/>
+<text x="604" y="177" text-anchor="end">140</text>
+<text x="695" y="430" text-anchor="middle">96 jobs</text>
+<rect x="626" y="295.62" width="30" height="104.38" fill="#8594a6"/>
+<text x="641" y="286.62" text-anchor="middle" font-size="13">64</text>
+<rect x="662" y="326.37" width="30" height="73.63" fill="#267595"/>
+<text x="677" y="317.37" text-anchor="middle" font-size="13">45</text>
+<rect x="698" y="324.24" width="30" height="75.76" fill="#7652aa"/>
+<text x="713" y="315.24" text-anchor="middle" font-size="13">47</text>
+<rect x="734" y="320.52" width="30" height="79.48" fill="#017c61"/>
+<text x="749" y="311.52" text-anchor="middle" font-size="13">49</text>
+<text x="853" y="430" text-anchor="middle">384 jobs</text>
+<rect x="784" y="265.76" width="30" height="134.24" fill="#8594a6"/>
+<text x="799" y="256.76" text-anchor="middle" font-size="13">82</text>
+<rect x="820" y="260.43" width="30" height="139.57" fill="#267595"/>
+<text x="835" y="251.43" text-anchor="middle" font-size="13">86</text>
+<rect x="856" y="246.83" width="30" height="153.17" fill="#7652aa"/>
+<text x="871" y="237.83" text-anchor="middle" font-size="13">94</text>
+<rect x="892" y="262.62" width="30" height="137.38" fill="#017c61"/>
+<text x="907" y="253.62" text-anchor="middle" font-size="13">84</text>
+<text x="1011" y="430" text-anchor="middle">1,536 jobs</text>
+<rect x="942" y="224.04" width="30" height="175.96" fill="#8594a6"/>
+<text x="957" y="215.04" text-anchor="middle" font-size="13">108</text>
+<rect x="978" y="196.94" width="30" height="203.06" fill="#267595"/>
+<text x="993" y="187.94" text-anchor="middle" font-size="13">125</text>
+<rect x="1014" y="212.73" width="30" height="187.27" fill="#7652aa"/>
+<text x="1029" y="203.73" text-anchor="middle" font-size="13">115</text>
+<rect x="1050" y="224.55" width="30" height="175.45" fill="#017c61"/>
+<text x="1065" y="215.55" text-anchor="middle" font-size="13">108</text>
+</g>
+</svg>
