@@ -31,3 +31,17 @@ test('both transports account for all four decoded objects per live job', () => 
     assert.equal(memory.cache.sealedBytes, mode === 'memfd' ? sealed : 0);
   }
 });
+
+test('each width sees all six control orders and both trace orders', () => {
+  const {widths, schedule} = require('./ipc.cjs');
+  const trials = [...schedule()];
+  assert.equal(trials.length, 50);
+  for (const width of widths) {
+    for (const [kind, n, size] of [['timed', 6, 3], ['profile', 2, 2], ['memory', 1, 3]]) {
+      const orders = Array.from({length: n}, (_, i) => trials
+        .filter(t => t.width === width && t.kind === kind && t.round === i).map(t => t.mode));
+      assert.ok(orders.every(order => order.length === size && new Set(order).size === size));
+      assert.equal(new Set(orders.map(order => order.join())).size, n);
+    }
+  }
+});
