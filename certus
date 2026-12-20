@@ -23,7 +23,7 @@ def main():
     batch = sub.add_parser("batch", help="run independent offline HTML jobs from JSON lines")
     batch.add_argument("--workers", type=int, default=4, help="parallel workers, 1 to 32 (default 4)")
     batch.add_argument("--js", action="store_true", help="enable offline QuickJS steps for trusted content")
-    batch.add_argument("--bytecode-cache", action="store_true",
+    batch.add_argument("--bytecode-cache", nargs="?", const="pipe", choices=["pipe", "memfd"],
                        help="experimental 12 MiB cache for trusted --js jobs with an origin")
     mcp = sub.add_parser("mcp", help="serve MCP over stdio")
     mcp.add_argument("--session", action="store_true", help="enable stateful certus_session")
@@ -44,7 +44,7 @@ def main():
             cache = None
             if args.bytecode_cache:
                 from transport.bytecode import Cache
-                cache = Cache()
+                cache = Cache(transport=args.bytecode_cache)
             return serve(sys.stdin.buffer, sys.stdout.buffer, args.workers, args.js, cache)
         except ValueError as error:
             parser.error(str(error))

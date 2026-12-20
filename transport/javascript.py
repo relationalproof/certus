@@ -309,14 +309,19 @@ class Context:
 
     def start(self):
         command = [ENGINE]
+        pass_fds = ()
         if self.batch_cache is not None:
             command = [ENGINE.with_name("certus_batch"), "--worker"]
+            fd = self.batch_cache.socket_fd
+            if fd is not None:
+                command.append(str(fd))
+                pass_fds = (fd,)
         if not command[0].is_file():
             raise client.CertusError("missing QuickJS worker, run ./build.sh --js first")
         sock, child = socket.socketpair()
         try:
             with child:
-                self.proc = subprocess.Popen(command, stdin=child, stdout=child,
+                self.proc = subprocess.Popen(command, stdin=child, stdout=child, pass_fds=pass_fds,
                                              stderr=subprocess.DEVNULL, env={}, cwd="/")
         except Exception:
             sock.close()
@@ -394,7 +399,10 @@ class Context:
             # Always enforce the original source budget before a cache lookup.
             if self.batch_cache is not None:
                 obj = self.batch_cache(action, payload)
-                if obj:
+                if isinstance(obj, int):
+                    # The dispatcher sent this object directly to QuickJS.
+                    action, payload = b"M", struct.pack("!cI", action.lower(), obj)
+                elif obj:
                     action, payload = action.lower(), obj
             send(action, payload)
             last = index == len(frames) - 1

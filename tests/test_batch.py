@@ -1,5 +1,6 @@
 """Exercise the offline batch protocol against real Certus processes."""
 import io
+import os
 import json
 import select
 import subprocess
@@ -165,3 +166,35 @@ class CachedBatch(unittest.TestCase):
         rows = cli((json.dumps(tagged).encode() + b"\n") * 2, "--js", "--bytecode-cache",
                    "--workers", "1", status=1)
         self.assertTrue(all("256 KiB" in r["error"] for r in rows))
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_memfd_equivalence_with_parallel_jobs_and_retirement(self):
+        source = "if ('seen' in globalThis) throw Error('leak');globalThis.seen=42;seen".ljust(3000)
+        lines = [self.tagged(source, f"https://{i % 2}.example") for i in range(12)]
+        lines.insert(4, self.tagged("throw Error('retire')".ljust(2048)))
+        lines.insert(6, job("opaque", evaluate("typeof seen")))
+        data = b"".join(lines)
+        args = ("--js", "--workers", "3", "--bytecode-cache")
+        expected = cli(data, *args, status=1)
+        self.assertEqual(cli(data, *args, "memfd", status=1), expected)
+        self.assertEqual(expected[6]["results"][0]["value"], "undefined")
+        self.assertEqual(expected[-1]["results"][0]["value"], 42)
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_memfd_cross_lane_hit_and_dead_worker_replacement(self):
+        from transport.bytecode import Cache
+        cache = Cache(transport="memfd")
+        a, b = batch.Worker(True, cache), batch.Worker(True, cache)
+        self.addCleanup(a.close)
+        self.addCleanup(b.close)
+        line = self.tagged("1".ljust(1024))
+        reply = a.request(line)
+        self.assertIn("results", reply)
+        self.assertEqual(reply, b.request(line))
+        old = b.sender
+        b.child.kill()
+        b.child.wait()
+        self.assertIn("error", b.request(line))
+        self.assertEqual(old.fileno(), -1)
+        self.assertEqual(b.request(line), reply)
+        self.assertEqual((cache.hits, cache.misses, cache.fallbacks), (4, 2, 0))

@@ -4,6 +4,7 @@ from concurrent.futures import Future
 import os
 from weakref import finalize
 import re
+import socket
 import struct
 import subprocess
 from threading import Lock
@@ -17,6 +18,7 @@ MIN_SOURCE = 1024
 REQUEST = b"\0"
 HEADER = struct.Struct("!HcI")
 SIZE = struct.Struct("!I")
+MAPPED = 1 << 31
 
 
 def origin_key(label):
@@ -74,7 +76,13 @@ class SharedObject:
 
 
 class Cache:
-    def __init__(self, capacity=CAPACITY):
+    def __init__(self, capacity=CAPACITY, transport="pipe"):
+        if transport not in ("pipe", "memfd"):
+            raise ValueError("unknown cache transport")
+        if transport == "memfd" and not hasattr(os, "memfd_create"):
+            raise ValueError("memfd transport requires Linux with memfd support")
+        self.transport = transport
+        self.fallbacks = 0
         self.capacity = capacity
         self.lock = Lock()
         self.entries = OrderedDict()
@@ -99,6 +107,13 @@ class Cache:
             return pending.result()
         try:
             blob = compile_source(source)
+            if blob and self.transport == "memfd":
+                try:
+                    blob = SharedObject(blob)
+                except OSError:
+                    # Descriptor or memory pressure must not discard valid code.
+                    with self.lock:
+                        self.fallbacks += 1
             with self.lock:
                 size = len(origin) + len(action) + len(source) + len(blob)
                 if not blob:
@@ -120,7 +135,7 @@ class Cache:
             with self.lock:
                 del self.pending[key]
 
-    def respond(self, reader, writer):
+    def respond(self, reader, writer, sender=None):
         # The dispatcher consumed the NUL prefix. Only source can be sent
         # upstream. The reverse direction carries compiler output or a miss.
         header = reader.read(HEADER.size)
@@ -133,12 +148,17 @@ class Cache:
         if len(origin) != length or len(source) != n:
             raise ValueError("incomplete cache source")
         blob = self.lookup(origin, action, source)
-        writer.write(SIZE.pack(len(blob)))
-        writer.write(blob)
+        if isinstance(blob, SharedObject):
+            if sender is None or socket.send_fds(sender, [b"J"], [blob.fd]) != 1:
+                raise OSError("failed to send cache descriptor")
+            writer.write(SIZE.pack(MAPPED | len(blob)))
+        else:
+            writer.write(SIZE.pack(len(blob)))
+            writer.write(blob)
         writer.flush()
 
 
-def channel(label, reader, writer):
+def channel(label, reader, writer, socket_fd=None):
     origin = origin_key(label)
 
     def lookup(action, source):
@@ -151,6 +171,11 @@ def channel(label, reader, writer):
         if len(header) != SIZE.size:
             raise ValueError("missing cache reply")
         size, = SIZE.unpack(header)
+        if size & MAPPED:
+            size &= ~MAPPED
+            if socket_fd is None or not 0 < size <= javascript.MAX_FRAME:
+                raise ValueError("unexpected mapped cache reply")
+            return size
         if size > javascript.MAX_FRAME:
             raise ValueError("invalid cache reply")
         blob = reader.read(size)
@@ -158,4 +183,5 @@ def channel(label, reader, writer):
             raise ValueError("incomplete cache reply")
         return blob
 
+    lookup.socket_fd = socket_fd
     return lookup

@@ -1,6 +1,7 @@
 """Cache accounting, isolation, and concurrency independent of timing."""
 from concurrent.futures import ThreadPoolExecutor
 import io
+import os
 from threading import Event
 import unittest
 from unittest.mock import patch
@@ -64,3 +65,35 @@ class CacheTests(unittest.TestCase):
             lookup = bc.channel("https://a.test", io.BytesIO(raw), io.BytesIO())
             with self.assertRaises(ValueError):
                 lookup(b"L", b"x" * 1024)
+
+
+@unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+class DescriptorLifetime(unittest.TestCase):
+    @patch.object(bc, "compile_source", return_value=b"data")
+    def test_eviction_keeps_inflight_sender_alive_only_until_release(self, compile_source):
+        cache = bc.Cache(capacity=7, transport="memfd")
+        first = cache.lookup(b"a", b"L", b"x")
+        fd = first.fd
+        self.assertIs(first, cache.lookup(b"a", b"L", b"x"))
+        cache.lookup(b"a", b"L", b"y")
+        self.assertEqual((cache.evictions, cache.used), (1, 7))
+        self.assertEqual(os.pread(fd, 4, 0), b"data")
+        del first
+        with self.assertRaises(OSError):
+            os.fstat(fd)
+
+    @patch.object(bc, "compile_source", return_value=b"data")
+    def test_sealing_failure_uses_pipe_and_closes_fd(self, compile_source):
+        with patch("fcntl.fcntl", side_effect=OSError("cannot seal")) as seal:
+            cache = bc.Cache(transport="memfd")
+            self.assertEqual(cache.lookup(b"a", b"L", b"x"), b"data")
+            self.assertEqual(cache.fallbacks, 1)
+            with self.assertRaises(OSError):
+                os.fstat(seal.call_args.args[0])
+
+    def test_unexpected_or_invalid_size_signals(self):
+        for fd, size in [(None, 10), (7, 0), (7, 2**27)]:
+            reader = io.BytesIO(bc.SIZE.pack(bc.MAPPED | size))
+            lookup = bc.channel("https://a.example", reader, io.BytesIO(), fd)
+            with self.assertRaises(ValueError):
+                lookup(b"L", bytes(1024))

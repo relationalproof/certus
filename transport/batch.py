@@ -3,6 +3,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import ExitStack
 import json
 from pathlib import Path
+import socket
 import subprocess
 import sys
 from threading import Lock
@@ -33,11 +34,29 @@ class Worker:
         self.start()
 
     def start(self):
-        self.child = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.sender = None
+        if self.cache is None or self.cache.transport == "pipe":
+            self.child = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            return
+        # One descriptor queue per sequential lane. A failed job retires
+        # both the process and the queue, including any unclaimed object.
+        sender, receiver = socket.socketpair(type=socket.SOCK_SEQPACKET)
+        try:
+            with receiver:
+                fd = receiver.fileno()
+                self.child = subprocess.Popen([*self.command, str(fd)], stdin=subprocess.PIPE,
+                                              stdout=subprocess.PIPE, pass_fds=(fd,))
+        except BaseException:
+            sender.close()
+            raise
+        self.sender = sender
 
     def close(self):
         if self.child is not None:
             child, self.child = self.child, None
+            if self.sender is not None:
+                self.sender.close()
+                self.sender = None
             try:
                 child.stdin.close()
             except BrokenPipeError:
@@ -57,7 +76,7 @@ class Worker:
                 from .bytecode import REQUEST
                 while self.child.stdout.peek(1)[:1] == REQUEST:
                     self.child.stdout.read(1)
-                    self.cache.respond(self.child.stdout, self.child.stdin)
+                    self.cache.respond(self.child.stdout, self.child.stdin, self.sender)
             raw = self.child.stdout.readline(LIMIT + 2)
             if not raw.endswith(b"\n"):
                 raise ValueError("incomplete reply")
