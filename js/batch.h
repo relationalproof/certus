@@ -1,5 +1,5 @@
 // The dispatcher runs the compiler on a miss. It never evaluates the source.
-// Only this same build's output travels back through private worker pipes.
+// Only this same build's output travels back through private worker channels.
 static int compile_batch_source(JSContext *ctx) {
     static char source[256 * 1024 + 1];
     size_t n = fread(source, 1, sizeof(source), stdin);
@@ -20,9 +20,20 @@ static int compile_batch_source(JSContext *ctx) {
 #include "batch_fd.h"
 #endif
 
+#ifdef CERTUS_BATCH_TRACE
+static long long batch_ns(clockid_t clock) {
+    struct timespec t;
+    if (clock_gettime(clock, &t)) exit(2);
+    return t.tv_sec * 1000000000LL + t.tv_nsec;
+}
+#endif
+
 static JSValue batch_eval(JSContext *ctx, int *kind, const char *code, size_t n) {
     if (*kind == 'B' || *kind == 'S' || *kind == 'L')
         return JS_Eval(ctx, code, n, "certus.js", JS_EVAL_TYPE_GLOBAL);
+#ifdef CERTUS_BATCH_TRACE
+    long long received = batch_ns(CLOCK_MONOTONIC);
+#endif
     const uint8_t *bytes = (const uint8_t *)code;
 #ifdef __linux__
     if (*kind == 'M') {
@@ -37,9 +48,22 @@ static JSValue batch_eval(JSContext *ctx, int *kind, const char *code, size_t n)
     if (*kind != 'b' && *kind != 's' && *kind != 'l') exit(2);
     *kind = *kind == 'b' ? 'B' : *kind == 's' ? 'S' : 'L';
     // Do not enable JS_READ_OBJ_ROM_DATA. QuickJS must own the decoded code.
+#ifdef CERTUS_BATCH_TRACE
+    long long ready = bytes == (const uint8_t *)code ? received : batch_ns(CLOCK_MONOTONIC);
+    long long cpu = batch_ns(CLOCK_THREAD_CPUTIME_ID);
+#endif
     JSValue fn = JS_ReadObject(ctx, bytes, n, JS_READ_OBJ_BYTECODE);
+#ifdef CERTUS_BATCH_TRACE
+    cpu = batch_ns(CLOCK_THREAD_CPUTIME_ID) - cpu;
+    long long decoded = batch_ns(CLOCK_MONOTONIC);
+#endif
 #ifdef __linux__
     if (bytes != (const uint8_t *)code && munmap((void *)bytes, n)) exit(2);
+#endif
+#ifdef CERTUS_BATCH_TRACE
+    long long released = bytes == (const uint8_t *)code ? decoded : batch_ns(CLOCK_MONOTONIC);
+    fprintf(stderr, "%zu %lld %lld %lld %lld %lld\n", n, received, ready - received,
+            decoded - ready, cpu, released - decoded);
 #endif
     if (JS_IsException(fn)) return fn;
     return JS_EvalFunction(ctx, fn);

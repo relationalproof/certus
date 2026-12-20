@@ -57,7 +57,7 @@ node bench/frameworks/scale.cjs --replay --smoke
 node bench/frameworks/scale.cjs --replay
 node bench/frameworks/scale-calls.cjs --edits > .work/scale-replay-calls.json
 node bench/frameworks/mutation-report.cjs .work/scale-replay.json .work/scale-replay-calls.json > .work/mutation-results.md
-./bazelw build //js:certus_profile //js:certus_startup
+./bazelw build //js:certus_profile //js:certus_startup //js:certus_batch_trace
 node --test bench/frameworks/*.test.cjs
 ```
 

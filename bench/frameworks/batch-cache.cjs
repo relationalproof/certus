@@ -29,7 +29,8 @@ function run(input, mode, width, kind, count) {
   const end = raw.trimEnd().lastIndexOf('\n');
   verify(input, count, raw.slice(0, end));
   const row = JSON.parse(raw.slice(end + 1));
-  if (mode === 'cached') {
+  if (mode !== 'source') {
+    assert.equal(row.cache.fallbacks, 0);
     assert.equal(row.cache.failures, 0);
     assert.equal(row.cache.evictions, 0);
     assert.equal(row.cache.misses, 4);

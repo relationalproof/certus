@@ -58,3 +58,12 @@ cc_binary(
     copts = ["-O2", "-Wall", "-DCERTUS_BATCH_CACHE"],
     deps = ["@quickjs//:engine"],
 )
+
+# Separate instrumentation for the offline IPC benchmark.
+cc_binary(
+    name = "certus_batch_trace",
+    srcs = ["worker.c", "batch.h", "batch_fd.h"],
+    copts = ["-O2", "-Wall", "-DCERTUS_BATCH_CACHE", "-DCERTUS_BATCH_TRACE"],
+    deps = ["@quickjs//:engine"],
+    tags = ["manual"],
+)

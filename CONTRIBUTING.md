@@ -39,7 +39,7 @@ Install the pinned bundles before building the startup benchmark worker. For the
 ```sh
 ./build.sh --js
 npm ci --prefix bench/frameworks --ignore-scripts --no-audit --no-fund
-./bazelw build //js:certus_profile //js:certus_startup //js:script_cost
+./bazelw build //js:certus_profile //js:certus_startup //js:script_cost //js:certus_batch_trace
 node --test bench/frameworks/*.test.cjs
 ```
 

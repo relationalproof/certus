@@ -91,7 +91,7 @@ These counts suggest testing fewer parent, child, and tag lookups across the bri
 Follow the [framework setup](FRAMEWORKS.md#reproduce-the-comparison) first. Run on Linux with permission to read the task and memory accounting files of the engine processes. The timing driver expects to be the sole parent of one engine at a time. Run these commands from the repository root.
 
 ```sh
-./bazelw build //js:certus_profile //js:certus_startup
+./bazelw build //js:certus_profile //js:certus_startup //js:certus_batch_trace
 node --test bench/frameworks/*.test.cjs
 node bench/frameworks/perf.cjs --smoke
 node bench/frameworks/perf.cjs

@@ -25,7 +25,8 @@ def hold():
         raise SystemExit(0)
 
     with patch.object(batch_worker, "execute", paused):
-        batch_worker.serve(sys.stdin.buffer, sys.stdout.buffer, True, "--bytecode-cache" in sys.argv)
+        fd = int(sys.argv[3]) if len(sys.argv) == 4 else None
+        batch_worker.serve(sys.stdin.buffer, sys.stdout.buffer, True, "--bytecode-cache" in sys.argv, fd)
 
 
 class HeldWorker(batch.Worker):
@@ -74,7 +75,11 @@ def timed(width, cache, stream):
             durations.append(perf_counter_ns() - start)
             return reply
 
-    with patch.object(batch, "Worker", TimedWorker):
+    return dict(run_batch(width, cache, stream, TimedWorker), durations=durations)
+
+
+def run_batch(width, cache, stream, worker):
+    with patch.object(batch, "Worker", worker):
         cpu = process_time_ns()
         start = perf_counter_ns()
         status = batch.serve(stream, sys.stdout.buffer, width, True, cache)
@@ -83,13 +88,18 @@ def timed(width, cache, stream):
     if status:
         raise ValueError("one or more batch jobs failed")
     usage = getrusage(RUSAGE_CHILDREN)
-    return dict(elapsed=elapsed, durations=durations, dispatcherCpu=cpu,
+    return dict(elapsed=elapsed, dispatcherCpu=cpu,
                 childrenCpu=round(1e9 * (usage.ru_utime + usage.ru_stime)))
 
 
 def main():
     mode, kind, count, width = sys.argv[1:]
-    cache = bytecode.Cache() if mode == "cached" else None
+    transport = {"source": None, "cached": "pipe", "memfd": "memfd"}[mode]
+    if kind == "profile":
+        import ipc_probe
+        cache = ipc_probe.Cache(transport=transport)
+    else:
+        cache = bytecode.Cache(transport=transport) if transport else None
     # Expand a fixed template lazily. Do not preload 96 copies into the
     # dispatcher for the memory checkpoint.
     line = sys.stdin.buffer.readline()
@@ -108,10 +118,18 @@ def main():
                 return b""
             return line.replace(marker, b"globalThis.jobNumber = %d)" % self.next_job)
 
-    run = timed if kind == "timed" else memory
-    row = run(int(width), cache, Stream())
+    if kind == "profile":
+        row = ipc_probe.profile(run_batch, int(width), cache, Stream())
+    else:
+        row = {"timed": timed, "memory": memory}[kind](int(width), cache, Stream())
     if cache:
-        row["cache"] = {k: getattr(cache, k) for k in ("hits", "waits", "misses", "failures", "evictions", "peak")}
+        row["cache"] = {k: getattr(cache, k) for k in (
+            "hits", "waits", "misses", "failures", "evictions", "peak", "fallbacks")}
+        page = os.sysconf("SC_PAGE_SIZE")
+        row["cache"]["sealedBytes"] = sum(
+            ((len(obj) + page - 1) // page) * page for obj in cache.entries.values()
+            if isinstance(obj, bytecode.SharedObject))
+        row["cache"]["pageSize"] = page
     print(json.dumps(row))
 
 

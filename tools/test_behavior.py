@@ -93,6 +93,7 @@ def build_quickjs(work, frameworks=False):
     link(target.with_name("script_cost"), "script_cost.c")
     link(target.with_name("certus_profile"), "worker.c", "-DCERTUS_PROFILE")
     if frameworks:
+        link(target.with_name("certus_batch_trace"), "worker.c", "-DCERTUS_BATCH_CACHE", "-DCERTUS_BATCH_TRACE")
         precompile = work / "precompile"
         link(precompile, "precompile.c")
         (folder / "js").mkdir()

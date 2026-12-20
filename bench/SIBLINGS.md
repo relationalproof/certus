@@ -90,7 +90,7 @@ taskset -c 14 node bench/frameworks/placement.cjs
 taskset -c 14 node bench/frameworks/cache-cpu.cjs .work/sibling-before.js
 cp .work/cache-cpu.json .work/sibling-repeat.json
 node bench/frameworks/sibling-report.cjs .work/siblings.json .work/sibling-first-cpu.json .work/sibling-cpu.json .work/sibling-trace.json .work/placement.json .work/sibling-repeat.json > .work/sibling-results.md
-./bazelw build //js:certus_startup
+./bazelw build //js:certus_startup //js:certus_batch_trace
 node --test bench/frameworks/*.test.cjs
 ```
 

@@ -88,7 +88,7 @@ taskset -c 14 node bench/frameworks/execution.cjs
 taskset -c 14 node bench/frameworks/pure.cjs
 taskset -c 14 node bench/frameworks/rotation.cjs
 node bench/frameworks/execution-report.cjs .work/execution.json .work/pure.json .work/rotation.json > .work/execution-results.md
-./bazelw build //js:certus_startup
+./bazelw build //js:certus_startup //js:certus_batch_trace
 node --test bench/frameworks/*.test.cjs
 ```
 
