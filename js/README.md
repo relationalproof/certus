@@ -85,6 +85,8 @@ Set `args` in the [MCP configuration](../transport/README.md#mcp) to `["mcp", "-
 
 The QuickJS worker keeps page-local caches for tag names, attributes, child lists, parents, and connectivity. A node can cache missing attributes and short values up to 1,024 UTF-16 code units. The worker stops adding attribute entries once the node's property map reaches 16 entries. Writes invalidate the affected attribute. Returning a copy of each child list keeps caller edits to the array private.
 
+The first uncached child-list read can fetch a complete subtree with up to 64 descendants, including text nodes. The `child-tree` reply carries stable handles, parent positions, and ASCII element names up to 128 bytes. The worker uses the existing node wrappers and caches empty lists for leaves. If the subtree or any name exceeds those bounds, the same request returns only the direct children. The 1,024-child limit still applies. The [snapshot tests](../tests/test_child_tree.py) check both formats, moved handles, and malformed replies.
+
 Document queries cache up to 32 selectors, including misses. Each cached selector has at most 256 UTF-16 code units and 32 matches. Results store stable handles. Each `querySelectorAll` call returns a separate array. Attribute changes clear selector entries. Structural edits clear both the selector and text caches, including when a move has only been queued. A write known to affect only text can keep the selector entries because the supported selectors depend on elements and attributes.
 
 The worker caches up to 64 `textContent` values of at most 1,024 UTF-16 code units. Text edits clear the entire text cache so ancestor reads stay current. For a new `querySelectorAll` lookup with 2–16 matches, Rattle can return short text values in the same reply as the handles. The group must fit within 128 descendant visits and 4,096 bytes of source text, with at most 1,024 decoded UTF-8 bytes per value. If any limit is exceeded, the host returns the handles alone. A group that previously supplied text can refresh it after an edit. All text comes from the same native reader used for individual requests.
@@ -114,7 +116,7 @@ The [QuickJS worker](worker.c) links only the engine. It omits quickjs-libc, mod
 | QuickJS memory and stack | 16 MiB of memory and a 512 KiB stack |
 | Execution | CPU interrupt checks at about 250 ms per turn and a 2-second worker communication deadline. The soft CPU limit adjusts for cumulative process time. Rattle commands have independent timeouts. |
 | Event work | 1,024 microtasks per turn, 128 timer callbacks per tick, and 256 concurrent timers |
-| Script batch | 256 KiB of source and 128 bridge requests, including inline script collection. Each `build`, `append-many`, `edit-many`, or `lookup-text` batch counts as one request. Local cache hits require no request. |
+| Script batch | 256 KiB of source and 128 bridge requests, including inline script collection. Each `build`, `append-many`, `edit-many`, `child-tree`, or `lookup-text` batch counts as one request. Local cache hits require no request. |
 | Selector | 1,024 matching elements per call |
 | Communication | 64 KiB per CLI or MCP line, 1 MiB per worker message, and 64 KiB each for a single write value and JSON result |
 

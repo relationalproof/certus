@@ -38,6 +38,17 @@ class ChildTree(unittest.TestCase):
                 self.assertEqual(len(rows), count)
                 self.assertEqual([r[:2] for r in rows], call(["children", 1]))
 
+    def test_tag_boundary_falls_back_for_the_whole_subtree(self):
+        for length in (128, 129):
+            with self.subTest(length=length), Session() as session:
+                tag = b"x" * length
+                session.load("about:blank", b"<main><b><" + tag + b"></" + tag + b"></b></main>")
+                session.page.command("begin")
+                call = javascript.Bridge(session.page).call
+                self.assertEqual(call(["tag", 3]), tag.decode())
+                expected = [True, [(2, 0, "b"), (3, 1, tag.decode())]] if length == 128 else [False, [(2, 0)]]
+                self.assertEqual(call(["child-tree", 1]), expected)
+
     def test_stable_handles_on_detached_reordered_tree(self):
         with Session() as session:
             session.load("about:blank", b"<main><div>A<B>c</B><i></i></div></main>")
