@@ -2,6 +2,7 @@
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -28,8 +29,11 @@ class Worker:
         self.command = [sys.executable, "-I", Path(__file__).with_name("batch_worker.py")]
         if js:
             self.command.append("--js")
-        self.cache = cache
-        if cache is not None:
+        # Only shared modes speak the dispatcher's cache protocol.
+        self.cache = None if cache == "local" else cache
+        if cache == "local":
+            self.command.append("--local-cache")
+        elif cache is not None:
             self.command.append("--bytecode-cache")
         self.start()
 
@@ -94,6 +98,8 @@ class Worker:
 def serve(stdin, stdout, workers, js, cache=None):
     if cache is not None and not js:
         raise ValueError("--bytecode-cache requires --js")
+    if cache == "local" and not hasattr(os, "memfd_create"):
+        raise ValueError("local cache requires Linux with memfd support")
     if not 1 <= workers <= 32:
         raise ValueError("workers must be between 1 and 32")
     writing = Lock()

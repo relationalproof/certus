@@ -1,4 +1,5 @@
 """Single-threaded offline batch worker. Each input owns one fresh Session."""
+from contextlib import ExitStack
 import json
 from pathlib import Path
 import sys
@@ -37,19 +38,22 @@ def execute(session, job):
     return b"[" + b",".join(results) + b"]"
 
 
-def serve(stdin, stdout, js, cache=False, socket_fd=None):
+def serve(stdin, stdout, js, cache=False, socket_fd=None, local=None):
     while True:
         try:
-            with Session(budget=0, js=js) as session:
+            with ExitStack() as stack, Session(budget=0, js=js) as session:
                 line = stdin.readline(LIMIT + 1)
                 if not line:
                     return
                 if len(line) > LIMIT:
                     raise ValueError("job exceeds 1 MiB")
                 job = json.loads(line.decode("utf-8"))
-                if cache and isinstance(job, dict) and "origin" in job:
-                    from transport.bytecode import channel
-                    session.runtime.batch_cache = channel(job.pop("origin"), stdin, stdout, socket_fd)
+                if isinstance(job, dict) and "origin" in job:
+                    if local is not None:
+                        session.runtime.batch_cache = stack.enter_context(local.channel(job.pop("origin")))
+                    elif cache:
+                        from transport.bytecode import channel
+                        session.runtime.batch_cache = channel(job.pop("origin"), stdin, stdout, socket_fd)
                 reply = execute(session, job)
         except (ValueError, RecursionError, CertusError, OSError) as error:
             # A failed worker never accepts another job. Return no partial results.
@@ -60,7 +64,15 @@ def serve(stdin, stdout, js, cache=False, socket_fd=None):
         stdout.flush()
 
 
+def main(args):
+    if args == ["--js", "--local-cache"]:
+        from transport.bytecode import LocalCache
+        serve(sys.stdin.buffer, sys.stdout.buffer, True, local=LocalCache())
+        return
+    cached = args[:2] == ["--js", "--bytecode-cache"]
+    fd = int(args[2]) if cached and len(args) == 3 else None
+    serve(sys.stdin.buffer, sys.stdout.buffer, cached or args == ["--js"], cached, fd)
+
+
 if __name__ == "__main__":
-    cached = sys.argv[1:3] == ["--js", "--bytecode-cache"]
-    fd = int(sys.argv[3]) if cached and len(sys.argv) == 4 else None
-    serve(sys.stdin.buffer, sys.stdout.buffer, cached or sys.argv[1:] == ["--js"], cached, fd)
+    main(sys.argv[1:])

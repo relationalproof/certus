@@ -227,3 +227,47 @@ class CachedBatch(unittest.TestCase):
         self.assertEqual([r["value"] for r in first["results"]], [20, 42])
         self.assertEqual(worker.request(line), first)
         self.assertEqual((cache.misses, cache.hits, cache.fallbacks), (3, 3, 1))
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_local_worker_reuses_code_without_dispatcher_or_page_state(self):
+        from transport import batch_worker
+        from transport.bytecode import LocalCache
+
+        source = "if ('seen' in globalThis) throw Error('leak');globalThis.seen=42;seen".ljust(2000)
+        line = self.tagged(source)
+        data = line + job("opaque", evaluate("typeof seen")) + line
+        cache = LocalCache()
+        output = io.BytesIO()
+        batch_worker.serve(io.BytesIO(data), output, True, local=cache)
+        values = [json.loads(row)[0]["value"] for row in output.getvalue().splitlines()]
+        self.assertEqual(values, [42, "undefined", 42])
+        self.assertEqual((cache.hits, cache.misses, cache.fallbacks), (2, 2, 0))
+        worker = batch.Worker(True, "local")
+        self.addCleanup(worker.close)
+        self.assertIsNone(worker.sender)
+        self.assertIsNone(worker.cache)
+        first = worker.request(line)
+        self.assertEqual(first["results"][0]["value"], 42)
+        self.assertEqual(first, worker.request(line))
+        self.assertIn("error", worker.request(self.tagged("throw Error('retire')".ljust(2048))))
+        self.assertIsNone(worker.child)
+        self.assertEqual(first, worker.request(line))
+
+    @unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+    def test_local_cli_matches_shared_cache_on_scripts_and_failures(self):
+        script = "globalThis.n=1;setTimeout(()=>n++,1)".ljust(1024)
+        tagged = json.loads(job("<script>" + script + "</script>", {"action": "runScripts"},
+                                {"action": "tick", "ms": 1}, evaluate("n")))
+        tagged["origin"] = "https://app.test"
+        line = json.dumps(tagged).encode() + b"\n"
+        data = (line * 5 + self.tagged("function (".ljust(2048)) + self.tagged("1", "opaque")
+                + self.tagged("1".ljust(javascript.MAX_SOURCE + 1)) + line * 4)
+        args = ("--js", "--workers", "2", "--bytecode-cache")
+        expected = cli(data, *args, "memfd", status=1)
+        self.assertEqual(cli(data, *args, "local", status=1), expected)
+        self.assertEqual(expected[-1]["results"][-1]["value"], 2)
+        self.assertIn("256 KiB", expected[7]["error"])
+
+    def test_local_requires_js(self):
+        with self.assertRaisesRegex(ValueError, "requires --js"):
+            batch.serve(io.BytesIO(), io.BytesIO(), 1, False, "local")
