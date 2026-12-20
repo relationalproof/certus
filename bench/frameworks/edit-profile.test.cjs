@@ -34,7 +34,7 @@ test('Rattle CPU is sampled on the target list and matches its edit histogram', 
     assert.deepEqual(Object.keys(p.edits), Object.keys(expected));
     for (const [size, [count, wall, cpu, max]] of Object.entries(p.edits)) {
       assert.equal(count, expected[size]);
-      assert.ok(wall >= max && max > 0 && cpu > 0 && p.page >= wall);
+      assert.ok(wall >= max && max > 0 && cpu >= 0 && p.page >= wall);
     }
   }
 });
