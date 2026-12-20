@@ -29,16 +29,17 @@ function validateTrial(t) {
     assert.deepEqual(Object.keys(t.pssKiB).sort(), ['children', 'dispatcher', 'python']);
     Object.values(t.pssKiB).forEach(positive);
   }
-  if (mode === 'source') assert.equal(t.cache, undefined);
-  else {
-    const c = t.cache;
-    assert.deepEqual([c.failures, c.evictions, c.misses], [0, 0, 4]);
-    for (const n of [c.hits, c.waits]) assert.ok(Number.isSafeInteger(n) && n >= 0);
-    assert.equal(c.hits + c.waits, 4 * (t.count - 1));
-    if (width === 1) assert.equal(c.waits, 0);
-    positive(c.peak);
-    assert.ok(c.peak <= capacity);
-  }
+  if (mode === 'source' || mode === 'local') assert.equal(t.cache, undefined);
+  else validateCache(t.cache, t.count, width, capacity);
+}
+
+function validateCache(c, count, width, limit) {
+  assert.deepEqual([c.failures, c.evictions, c.misses], [0, 0, 4]);
+  for (const n of [c.hits, c.waits]) assert.ok(Number.isSafeInteger(n) && n >= 0);
+  assert.equal(c.hits + c.waits, 4 * (count - 1));
+  if (width === 1) assert.equal(c.waits, 0);
+  positive(c.peak);
+  assert.ok(c.peak <= limit);
 }
 
 function validate(data) {
@@ -126,5 +127,5 @@ function report(data, repeat) {
     tables(data, 'Initial run'), tables(repeat, 'Repeat')].join('\n');
 }
 
-module.exports = {report, summarize, validate, validateTrial};
+module.exports = {report, summarize, validate, validateTrial, validateCache};
 if (require.main === module) process.stdout.write(report(...process.argv.slice(2).map(f => JSON.parse(fs.readFileSync(f)))));
