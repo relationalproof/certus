@@ -38,3 +38,12 @@ test('Rattle CPU is sampled on the target list and matches its edit histogram', 
     }
   }
 });
+
+test('each mixed lane runs each cap once and every window includes four lanes per cap', () => {
+  const {assignments, width} = require('./edit-profile.cjs');
+  const runs = Array.from({length: rounds}, (_, r) => assignments(r, width));
+  for (const run of runs) {
+    for (const v of variants) assert.equal(run.filter(x => x === v).length, 4);
+  }
+  for (const i of runs[0].keys()) assert.deepEqual(new Set(runs.map(run => run[i])), new Set(variants));
+});

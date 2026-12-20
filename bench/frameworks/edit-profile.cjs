@@ -42,14 +42,21 @@ function editSizes(turns, parent) {
   return sizes;
 }
 
+function assignments(round, lanes) {
+  return Array.from({length: lanes}, (_, i) => variants[(i + round) % variants.length]);
+}
+
 async function measure(input, file, parent, mode, lanes, ns, count) {
+  let next = 0;
+  const boot = () => Array.isArray(file) ? file[next++] : file;
   return trial(input, {width: lanes, mode}, ns, count, () =>
-    mode === 'control' ? pythonClient('bridge_worker.py', [file]) :
-      pythonClient('edit_profile.py', [file, String(parent)]));
+    mode === 'control' ? pythonClient('bridge_worker.py', [boot()]) :
+      pythonClient('edit_profile.py', [boot(), String(parent)]));
 }
 
 async function main() {
   const smoke = process.argv.includes('--smoke');
+  const mixed = process.argv.includes('--mixed');
   const input = plan(tickets);
   const sources = {prior: fs.readFileSync(process.argv[2], 'utf8')};
   const grouped = fs.readFileSync(process.argv[3], 'utf8');
@@ -60,10 +67,10 @@ async function main() {
   delete data.iterations;
   delete data.sizes;
   for (const file of files) data.runtime[file] = hash(fs.readFileSync(path.join(root, file)));
-  Object.assign(data, {tickets, fixture: digest(input), width: smoke ? 2 : width,
+  Object.assign(data, {tickets, fixture: digest(input), width: smoke ? (mixed ? 4 : 2) : width,
     minimum: smoke ? 3 : minimum, targetNs: smoke ? 1 : targetNs, keys, versionsDOM: {}});
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'certus-edits-'));
-  const out = path.join(root, '.work', smoke ? 'edit-profile-smoke.json' : 'edit-profile.json');
+  const out = path.join(root, '.work', 'edit-' + (mixed ? 'mixed' : 'profile') + (smoke ? '-smoke' : '') + '.json');
   fs.mkdirSync(path.dirname(out), {recursive: true});
   try {
     const boots = {};
@@ -84,13 +91,16 @@ async function main() {
         calls: turns.flatMap(t => t.requests).length, effects: digest(expected)};
     }
     for (let round = 0; round < data.rounds; round++) for (const {mode, variant} of schedule(round)) {
-      const run = await measure(input, boots[variant], data.parent, mode, data.width, data.targetNs, data.minimum);
+      if (mixed && variant !== 'prior') continue;
+      const group = mixed ? {variants: assignments(round, data.width)} : {variant};
+      const files = mixed ? group.variants.map(v => boots[v]) : boots[variant];
+      const run = await measure(input, files, data.parent, mode, data.width, data.targetNs, data.minimum);
       for (const lane of run.samples) if (lane.profiles) {
         lane.profiles = lane.profiles.map(p => keys.map(k => p[k]));
       }
       const jobs = run.samples.flatMap(s => s.durations).length;
-      console.log(round, mode, variant, jobs, (jobs * 1e9 / run.elapsed).toFixed(2));
-      data.trials.push({round, mode, variant, ...run});
+      console.log(round, mode, mixed ? 'mixed' : variant, jobs, (jobs * 1e9 / run.elapsed).toFixed(2));
+      data.trials.push({round, mode, ...group, ...run});
       fs.writeFileSync(out, JSON.stringify(data) + '\n');
     }
   } finally {
@@ -98,5 +108,5 @@ async function main() {
   }
 }
 
-module.exports = {variants, keys, rounds, width, minimum, targetNs, measure, editSizes, cap, schedule};
+module.exports = {assignments, variants, keys, rounds, width, minimum, targetNs, measure, editSizes, cap, schedule};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
