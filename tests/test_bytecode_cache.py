@@ -155,3 +155,67 @@ class LocalCacheTests(unittest.TestCase):
             for _ in range(2):
                 self.assertEqual(lookup(b"B", b"a" * 1024), b"serialized")
         self.assertEqual((cache.hits, cache.fallbacks, compile_source.call_count), (1, 1, 1))
+
+
+@unittest.skipUnless(hasattr(os, "memfd_create"), "requires Linux memfd")
+class HybridCacheTests(unittest.TestCase):
+    def setUp(self):
+        import socket
+        self.sender, self.receiver = socket.socketpair(type=socket.SOCK_SEQPACKET)
+        self.addCleanup(self.sender.close)
+        self.addCleanup(self.receiver.close)
+
+    def test_descriptor_survives_dispatcher_eviction_and_worker_hits_skip_ipc(self):
+        obj = bc.SharedObject(b"compiled")
+        identity = os.fstat(obj.fd).st_ino
+        bc.send_object(self.sender, obj)
+        reader = io.BytesIO(bc.SIZE.pack(bc.MAPPED | len(obj)))
+        del obj
+        writer = io.BytesIO()
+        cache = bc.HybridCache(reader, writer, self.receiver)
+        key = (b"https://app.test:443", b"S", b"x" * 1024)
+        with patch.object(bc, "compile_source", side_effect=AssertionError("local compile")):
+            blob = cache.lookup(*key)
+            first = writer.tell()
+            self.assertGreater(first, 0)
+            self.assertIs(blob, cache.lookup(*key))
+            self.assertEqual(writer.tell(), first)
+        self.assertEqual(os.fstat(blob.fd).st_ino, identity)
+        self.assertFalse(os.get_inheritable(blob.fd))
+        self.assertEqual(os.pread(blob.fd, len(blob), 0), b"compiled")
+        fd = blob.fd
+        del blob
+        cache.capacity = cache.used
+        reader.write(bc.SIZE.pack(8) + b"fallback")
+        reader.seek(bc.SIZE.size)
+        self.assertEqual(cache.lookup(key[0], b"L", key[2]), b"fallback")
+        self.assertEqual((cache.hits, cache.misses, cache.evictions, cache.fallbacks), (1, 2, 1, 1))
+        with self.assertRaises(OSError):
+            os.fstat(fd)
+
+    def test_reject_bad_ancillary_messages_and_close_all_received_descriptors(self):
+        import socket
+        blob = bc.SharedObject(b"test")
+        raw = os.memfd_create("unsealed")
+        self.addCleanup(os.close, raw)
+        os.write(raw, b"test")
+        for marker, fds, size in [(b"J", [raw], 4), (b"J", [blob.fd], 3),
+                                  (b"K", [blob.fd], 4), (b"JJ", [blob.fd], 4),
+                                  (b"J", [], 4), (b"J", [blob.fd] * 2, 4), (b"J", [blob.fd] * 4, 4)]:
+            with self.subTest(marker=marker, count=len(fds), size=size):
+                before = set(os.listdir("/proc/self/fd"))
+                socket.send_fds(self.sender, [marker], fds)
+                with self.assertRaises(ValueError):
+                    bc.SharedObject.receive(self.receiver, size)
+                self.assertEqual(set(os.listdir("/proc/self/fd")), before)
+        with self.assertRaises(BlockingIOError):
+            bc.SharedObject.receive(self.receiver, 4)
+
+    def test_compile_failure_is_not_cached_and_byte_fallback_is_reused(self):
+        raw = bc.SIZE.pack(0) + bc.SIZE.pack(4) + b"data"
+        cache = bc.HybridCache(io.BytesIO(raw), io.BytesIO(), self.receiver)
+        key = (b"https://app.test:443", b"B", bytes(1024))
+        self.assertEqual(cache.lookup(*key), b"")
+        for _ in range(2):
+            self.assertEqual(cache.lookup(*key), b"data")
+        self.assertEqual((cache.failures, cache.fallbacks, cache.hits), (1, 1, 1))

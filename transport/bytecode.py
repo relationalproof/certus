@@ -2,10 +2,12 @@
 from collections import OrderedDict
 from concurrent.futures import Future
 from contextlib import contextmanager
+import array
 import os
 from weakref import finalize
 import re
 import socket
+import stat
 import struct
 import subprocess
 from threading import Lock
@@ -52,6 +54,11 @@ def compile_source(source):
     return proc.stdout
 
 
+def required_seals():
+    import fcntl
+    return fcntl.F_SEAL_SEAL | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_WRITE
+
+
 class SharedObject:
     """Keep the fd alive through eviction until the last sender releases it."""
     def __init__(self, data):
@@ -64,13 +71,45 @@ class SharedObject:
                 if not n:
                     raise OSError("short memfd write")
                 remaining = remaining[n:]
-            seals = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_WRITE
-            fcntl.fcntl(fd, fcntl.F_ADD_SEALS, seals)
+            fcntl.fcntl(fd, fcntl.F_ADD_SEALS, required_seals())
         except BaseException:
             os.close(fd)
             raise
+        self._own(fd, len(data))
+
+    @classmethod
+    def receive(cls, receiver, size):
+        """Adopt exactly one sealed object from the dispatcher's private queue."""
+        import fcntl
+        fds = array.array("i")
+        marker, ancillary, flags, _ = receiver.recvmsg(
+            1, socket.CMSG_SPACE(fds.itemsize), socket.MSG_DONTWAIT | socket.MSG_CMSG_CLOEXEC)
+        try:
+            for level, kind, data in ancillary:
+                if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+                    fds.frombytes(data)
+            if (marker != b"J" or flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC)
+                    or len(ancillary) != 1 or len(fds) != 1):
+                raise ValueError("invalid cache descriptor message")
+            fd = fds[0]
+            seals = required_seals()
+            if fcntl.fcntl(fd, fcntl.F_GET_SEALS) & seals != seals:
+                raise ValueError("unsealed cache descriptor")
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_size != size
+                    or not 0 < size <= javascript.MAX_FRAME):
+                raise ValueError("invalid cache descriptor size")
+            blob = cls.__new__(cls)
+            blob._own(fd, size)
+            fds.pop()
+            return blob
+        finally:
+            for fd in fds:
+                os.close(fd)
+
+    def _own(self, fd, size):
         self.fd = fd
-        self.size = len(data)
+        self.size = size
         finalize(self, os.close, fd)
 
     def __len__(self):
@@ -89,9 +128,9 @@ def send_object(sender, blob):
 
 class Cache:
     def __init__(self, capacity=CAPACITY, transport="pipe"):
-        if transport not in ("pipe", "memfd"):
+        if transport not in ("pipe", "memfd", "hybrid"):
             raise ValueError("unknown cache transport")
-        if transport == "memfd" and not hasattr(os, "memfd_create"):
+        if transport != "pipe" and not hasattr(os, "memfd_create"):
             raise ValueError("memfd transport requires Linux with memfd support")
         self.transport = transport
         self.fallbacks = 0
@@ -101,6 +140,17 @@ class Cache:
         self.pending = {}
         self.used = self.peak = 0
         self.hits = self.misses = self.waits = self.evictions = self.failures = 0
+
+    def _load(self, origin, action, source):
+        blob = compile_source(source)
+        if blob and self.transport != "pipe":
+            try:
+                return SharedObject(blob)
+            except OSError:
+                # Descriptor or memory pressure must not discard valid code.
+                with self.lock:
+                    self.fallbacks += 1
+        return blob
 
     def lookup(self, origin, action, source):
         key = origin, action, source
@@ -118,14 +168,7 @@ class Cache:
         if pending is not None:
             return pending.result()
         try:
-            blob = compile_source(source)
-            if blob and self.transport == "memfd":
-                try:
-                    blob = SharedObject(blob)
-                except OSError:
-                    # Descriptor or memory pressure must not discard valid code.
-                    with self.lock:
-                        self.fallbacks += 1
+            blob = self._load(origin, action, source)
             with self.lock:
                 size = len(origin) + len(action) + len(source) + len(blob)
                 if not blob:
@@ -168,29 +211,36 @@ class Cache:
         writer.flush()
 
 
+def request_object(reader, writer, origin, action, source):
+    writer.write(REQUEST + HEADER.pack(len(origin), action, len(source)) + origin)
+    writer.write(source)
+    writer.flush()
+    header = reader.read(SIZE.size)
+    if len(header) != SIZE.size:
+        raise ValueError("missing cache reply")
+    size, = SIZE.unpack(header)
+    if size & MAPPED:
+        size &= ~MAPPED
+        if not 0 < size <= javascript.MAX_FRAME:
+            raise ValueError("unexpected mapped cache reply")
+        return size
+    if size > javascript.MAX_FRAME:
+        raise ValueError("invalid cache reply")
+    blob = reader.read(size)
+    if len(blob) != size:
+        raise ValueError("incomplete cache reply")
+    return blob
+
+
 def channel(label, reader, writer, socket_fd=None):
     origin = origin_key(label)
 
     def lookup(action, source):
         if not eligible(action, len(source)):
             return b""
-        writer.write(REQUEST + HEADER.pack(len(origin), action, len(source)) + origin)
-        writer.write(source)
-        writer.flush()
-        header = reader.read(SIZE.size)
-        if len(header) != SIZE.size:
-            raise ValueError("missing cache reply")
-        size, = SIZE.unpack(header)
-        if size & MAPPED:
-            size &= ~MAPPED
-            if socket_fd is None or not 0 < size <= javascript.MAX_FRAME:
-                raise ValueError("unexpected mapped cache reply")
-            return size
-        if size > javascript.MAX_FRAME:
-            raise ValueError("invalid cache reply")
-        blob = reader.read(size)
-        if len(blob) != size:
-            raise ValueError("incomplete cache reply")
+        blob = request_object(reader, writer, origin, action, source)
+        if isinstance(blob, int) and socket_fd is None:
+            raise ValueError("unexpected mapped cache reply")
         return blob
 
     lookup.socket_fd = socket_fd
@@ -217,3 +267,20 @@ class LocalCache(Cache):
 
             lookup.socket_fd = receiver.fileno()
             yield lookup
+
+
+class HybridCache(LocalCache):
+    """Fetch local misses from the shared compiler and retain the same sealed file."""
+    def __init__(self, reader, writer, receiver):
+        super().__init__()
+        self.reader = reader
+        self.writer = writer
+        self.receiver = receiver
+
+    def _load(self, origin, action, source):
+        result = request_object(self.reader, self.writer, origin, action, source)
+        if isinstance(result, int):
+            return SharedObject.receive(self.receiver, result)
+        if result:
+            self.fallbacks += 1
+        return result
