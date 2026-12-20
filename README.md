@@ -58,7 +58,7 @@ Run `python3 demo/session.py` to visit the Python website, find the About link, 
 
 ### Optional JavaScript support
 
-The first build with `--js` downloads a pinned QuickJS release and compiles a worker with a C compiler. The demos use local HTML. Two intentional errors exercise stale references and rollback.
+The first build with `--js` downloads a pinned QuickJS release and builds the regular and offline batch workers with a C compiler. The demos use local HTML. Two intentional errors exercise stale references and rollback.
 
 ```sh
 ./build.sh --js
@@ -125,6 +125,8 @@ With [bounded subtree reads](bench/HYDRATION.md), the inbox needed **20 bridge r
 In the [QuickJS startup experiment](bench/STARTUP.md), precompiling the DOM bootstrap and two React bundles reduced median full job CPU by **20.8% and 24.4%** in two single-CPU runs. Compiling React DOM accounted for most of the savings. Only the offline benchmark worker embeds these scripts.
 
 In the [100-site script reuse study](bench/SCRIPT-REUSE.md), only four of 200 first-pass script inputs matched bytes from a different origin. On a second visit within a minute, **181 of 184** matched earlier bytes at the same origin. A 12 MiB cache model saved 40.1% of script preparation CPU across both passes. An 8 MiB model cost 6.7% extra in the same visit order.
+
+The [offline batch cache](transport/BATCH.md#experimental-bytecode-cache) shares up to 12 MiB of compiled scripts and their keys between workers in a trusted batch. In [two React inbox runs](bench/BATCH-CACHE.md), throughput rose by **22.1% and 15.8%** with one worker and fell by **10.5% and 14.9%** with 32 workers. The cache is off by default.
 
 The `./certus` Python entry point calls three Rattle executables built with O3 optimization. The build checks the proofs and compares each executable with its Rattle verdict.
 

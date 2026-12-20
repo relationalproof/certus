@@ -13,7 +13,7 @@ From the repository root, build Certus and run the [two-job example](../demo/bat
 
 The default is four workers. Set `--workers` to an integer from 1 through 32. Use one worker when you need replies in input order. With multiple workers, match each reply to the **one-based input line number** in `line`. Read stdout while writing long streams to avoid filling both pipes.
 
-Each UTF-8 JSON line has exactly two fields.
+By default, each UTF-8 JSON line has exactly two fields. The [experimental bytecode cache](#experimental-bytecode-cache) also accepts an optional origin.
 
 | Field | Value |
 | --- | --- |
@@ -37,6 +37,25 @@ EOF
 ```
 
 Scripts in the document run only on `runScripts`. The worker skips external scripts. Each job has a zero click budget. The command rejects `click`, `navigate`, and additional `load` steps. It has no `--js-network` option. The JavaScript [resource limits](../js/README.md) still apply. A pending promise has the same meaning as in a session.
+
+## Experimental bytecode cache
+
+Use `./certus batch --js --bytecode-cache` for trusted offline jobs that repeatedly load the same large scripts. The [batch benchmark](../bench/BATCH-CACHE.md) measures the trade-off at several worker counts. The cache is off by default and requires a current `./build.sh --js` build.
+
+```sh
+./certus batch --js --bytecode-cache --workers 2 <<'EOF_JOBS'
+{"origin":"https://demo.example","html":"<p>One</p>","steps":[{"action":"evaluate","source":"document.querySelector('p').textContent"}]}
+{"origin":"https://demo.example","html":"<p>Two</p>","steps":[{"action":"evaluate","source":"document.querySelector('p').textContent"}]}
+EOF_JOBS
+```
+
+The two replies contain `One` and `Two`. The jobs can share the compiled DOM bootstrap. Each expression in this example is below the 1 KiB admission threshold and runs from source. Each job still owns a fresh document, heap, variables, timers, and budget.
+
+- Only this mode accepts an optional `origin` field. A job without it bypasses the cache. Use lowercase `http://` or `https://`, an ASCII DNS-style hostname, and an optional port from 1 to 65535. Omit paths, credentials, query strings and fragments. Hostname case and explicit default ports normalize to the same key.
+- The label partitions the cache. It does not change the document URL, make network requests, or authenticate the caller. Keep mutually untrusted jobs in separate processes. Never use this prototype for untrusted content.
+- A single 12 MiB in-memory cache serves all workers until this invocation exits. It stores source, origin, frame type and compiler output. This byte limit excludes Python objects, temporary pipe buffers, active compilers and page heaps. The least recently used entries leave first.
+- Offline bootstrap, inline script and evaluation frames from 1 KiB through 256 KiB qualify. Keys compare the exact source bytes as well as the origin and frame type. The original source budget still applies to hits. On a miss one compiler prepares the script while other workers requesting the same key wait. If compilation or serialization fails, the worker tries the original source through the normal evaluation path.
+- Only the private [batch executable](../js/batch.h) consumes the output of its own compiler build. The CLI accepts source only. No bytecode files are written. Keep the build fixed until the batch exits. A later script error discards the job's page and heap. Successful compilations can remain available to subsequent jobs.
 
 ## Limits and failures
 

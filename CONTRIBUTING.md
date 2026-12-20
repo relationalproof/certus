@@ -10,7 +10,7 @@ Run the same suite as [GitHub Actions](.github/workflows/behavior.yml) from the 
 python3 tools/test_behavior.py --frameworks
 ```
 
-The [test driver](tools/test_behavior.py) builds everything in a temporary directory. It removes the Rattle annotations and contracts from the shared Rust syntax, adapts the executable entry points, and compiles the resulting crates with rustc. It downloads the QuickJS archive pinned in [MODULE.bazel](MODULE.bazel), checks its SHA-256 digest, and builds the standard and profiling workers and the compile-only script cost probe. With `--frameworks`, the driver also installs locked npm packages with lifecycle scripts disabled and builds the startup benchmark worker from the pinned scripts. It runs the Preact, Vue, and React scenarios against recorded Chromium observations. The tests use offline fixtures and require no browser installation. Omit `--frameworks` to run the Python suite alone without Node.js or npm. The driver removes the temporary directory on exit and leaves local Bazel outputs untouched.
+The [test driver](tools/test_behavior.py) builds everything in a temporary directory. It removes the Rattle annotations and contracts from the shared Rust syntax, adapts the executable entry points, and compiles the resulting crates with rustc. It downloads the QuickJS archive pinned in [MODULE.bazel](MODULE.bazel), checks its SHA-256 digest, and builds the standard, offline batch and profiling workers along with the compile-only script cost probe. With `--frameworks`, the driver also installs locked npm packages with lifecycle scripts disabled and builds the startup benchmark worker from the pinned scripts. It runs the Preact, Vue, and React scenarios against recorded Chromium observations. The tests use offline fixtures and require no browser installation. Omit `--frameworks` to run the Python suite alone without Node.js or npm. The driver removes the temporary directory on exit and leaves local Bazel outputs untouched.
 
 The **Behavior tests** badge reports this suite on `main`. It covers the CLI, MCP, HTML queries, sessions, network policy behavior, JavaScript, and resource loading. It cannot detect a broken AnTT proof or a difference between the Rattle and Rust compilers.
 
@@ -22,7 +22,7 @@ Follow the [build instructions](README.md#quick-start) to prepare Rattle. Run th
 ./check.sh --js
 ```
 
-This command builds the Rattle executables and QuickJS worker, compares each Rattle binary with its verdict, and runs the integration suite against those binaries. It then runs [mutation tests](tests/mutations.py) that require specific proof failures. If a refactor changes a mutation's source pattern, update the pattern and confirm that the verifier rejects the intended change.
+This command builds the Rattle executables and QuickJS workers, compares each Rattle binary with its verdict, and runs the integration suite against those binaries. It then runs [mutation tests](tests/mutations.py) that require specific proof failures. If a refactor changes a mutation's source pattern, update the pattern and confirm that the verifier rejects the intended change.
 
 For a faster rerun after a Python-only edit, use the existing binaries.
 

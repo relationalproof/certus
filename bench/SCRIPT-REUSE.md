@@ -22,7 +22,7 @@ At 12 MiB the first pass cost an extra 10.833 ms to populate the cache. The retu
 
 In a separate inline-only replay, 396 of 407 return inputs matched a first-pass body on the same origin. The combined entries took 9.43 MiB. With 10 MiB available, modeled preparation CPU fell by 50.187 ms (31.3%). The two modes overlap, so their savings cannot be added together.
 
-**Decision.** Keep the production worker unchanged. A short-lived, opt-in cache scoped to one offline batch is worth testing for jobs that revisit the same origins. Measure actual job latency, CPU and pool memory on trusted fixtures before enabling it. This study measures the cost of preparing script bodies. It excludes script execution and cannot predict full page speedups or reuse across days.
+**Decision.** Keep caching off by default. The [batch prototype](BATCH-CACHE.md) tests an opt-in cache on trusted offline jobs and measures job latency, CPU and pool memory. This study measures the cost of preparing script bodies. It excludes script execution and cannot predict full page speedups or reuse across days.
 
 ## Collection and coverage
 
